@@ -113,7 +113,7 @@
             <Text>朽枝复花</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_CORRUPTEDBRANCHRUNE_DESCRIPTION" Language="zh_Hans_CN">
-            <Text>移除地貌获得的收益+50%。</Text>
+            <Text>收获资源和移除地貌获得的收益+50%。</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_CORRUPTEDBRANCHRUNE_FLAVOR" Language="zh_Hans_CN">
             <Text>枯枝犹自抽芽，花色已染玄霜。</Text>
@@ -133,7 +133,7 @@
             <Text>裂变</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_COSPLAYRUNE_DESCRIPTION" Language="zh_Hans_CN">
-            <Text>立刻在首都获得一个仿生战士。[ICON_Strength] 战斗力等于你曾训练过的最强近战单位。获得最终升级时，在该单位最近的己方城市再获得三个仿生战士。</Text>
+            <Text>立刻在首都获得一个仿生战士（基础 [ICON_Strength] 战斗力等于你曾训练过的最强近战单位，但进攻时-5、防御时-10 [ICON_Strength] 战斗力）。获得最终升级时，在该单位最近的己方城市再获得三个仿生战士。</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_COSPLAYRUNE_FLAVOR" Language="zh_Hans_CN">
             <Text>把别人的招式穿在身上，命运也认不出你。</Text>
@@ -228,7 +228,7 @@
             <Text>升级：皇家海军船坞</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_DRAWYOURSWORDRUNE_DESCRIPTION" Language="zh_Hans_CN">
-            <Text>皇家海军船坞可建在礁石上。每建成1个皇家海军船坞，额外获得1个+1 [ICON_Movement] 移动力的四段帆船。</Text>
+            <Text>皇家海军船坞可建在礁石上。每建成1个皇家海军船坞，额外获得1个+1 [ICON_Movement] 移动力的当前最强海军远程单位。</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_DRAWYOURSWORDRUNE_FLAVOR" Language="zh_Hans_CN">
             <Text>礁石为基，船坞枕海而眠，帆影出港即领先半程。</Text>
@@ -435,7 +435,7 @@
             <Text>升级：卫城</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_FEYMAGICRUNE_DESCRIPTION" Language="zh_Hans_CN">
-            <Text>每建成1个卫城，获得1个重装步兵。卫城驻扎抗骑兵单位时，其文化相邻加成额外提供等额 [ICON_Science] 科技值。</Text>
+            <Text>每建成1个卫城，获得1个当前最强抗骑兵单位。卫城驻扎抗骑兵单位时，其文化相邻加成额外提供等额 [ICON_Science] 科技值。</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_FEYMAGICRUNE_FLAVOR" Language="zh_Hans_CN">
             <Text>高城之上矛戟森列，学士因武人之守而得闲著书。</Text>
@@ -667,7 +667,7 @@
     <Text>鲜血君王立誓布</Text>
 </Replace>
 <Replace Tag="LOC_HAIKESI_RELIC_XIANXUEJUNWANG_RUNE_DESCRIPTION" Language="zh_Hans_CN">
-    <Text>你的所有吸血鬼单位 +1 [ICON_Movement] 移动力、+3进攻时 [ICON_Strength] 战斗力。将当前所有 [ICON_Gold] 金币、大量 [ICON_Faith] 信仰值、部分需要维护费的高级单位献祭给鲜血君王。</Text>
+    <Text>你的所有吸血鬼单位 +1 [ICON_Movement] 移动力、+3进攻时 [ICON_Strength] 战斗力。将当前所有 [ICON_Gold] 金币与大量 [ICON_Faith] 信仰值献祭给鲜血君王。</Text>
 </Replace>
 <Replace Tag="LOC_HAIKESI_RELIC_XIANXUEJUNWANG_RUNE_FLAVOR" Language="zh_Hans_CN">
     <Text>血为誓，金为祭，信仰为薪。</Text>
@@ -724,7 +724,7 @@
         </Replace>
 
         <Replace Tag="LOC_HAIKESI_THANH_DISTRICT_ADJACENCY" Language="zh_Hans_CN">
-            <Text>相邻区域</Text>
+            <Text>+{1_num} [ICON_Culture] 文化值来自相邻区域（海克斯）。</Text>
         </Replace>
 
         <Replace Tag="LOC_HAIKESI_RELIC_MIKAELSBLESSINGRUNE_NAME" Language="zh_Hans_CN">
@@ -823,7 +823,7 @@
     <Text>纵横联合</Text>
 </Replace>
 <Replace Tag="LOC_HAIKESI_RELIC_ALLIANCEWEAVERRUNE_DESCRIPTION" Language="zh_Hans_CN">
-    <Text>使所有文明对您的好感 +10，并使您的行动引发的不满减少 10%。</Text>
+    <Text>使所有 AI 文明对人类玩家的好感 +10，并使您的行动引发的不满减少 10%。</Text>
 </Replace>
 <Replace Tag="LOC_HAIKESI_RELIC_ALLIANCEWEAVERRUNE_FLAVOR" Language="zh_Hans_CN">
     <Text>合纵连横，天下归心。</Text>
@@ -1348,7 +1348,7 @@
             <Text>鬼斧</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_SINGULARITYAIRUNE_DESCRIPTION" Language="zh_Hans_CN">
-            <Text>获得当前正在争夺的大工程师，后续所有城市[ICON_Production] 生产力-5%。</Text>
+            <Text>获得当前正在争夺的大工程师，此后所有城市[ICON_Production] 生产力-5%。</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_SINGULARITYAIRUNE_FLAVOR" Language="zh_Hans_CN">
             <Text>鬼斧不卜甲鱼，径以来日授甲鱼之手。</Text>
@@ -1634,7 +1634,7 @@
     <Text>活力再生</Text>
 </Replace>
 <Replace Tag="LOC_HAIKESI_RELIC_LIFESPRINGRUNE_DESCRIPTION" Language="zh_Hans_CN">
-    <Text>你的所有单位在任意领土中每回合额外恢复 5 点生命值。</Text>
+    <Text>你的所有战斗单位在任意领土中恢复时额外回复 5 点生命值。</Text>
 </Replace>
 <Replace Tag="LOC_HAIKESI_RELIC_LIFESPRINGRUNE_FLAVOR" Language="zh_Hans_CN">
     <Text>枯木回春，老鱼下崽。</Text>
@@ -2051,7 +2051,7 @@
             <Text>Rotten Branch Blooms</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_CORRUPTEDBRANCHRUNE_DESCRIPTION" Language="en_US">
-            <Text>+50% yields from removing features.</Text>
+            <Text>+50% yields from harvesting resources and removing features.</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_CORRUPTEDBRANCHRUNE_FLAVOR" Language="en_US">
             <Text>The withered branch still sprouts; its blossoms dyed with dark frost.</Text>
@@ -2071,7 +2071,7 @@
             <Text>Fission</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_COSPLAYRUNE_DESCRIPTION" Language="en_US">
-            <Text>Immediately gain a Bionic Soldier in the Capital. Its [ICON_Strength] Combat Strength equals the strongest melee unit you have ever trained. Upon gaining its final promotion, gain three more Bionic Soldiers in the nearest friendly city.</Text>
+            <Text>Immediately gain a Bionic Soldier in the Capital (base [ICON_Strength] Combat Strength equals the strongest melee unit you have ever trained, with -5 when attacking and -10 when defending). Upon gaining its final promotion, gain three more Bionic Soldiers in the nearest friendly city.</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_COSPLAYRUNE_FLAVOR" Language="en_US">
             <Text>Wear another's moves upon your body, and fate itself will not recognize you.</Text>
@@ -2165,7 +2165,7 @@
             <Text>Upgrade: Royal Navy Dockyard</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_DRAWYOURSWORDRUNE_DESCRIPTION" Language="en_US">
-            <Text>The Royal Navy Dockyard may be built on Reefs. Each Royal Navy Dockyard built also grants a Quadrireme with +1 [ICON_Movement] Movement.</Text>
+            <Text>The Royal Navy Dockyard may be built on Reefs. Each Royal Navy Dockyard built also grants your strongest available Naval Ranged unit with +1 [ICON_Movement] Movement.</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_DRAWYOURSWORDRUNE_FLAVOR" Language="en_US">
             <Text>Reefs for a foundation, the dock sleeps upon the sea; sails leave harbor already half a course ahead.</Text>
@@ -2372,7 +2372,7 @@
             <Text>Upgrade: Acropolis</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_FEYMAGICRUNE_DESCRIPTION" Language="en_US">
-            <Text>Each Acropolis built grants 1 Hoplite. When an Acropolis garrisons an anti-cavalry unit, its Culture adjacency bonus also provides an equal amount of [ICON_Science] Science.</Text>
+            <Text>Each Acropolis built grants 1 of your strongest available Anti-Cavalry units. When an Acropolis garrisons an anti-cavalry unit, its Culture adjacency bonus also provides an equal amount of [ICON_Science] Science.</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_FEYMAGICRUNE_FLAVOR" Language="en_US">
             <Text>Spears bristle atop the high city, and scholars find leisure to write, kept safe by the warriors' watch.</Text>
@@ -2564,7 +2564,7 @@
             <Text>Infernal Conduit</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_INFERNALCONDUITRUNE_DESCRIPTION" Language="en_US">
-            <Text>Industrial Zone provides +3 [ICON_Production] Production.</Text>
+            <Text>Industrial Zone provides +4 [ICON_Production] Production.</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_INFERNALCONDUITRUNE_FLAVOR" Language="en_US">
             <Text>Nine Hells' fire drawn into the cauldron; the forge's yield doubles that of old.</Text>
@@ -2604,7 +2604,7 @@
             <Text>Blood Lord's Oath</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_XIANXUEJUNWANG_RUNE_DESCRIPTION" Language="en_US">
-            <Text>All your Vampire units +1 [ICON_Movement] Movement, +3 [ICON_Strength] Combat Strength when attacking. Sacrifice all current [ICON_Gold] Gold, a large amount of [ICON_Faith] Faith, and some of your high-maintenance advanced units to the Blood Lord.</Text>
+            <Text>All your Vampire units +1 [ICON_Movement] Movement, +3 [ICON_Strength] Combat Strength when attacking. Sacrifice all current [ICON_Gold] Gold and a large amount of [ICON_Faith] Faith to the Blood Lord.</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_XIANXUEJUNWANG_RUNE_FLAVOR" Language="en_US">
             <Text>Blood as oath, gold as offering, faith as fuel.</Text>
@@ -2661,7 +2661,7 @@
         </Replace>
 
         <Replace Tag="LOC_HAIKESI_THANH_DISTRICT_ADJACENCY" Language="en_US">
-            <Text>Adjacent District</Text>
+            <Text>+{1_num} [ICON_Culture] Culture from adjacent districts (Hextech).</Text>
         </Replace>
 
         <Replace Tag="LOC_HAIKESI_RELIC_MIKAELSBLESSINGRUNE_NAME" Language="en_US">
@@ -3287,7 +3287,7 @@
             <Text>Ghostly Axe</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_SINGULARITYAIRUNE_DESCRIPTION" Language="en_US">
-            <Text>Gain the currently contested Great Engineer; all future cities -5% [ICON_Production] Production.</Text>
+            <Text>Gain the currently contested Great Engineer; all cities -5% [ICON_Production] Production.</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_SINGULARITYAIRUNE_FLAVOR" Language="en_US">
             <Text>The ghostly axe consults no turtle; it entrusts itself to the turtle's hand in days to come.</Text>
@@ -3572,7 +3572,7 @@
             <Text>Vital Regeneration</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_LIFESPRINGRUNE_DESCRIPTION" Language="en_US">
-            <Text>All your units heal an additional 5 HP per turn in any territory.</Text>
+            <Text>All your combat units heal an additional 5 HP when healing in any territory.</Text>
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_LIFESPRINGRUNE_FLAVOR" Language="en_US">
             <Text>Dead wood blooms again; the old fish spawns anew.</Text>
@@ -3962,6 +3962,50 @@
         </Replace>
         <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_WATER_MILL_FLAVOR" Language="en_US">
             <Text>One call goes out, and the echo answers of itself.</Text>
+        </Replace>
+
+        <!-- 补全单位回血 Ability 与外交关系缺失的本地化文案 -->
+        <Replace Tag="LOC_ABILITY_NW_LIFESPRING_HEAL_NAME" Language="zh_Hans_CN">
+            <Text>活力再生</Text>
+        </Replace>
+        <Replace Tag="LOC_ABILITY_NW_LIFESPRING_HEAL_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>在任意领土中恢复时额外回复 +5 生命值。</Text>
+        </Replace>
+        <Replace Tag="LOC_ABILITY_NW_LIFESPRING_HEAL_NAME" Language="en_US">
+            <Text>Vital Regeneration</Text>
+        </Replace>
+        <Replace Tag="LOC_ABILITY_NW_LIFESPRING_HEAL_DESCRIPTION" Language="en_US">
+            <Text>Heals an additional +5 HP when healing in any territory.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_ABILITY_NW_LIANGJIAN_HEAL_NAME" Language="zh_Hans_CN">
+            <Text>亮出你的剑</Text>
+        </Replace>
+        <Replace Tag="LOC_ABILITY_NW_LIANGJIAN_HEAL_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>在任意领土中恢复时额外回复 +5 生命值。</Text>
+        </Replace>
+        <Replace Tag="LOC_ABILITY_NW_LIANGJIAN_HEAL_NAME" Language="en_US">
+            <Text>Draw Your Sword</Text>
+        </Replace>
+        <Replace Tag="LOC_ABILITY_NW_LIANGJIAN_HEAL_DESCRIPTION" Language="en_US">
+            <Text>Heals an additional +5 HP when healing in any territory.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_ABILITY_NW_OMNIDRAGON_HEAL_NAME" Language="zh_Hans_CN">
+            <Text>全能龙魂</Text>
+        </Replace>
+        <Replace Tag="LOC_ABILITY_NW_OMNIDRAGON_HEAL_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>在任意领土中恢复时额外回复 +2 生命值。</Text>
+        </Replace>
+        <Replace Tag="LOC_ABILITY_NW_OMNIDRAGON_HEAL_NAME" Language="en_US">
+            <Text>Omni Dragon Soul</Text>
+        </Replace>
+        <Replace Tag="LOC_ABILITY_NW_OMNIDRAGON_HEAL_DESCRIPTION" Language="en_US">
+            <Text>Heals an additional +2 HP when healing in any territory.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_ALLIANCEWEAVER_RELATIONSHIP" Language="zh_Hans_CN">
+            <Text>纵横联合：好感度 +10</Text>
         </Replace>
     </LocalizedText>
 </GameData>

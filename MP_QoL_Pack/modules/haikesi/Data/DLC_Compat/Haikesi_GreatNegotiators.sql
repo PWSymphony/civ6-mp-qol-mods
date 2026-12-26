@@ -15,7 +15,7 @@ INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity) 
 -- 调参
 UPDATE Haikesi_Relics SET IsActive = 1 WHERE RelicType = 'FEELTHEBURNRUNE';         -- 曼丁哥商埠升级（马里）
 UPDATE Haikesi_Relics SET IsRepeatable = 0 WHERE RelicType = 'FEELTHEBURNRUNE';
-UPDATE Haikesi_Relics SET Weight = 300 WHERE RelicType = 'FEELTHEBURNRUNE';
+UPDATE Haikesi_Relics SET Weight = 9000 WHERE RelicType = 'FEELTHEBURNRUNE';
 
 -- 前置门槛
 INSERT INTO Haikesi_Relic_Prerequisites

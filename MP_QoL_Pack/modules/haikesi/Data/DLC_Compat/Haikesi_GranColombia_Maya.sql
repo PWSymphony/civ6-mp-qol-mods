@@ -19,7 +19,7 @@ INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity) 
 -- 调参
 UPDATE Haikesi_Relics SET IsActive = 1 WHERE RelicType = 'MAYABUPGRADERUNE';     -- 升级：玛雅布（玛雅）
 UPDATE Haikesi_Relics SET IsRepeatable = 0 WHERE RelicType = 'MAYABUPGRADERUNE';
-UPDATE Haikesi_Relics SET Weight = 300 WHERE RelicType = 'MAYABUPGRADERUNE';
+UPDATE Haikesi_Relics SET Weight = 9000 WHERE RelicType = 'MAYABUPGRADERUNE';
 
 -- 前置门槛：玛雅文明 Trait（TRAIT_CIVILIZATION_MAYAB）
 INSERT INTO Haikesi_Relic_Prerequisites

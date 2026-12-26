@@ -17,10 +17,10 @@ INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity) 
 -- 调参
 UPDATE Haikesi_Relics SET IsActive = 1 WHERE RelicType = 'DRAWYOURSWORDRUNE';       -- 礁石船坞（英国）
 UPDATE Haikesi_Relics SET IsRepeatable = 0 WHERE RelicType = 'DRAWYOURSWORDRUNE';
-UPDATE Haikesi_Relics SET Weight = 300 WHERE RelicType = 'DRAWYOURSWORDRUNE';
+UPDATE Haikesi_Relics SET Weight = 9000 WHERE RelicType = 'DRAWYOURSWORDRUNE';
 UPDATE Haikesi_Relics SET IsActive = 1 WHERE RelicType = 'FEYMAGICRUNE';            -- 卫城守备（希腊）
 UPDATE Haikesi_Relics SET IsRepeatable = 0 WHERE RelicType = 'FEYMAGICRUNE';
-UPDATE Haikesi_Relics SET Weight = 300 WHERE RelicType = 'FEYMAGICRUNE';
+UPDATE Haikesi_Relics SET Weight = 9000 WHERE RelicType = 'FEYMAGICRUNE';
 
 -- 前置门槛
 INSERT INTO Haikesi_Relic_Prerequisites
@@ -79,6 +79,9 @@ INSERT OR IGNORE INTO RequirementArguments (RequirementId, Name, Value)
 
 INSERT OR IGNORE INTO RequirementSets (RequirementSetId, RequirementSetType)
     SELECT 'NW_ACROPOLIS_GARRISONED_BY_' || UnitType, 'REQUIREMENTSET_TEST_ALL'
+    FROM Units WHERE PromotionClass = 'PROMOTION_CLASS_ANTI_CAVALRY';
+INSERT OR IGNORE INTO RequirementSetRequirements (RequirementSetId, RequirementId)
+    SELECT 'NW_ACROPOLIS_GARRISONED_BY_' || UnitType, 'NW_REQUIRES_DISTRICT_IS_ACROPOLIS'
     FROM Units WHERE PromotionClass = 'PROMOTION_CLASS_ANTI_CAVALRY';
 INSERT OR IGNORE INTO RequirementSetRequirements (RequirementSetId, RequirementId)
     SELECT 'NW_ACROPOLIS_GARRISONED_BY_' || UnitType, 'NW_REQUIRES_ACROPOLIS_PLOT_HAS_' || UnitType

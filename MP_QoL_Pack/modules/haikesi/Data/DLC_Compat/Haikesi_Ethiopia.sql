@@ -15,7 +15,7 @@ INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity) 
 -- 调参
 UPDATE Haikesi_Relics SET IsActive = 1 WHERE RelicType = 'FORBIDDENGRIMOIRERUNE';   -- 姆班赞（刚果）
 UPDATE Haikesi_Relics SET IsRepeatable = 0 WHERE RelicType = 'FORBIDDENGRIMOIRERUNE';
-UPDATE Haikesi_Relics SET Weight = 300 WHERE RelicType = 'FORBIDDENGRIMOIRERUNE';
+UPDATE Haikesi_Relics SET Weight = 9000 WHERE RelicType = 'FORBIDDENGRIMOIRERUNE';
 
 -- 前置门槛（刚果姆班赞特色区域，Trait 名无 DISTRICT_ 前缀）
 INSERT INTO Haikesi_Relic_Prerequisites

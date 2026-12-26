@@ -427,17 +427,30 @@ end
 -- DICEMANIAC 赠送海克斯的单点随机：仅在发起方 UI 端算一次，结果通过
 -- ExtraRelicTypes 经 EXECUTE_SCRIPT 下发，避免各客机各自 Game.GetRandNum 导致 desync。
 -- 候选规则与服务端原 CanGrantRelicFromBonus 等价：IsActive、非 SelectionOnly、前置满足、
--- 非"已拥有且不可重复"，并排除掷骰狂人自身。
-local function PickBonusRelicType(excludeType)
+-- 非"已拥有且不可重复"，并排除本轮已选海克斯（支持单个字符串或 RelicType → true 集合）。
+local function PickBonusRelicType(excludeTypes)
+    local excluded = {}
+    if type(excludeTypes) == "table" then
+        for k, v in pairs(excludeTypes) do
+            if v then excluded[k] = true end
+        end
+    elseif excludeTypes ~= nil then
+        excluded[excludeTypes] = true
+    end
+
     local selectedTypes = GetSelectedRelicTypes()
+    local effectiveSelected = {}
+    for k, v in pairs(selectedTypes) do effectiveSelected[k] = v end
+    for k, _ in pairs(excluded) do effectiveSelected[k] = true end
+
     local candidates = {}
     for row in GameInfo.Haikesi_Relics() do
         if row.IsActive == 1
             and row.SelectionOnly ~= 1
-            and row.RelicType ~= excludeType then
+            and not excluded[row.RelicType] then
             local aug = { Type = row.RelicType, MinTurn = row.MinTurn, MaxTurn = row.MaxTurn }
-            if IsRelicRefreshEligible(aug, selectedTypes)
-                and not (selectedTypes[row.RelicType] and row.IsRepeatable ~= 1) then
+            if IsRelicRefreshEligible(aug, effectiveSelected)
+                and not (effectiveSelected[row.RelicType] and row.IsRepeatable ~= 1) then
                 table.insert(candidates, row.RelicType)
             end
         end
@@ -561,8 +574,19 @@ local function OnConfirm()
 
     -- DICEMANIACRUNE 掷骰狂人：赠送海克斯在 UI 端单点随机后下发，
     -- 服务端不再自行随机（消除各客机结果不一致的 desync）。
-    if aug.Type == 'DICEMANIACRUNE' then
-        local bonusType = PickBonusRelicType(aug.Type)
+    -- 兼容"手快全选"连带选中掷骰狂人的情况：同样触发一次赠送随机海克斯。
+    local hasDiceManiac = (aug.Type == 'DICEMANIACRUNE')
+    local roundPicked = { [aug.Type] = true }
+    if param['ExtraSelectedRelicTypes'] ~= nil then
+        for _, extraType in ipairs(param['ExtraSelectedRelicTypes']) do
+            roundPicked[extraType] = true
+            if extraType == 'DICEMANIACRUNE' then
+                hasDiceManiac = true
+            end
+        end
+    end
+    if hasDiceManiac then
+        local bonusType = PickBonusRelicType(roundPicked)
         if bonusType then
             param['ExtraRelicTypes'] = { bonusType }
             print("[Haikesi] 掷骰狂人 — 赠送海克斯: " .. bonusType)
