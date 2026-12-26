@@ -4,6 +4,25 @@
 
 ---
 
+## 2026-12-27 00:26 — 新增原版 Bug 修复模块（无争议 P0-P1 修复集，建房开关默认开启）
+
+- **修改内容**：
+  - 建房高级选项开关：在 `MP_QoL_Pack/Config/MPPack_LobbyConfig.sql` 与 `MP_QoL_Pack/Text/MPPack_Text.xml` 新增 `MPPACK_VANILLA_BUGFIXES`（「原版 Bug 修复（无争议 P0-P1 修复集）」，默认开启），并通过 `ActionCriteria` 在检测到 `BBG` 时自动让出玩法 SQL 修改以避免冲突。
+  - 纯 SQL 核心 Bug 修复（`MP_QoL_Pack/modules/bugfixes/sql/MPPack_Bugfixes_{Base,XP1,XP2,Tokugawa,Saladin}.sql`）：
+    - **P0 联机漏洞**：修复卫城与外交区（贴市中心）掠夺修复无限刷使者、日本电子厂（+4 文化）与机库/机场（+1 飞机槽位）掠夺修复无限叠加、那烂陀反复宗主+大佛寺无限白嫖科技、法国间谍切换城市重复获赠晋升。
+    - **P0 规则与判定错误**：修复战略空军政策对现代/原子能飞机无效、伊本·赫勒敦宜居度加成减半（2/4→4/8）、圣索菲亚给非宗教单位加次数、法西斯（+20→-15）与背刺紧急事件目标胜利奖励（+50→-50）厌战度符号写反、德川家康 6 格城市特色区域旅游判定（并排除非特色区域/奇观）、远程单位「炮台（Emplacement）」晋升不生效。
+    - **P1 规则、标签与 AI 拼写修复**：修复印尼吉塔迦宗教单位免费上下船泄露、丹下健三对新建区域失效与信仰相邻旅游减半、世界议会贸易政策 A 方向写反、拜占庭/网络战/法西斯缺空军/GDR/武僧标签、哥萨克/最辉煌时刻跨边界攻击、北条时宗远程海岸与「驻防（Garrison）」主客体地块写反、高卢矿山 200% 旅游双算、大将军/统帅 `CLASS_ALL_ERAS` 光环（武僧/尼杭/吸血鬼）、保护区缺 `CityStrengthModifier=2`、棉花堡对跑马场/街头狂欢节无效、箭雨/劫掠误作用于区域、反骑兵梯队缺骑射、骑射缺马厩/兵工厂/军校经验与马其顿皇家学院误给攻城经验、大工/大先知缺平民标签、战车/武僧缺马特洪峰高山训练、堤坝掠夺不回血与公共交通残留旧 Modifier、南马都尔排除世界奇观与努比亚金字塔飞行旅游、巴比伦 DLC 巨作产出、领事馆 `CityStatesOnly`、以及恩津加/自然学家/GS 科技胜利列表/萨拉丁议程等原版 AI 拼写与绑定错误。
+  - 纯 UI 修复与双语文本修正（`MP_QoL_Pack/modules/bugfixes/ui/` 与 `text/MPPack_Bugfixes_Text.xml`）：
+    - `CityBannerManager_MPPack_Fix.lua`（增量 `ReplaceUIScript`）：监听市民调配、地块归属、砍树/收获与改良变化即时刷新本地城市横幅，并在 `OnShutdown` 完整反注册。
+    - `diplomacyactionview_secretsocietyrow.lua`（仅秘密结社模式启用）：修复外交面板错查 `pSelectedPlayer:GetGovernors()` 导致的未知结社泄露并补全 `OnShutdown`。
+    - `ChooseArtifact_MPPack_Fix.lua`（增量 `ReplaceUIScript`）：跨时代考古文物第二选项增加红字时代提示并补全 `OnShutdown`。
+    - `EspionageOverview_MPPack_Fix.lua` / `EspionagePopup_MPPack_Fix.lua`（增量 `ReplaceUIScript`）：修复 4 级以上高阶间谍显示为“新兵”的问题。
+    - `MPPack_Bugfixes_Text.xml`：同步修正中英文事实描述错误（梵蒂冈 6 格范围、兵营反骑兵、圣科雷大学、沃林海军能力名等）。
+  - 更新 `MP_QoL_Pack/MP_QoL_Pack.modinfo` 注册全部新文件、`ActionCriteria` 与动作。
+- **修改原因**：系统修复《文明 6》原版无争议的 P0-P1 级联机漏洞、反向/失效规则、AI 拼写错误及界面显示问题；跳过有争议的平衡性或机制改动（如溢出锤、维克多间谍、蛮族增强等），并支持建房一键开关。
+- **联机影响**：有（开启开关时修改玩法数据库，所有语句均为确定性纯 SQL，零 Gameplay Lua、零 UI 配置写入与广播；联机需全员更新至同一版本整合包）。
+- **分支 / 提交**：`fix/vanilla-bug-fixes`
+
 ## 2026-12-26 23:28 — 新增跨平台性能优化模块（加载 SQL 索引、存读档缓存、工人/生产面板延迟提示）
 
 - **修改内容**：
