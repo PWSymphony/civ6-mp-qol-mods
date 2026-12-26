@@ -67,6 +67,12 @@
     <Replace Tag="LOC_MPPACK_VANILLA_BUGFIXES_DESC" Language="zh_Hans_CN">
       <Text>修复原版无争议的 P0-P1 级联机漏洞、规则错误、AI 拼写错误与界面 Bug（如卫城/外交区/电子厂/机库机场掠夺修复刷取、那烂陀反复宗主刷科技、法间谍切城刷晋升、法西斯/背刺厌战度符号写反、战略空军、伊本·赫勒敦、圣索菲亚、炮台/驻防/哥萨克/北条/德川、棉花堡、保护区城防、城市横幅即时刷新、秘密结社外交泄露、高阶间谍称号错乱等）。若房间启用 BBG 将自动让出玩法库修改以避免冲突。</Text>
     </Replace>
+    <Replace Tag="LOC_MPPACK_CHOOSE_ARTIFACT_DIFF_ERA" Language="en_US">
+      <Text>Warning: This artifact is from a different era ({1_EraName}).</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_CHOOSE_ARTIFACT_DIFF_ERA" Language="zh_Hans_CN">
+      <Text>注意：该文物属于不同时代（{1_EraName}）。</Text>
+    </Replace>
 
     <!-- Multiplayer Quick Remap (Host Streamlined Edition) -->
     <Replace Tag="LOC_MPPACK_REMAP_MENU_BUTTON" Language="en_US">

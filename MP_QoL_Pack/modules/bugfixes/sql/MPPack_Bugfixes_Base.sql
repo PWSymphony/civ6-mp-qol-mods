@@ -133,10 +133,15 @@ WHERE ModifierId IN (
 -- ===========================================================================
 -- [P0-A6] Nalanda City-State infinite technology re-suzerain exploit
 -- Move RunOnce Mahavihara free-tech modifier from Nalanda's TraitModifiers
--- to GameModifiers so losing & regaining suzerainty does not reset RunOnce.
+-- to GameModifiers (same battle-tested approach as BBG) so losing & regaining
+-- suzerainty cannot reset RunOnce. (Note: PLAYER_HAS_MAHAVIHARA evaluates per
+-- player once per match.)
 -- ===========================================================================
 DELETE FROM TraitModifiers
 WHERE ModifierId = 'MINOR_CIV_NALANDA_FREE_TECHNOLOGY';
+
+DELETE FROM ModifierArguments
+WHERE ModifierId IN ('MINOR_CIV_NALANDA_FREE_TECHNOLOGY_MODIFIER', 'MINOR_CIV_NALANDA_FREE_TECHNOLOGY');
 
 DELETE FROM Modifiers
 WHERE ModifierId IN ('MINOR_CIV_NALANDA_FREE_TECHNOLOGY_MODIFIER', 'MINOR_CIV_NALANDA_FREE_TECHNOLOGY');
@@ -177,6 +182,7 @@ WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_FRANCE_SPIES_ST
 
 UPDATE Modifiers
 SET ModifierType = 'MODIFIER_PLAYER_CITIES_ATTACH_MODIFIER',
+    Permanent = 0,
     SubjectRequirementSetId = NULL
 WHERE ModifierId = 'UNIQUE_LEADER_SPIES_START_PROMOTED'
   AND EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_FRANCE_SPIES_START_PROMOTED_CITY');
@@ -379,9 +385,15 @@ SET ScalingFactor = 100
 WHERE ImprovementType = 'IMPROVEMENT_MINE'
   AND EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'GAUL_MINE_TOURISM');
 
-DELETE FROM TraitModifiers    WHERE ModifierId = 'GAUL_MINE_TOURISM';
-DELETE FROM ModifierArguments WHERE ModifierId = 'GAUL_MINE_TOURISM';
-DELETE FROM Modifiers         WHERE ModifierId = 'GAUL_MINE_TOURISM';
+DELETE FROM TraitModifiers
+WHERE ModifierId = 'GAUL_MINE_TOURISM'
+  AND EXISTS (SELECT 1 FROM Improvement_Tourism WHERE ImprovementType = 'IMPROVEMENT_MINE' AND ScalingFactor = 100);
+DELETE FROM ModifierArguments
+WHERE ModifierId = 'GAUL_MINE_TOURISM'
+  AND EXISTS (SELECT 1 FROM Improvement_Tourism WHERE ImprovementType = 'IMPROVEMENT_MINE' AND ScalingFactor = 100);
+DELETE FROM Modifiers
+WHERE ModifierId = 'GAUL_MINE_TOURISM'
+  AND EXISTS (SELECT 1 FROM Improvement_Tourism WHERE ImprovementType = 'IMPROVEMENT_MINE' AND ScalingFactor = 100);
 
 -- ===========================================================================
 -- [P1-B15] Great General / Great Admiral CLASS_ALL_ERAS support
@@ -597,13 +609,25 @@ WHERE ListType = 'PreferHills' AND LeaderType = 'AGENDA_ETHIOPIAN_HIGHLANDS';
 UPDATE StrategyConditions SET StringValue = NULL
 WHERE StrategyType = 'STRATEGY_WONDER_OBSESSED' AND ConditionFunction = 'Is Industrial' AND StringValue = 'AGENDA_WONDER_OBSESSED';
 
-INSERT OR IGNORE INTO AiLists (ListType, LeaderType, System) SELECT 'TheodoraCivics',  'TRAIT_LEADER_THEODORA', 'Civics'       FROM Types WHERE Type = 'TRAIT_LEADER_THEODORA';
-INSERT OR IGNORE INTO AiLists (ListType, LeaderType, System) SELECT 'TheodoraTechs',   'TRAIT_LEADER_THEODORA', 'Technologies' FROM Types WHERE Type = 'TRAIT_LEADER_THEODORA';
-INSERT OR IGNORE INTO AiLists (ListType, LeaderType, System) SELECT 'TheodoraWonders', 'TRAIT_LEADER_THEODORA', 'Buildings'    FROM Types WHERE Type = 'TRAIT_LEADER_THEODORA';
+INSERT OR IGNORE INTO AiLists (ListType, LeaderType, System)
+SELECT 'TheodoraCivics', 'TRAIT_LEADER_THEODORA', 'Civics'
+FROM Types WHERE Type = 'TRAIT_LEADER_THEODORA'
+  AND EXISTS (SELECT 1 FROM AiListTypes WHERE ListType = 'TheodoraCivics');
+INSERT OR IGNORE INTO AiLists (ListType, LeaderType, System)
+SELECT 'TheodoraTechs', 'TRAIT_LEADER_THEODORA', 'Technologies'
+FROM Types WHERE Type = 'TRAIT_LEADER_THEODORA'
+  AND EXISTS (SELECT 1 FROM AiListTypes WHERE ListType = 'TheodoraTechs');
+INSERT OR IGNORE INTO AiLists (ListType, LeaderType, System)
+SELECT 'TheodoraWonders', 'TRAIT_LEADER_THEODORA', 'Buildings'
+FROM Types WHERE Type = 'TRAIT_LEADER_THEODORA'
+  AND EXISTS (SELECT 1 FROM AiListTypes WHERE ListType = 'TheodoraWonders');
 
 UPDATE AiLists SET LeaderType = 'CULTURE_KILLS_TRAIT' WHERE LeaderType = 'TRAIT_AGENDA_WITH_SHIELD';
 
-UPDATE AiFavoredItems SET ListType = 'NzingaCivics' WHERE ListType = 'NzingaWonders' AND Item IN ('CIVIC_DRAMA_POETRY', 'CIVIC_GUILDS');
+UPDATE AiFavoredItems SET ListType = 'NzingaCivics'
+WHERE ListType = 'NzingaWonders'
+  AND Item IN ('CIVIC_DRAMA_POETRY', 'CIVIC_GUILDS')
+  AND EXISTS (SELECT 1 FROM AiListTypes WHERE ListType = 'NzingaCivics');
 UPDATE AiFavoredItems SET Value = -20 WHERE ListType = 'SettleOneContinent' AND Item = 'Foreign Continent';
 
 UPDATE AiLists SET LeaderType = 'TRAIT_LEADER_RAMSES'        WHERE ListType = 'RamsesTechs';

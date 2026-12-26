@@ -379,7 +379,7 @@
       <File>modules/haikesi/Text/Haikesi_Text.xml</File>
     </UpdateText>
 
-    <UpdateText id="MPPack_Bugfixes_Text" criteria="EnableVanillaBugfixes">
+    <UpdateText id="MPPack_Bugfixes_Text" criteria="EnableVanillaBugfixes_Gameplay">
       <Properties><LoadOrder>9010</LoadOrder></Properties>
       <File>modules/bugfixes/text/MPPack_Bugfixes_Text.xml</File>
     </UpdateText>
@@ -575,6 +575,7 @@
       <Items>
         <File>modules/bugfixes/ui/CityBannerManager_MPPack_Fix.lua</File>
         <File>modules/bugfixes/ui/ChooseArtifact_MPPack_Fix.lua</File>
+        <File>modules/bugfixes/ui/EspionageChooser_MPPack_Fix.lua</File>
         <File>modules/bugfixes/ui/EspionageOverview_MPPack_Fix.lua</File>
         <File>modules/bugfixes/ui/EspionagePopup_MPPack_Fix.lua</File>
       </Items>
@@ -582,7 +583,7 @@
 
     <ImportFiles id="MPPack_Bugfixes_SecretSocieties_UI" criteria="EnableVanillaBugfixes_SecretSocieties">
       <Properties><LoadOrder>12555</LoadOrder></Properties>
-      <File>modules/bugfixes/ui/diplomacyactionview_secretsocietyrow.lua</File>
+      <File>modules/bugfixes/ui/DiplomacyActionView_SecretSocietyRow.lua</File>
     </ImportFiles>
 
     <!-- Performance Optimization (Load/Save Screen Cache + Lazy Panel Tooltips) -->
@@ -591,7 +592,7 @@
       <File>modules/perf/LoadSaveMenu_Shared.lua</File>
     </ImportFiles>
     <ImportFiles id="MPPack_Perf_Panels_Import" criteria="MPPack_Perf_NoPanelOverhaul">
-      <Properties><LoadOrder>12600</LoadOrder></Properties>
+      <Properties><LoadOrder>490</LoadOrder></Properties>
       <Items>
         <File>modules/perf/UnitPanel_MPPack_Perf.lua</File>
         <File>modules/perf/ProductionPanel_MPPack_Perf.lua</File>
@@ -793,6 +794,14 @@
       </Properties>
     </ReplaceUIScript>
 
+    <ReplaceUIScript id="MPPack_ReplaceUI_EspionageChooser_Fix" criteria="EnableVanillaBugfixes">
+      <Properties>
+        <LoadOrder>50010</LoadOrder>
+        <LuaContext>EspionageChooser</LuaContext>
+        <LuaReplace>modules/bugfixes/ui/EspionageChooser_MPPack_Fix.lua</LuaReplace>
+      </Properties>
+    </ReplaceUIScript>
+
     <ReplaceUIScript id="MPPack_ReplaceUI_EspionageOverview_Fix" criteria="EnableVanillaBugfixes">
       <Properties>
         <LoadOrder>50010</LoadOrder>
@@ -892,9 +901,10 @@
     <File>modules/bugfixes/text/MPPack_Bugfixes_Text.xml</File>
     <File>modules/bugfixes/ui/ChooseArtifact_MPPack_Fix.lua</File>
     <File>modules/bugfixes/ui/CityBannerManager_MPPack_Fix.lua</File>
+    <File>modules/bugfixes/ui/DiplomacyActionView_SecretSocietyRow.lua</File>
+    <File>modules/bugfixes/ui/EspionageChooser_MPPack_Fix.lua</File>
     <File>modules/bugfixes/ui/EspionageOverview_MPPack_Fix.lua</File>
     <File>modules/bugfixes/ui/EspionagePopup_MPPack_Fix.lua</File>
-    <File>modules/bugfixes/ui/diplomacyactionview_secretsocietyrow.lua</File>
     <!-- District Icons -->
     <File>modules/district_icons/AWASE0912_SHOWDISTRICTICONS.lua</File>
     <File>modules/district_icons/AWASE0912_SHOWDISTRICTICONS.xml</File>

@@ -8,6 +8,7 @@
 include("ChooseArtifact");
 
 local MPPack_BaseOnOpen = OnOpen;
+local MPPack_BaseOnShutdown = OnShutdown;
 if MPPack_BaseOnOpen ~= nil then
 	LuaEvents.NotificationPanel_OpenArtifactPanel.Remove(MPPack_BaseOnOpen);
 end
@@ -66,7 +67,8 @@ function OnOpen()
 		local eraInfo = GameInfo.Eras[kObject.TargetPlayerEra];
 		if eraInfo ~= nil then
 			local targetEra:string = Locale.Lookup(eraInfo.Name);
-			Controls.Button2:SetText(Controls.Button2:GetText() .. " [ICON_New]");
+			local curText:string = Controls.Button2:GetText() or "";
+			Controls.Button2:SetText(curText .. " [ICON_New]");
 			Controls.Button2:SetToolTipString(
 				Locale.Lookup("LOC_MPPACK_CHOOSE_ARTIFACT_DIFF_ERA", "[COLOR_Red]" .. targetEra .. "[ENDCOLOR]")
 			);
@@ -77,6 +79,9 @@ end
 -- ===========================================================================
 local function MPPack_OnShutdown()
 	LuaEvents.NotificationPanel_OpenArtifactPanel.Remove(OnOpen);
+	if MPPack_BaseOnShutdown ~= nil then
+		MPPack_BaseOnShutdown();
+	end
 end
 
 ContextPtr:SetShutdown(MPPack_OnShutdown);

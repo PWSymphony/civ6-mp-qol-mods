@@ -986,7 +986,7 @@ local function ACP_SetSelectedImpl( index )	-- AutoCivPerf: original SetSelected
 			
 			-- Determine if game is associated with a challenge, if so we can overlook relevant 
 			-- unowned mods as ownership will be granted 
-			if(not Challenges.IsNullChallengeUuid(kSelectedFile.GameChallengeUuid)) then
+			if(Challenges ~= nil and Challenges.IsNullChallengeUuid ~= nil and not Challenges.IsNullChallengeUuid(kSelectedFile.GameChallengeUuid)) then
 				for i,v in ipairs(mods) do
 					if(mod_errors and mod_errors[v.Id]) then
 						if(mod_errors[v.Id] == "NotAllowed") then 

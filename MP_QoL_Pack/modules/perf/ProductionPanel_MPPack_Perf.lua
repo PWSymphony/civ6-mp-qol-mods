@@ -42,6 +42,7 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
     local TOKEN_PATTERN:string = "\1MPTT:(%d+)\2";
 
     local s_inGetData:boolean = false;
+    local s_inPopulateList:boolean = false;
     local s_dataGen:number = 0;
     local s_nextThunkId:number = 0;
     local s_lazyThunks:table = {};
@@ -102,6 +103,7 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
             if s_inGetData
                 and unitHash ~= nil
                 and formationType == MilitaryFormationTypes.STANDARD_MILITARY_FORMATION
+                and (pBuildQueue == nil or s_activeCityID ~= -1)
             then
                 local ownerID = s_activeOwnerID;
                 local cityID = s_activeCityID;
@@ -140,6 +142,18 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
     ToolTipHelper = wrappedToolTipHelper;
 
     -- =======================================================================
+    local function ResolveTokenString(str:string)
+        return string.gsub(str, TOKEN_PATTERN, function(idStr)
+            local fn = s_lazyThunks[tonumber(idStr)];
+            if fn == nil then return ""; end
+            local ok, res = pcall(fn);
+            if ok and type(res) == "string" then
+                return res;
+            end
+            return "";
+        end);
+    end
+
     -- Resolve deferred tooltip token(s) on first hover and cache on kItem.
     -- =======================================================================
     local function ResolveItemTooltip(kItem:table)
@@ -149,23 +163,47 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
         end
         local template = kItem._mpLazyTemplate;
         if template == nil then
-            return kItem.ToolTip;
+            if type(kItem.ToolTip) == "string" and string.find(kItem.ToolTip, TOKEN_PREFIX, 1, true) ~= nil then
+                template = kItem.ToolTip;
+            else
+                return kItem.ToolTip;
+            end
         end
 
-        local resolved = string.gsub(template, TOKEN_PATTERN, function(idStr)
-            local fn = s_lazyThunks[tonumber(idStr)];
-            if fn == nil then return ""; end
-            local ok, res = pcall(fn);
-            if ok and type(res) == "string" then
-                return res;
-            end
-            return "";
-        end);
+        local resolved = ResolveTokenString(template);
 
         kItem.ToolTip = resolved;
         kItem._mpLazyTemplate = nil;
         kItem._mpLazyResolved = true;
         return resolved;
+    end
+
+    -- Lists whose entries are guaranteed to flow through PopulateList -> PopulateGenericItemData.
+    -- Any stray token outside these standard lists (e.g. CurrentProduction or custom fields)
+    -- is resolved eagerly before GetData() returns so raw \1MPTT:N\2 tokens can never leak.
+    local LAZY_LIST_KEYS:table = {
+        Buildings = true,
+        Wonders   = true,
+        Districts = true,
+        Units     = true,
+        Projects  = true,
+        Purchases = true,
+    };
+
+    local function ResolveStrayTokens(tbl, visited)
+        if type(tbl) ~= "table" then return; end
+        visited = visited or {};
+        if visited[tbl] then return; end
+        visited[tbl] = true;
+        for k, v in pairs(tbl) do
+            if not LAZY_LIST_KEYS[k] then
+                if type(v) == "string" and string.find(v, TOKEN_PREFIX, 1, true) ~= nil then
+                    tbl[k] = ResolveTokenString(v);
+                elseif type(v) == "table" then
+                    ResolveStrayTokens(v, visited);
+                end
+            end
+        end
     end
 
     -- =======================================================================
@@ -194,6 +232,9 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
             s_lazyThunks = {};
             error(result);
         end
+        if type(result) == "table" then
+            ResolveStrayTokens(result);
+        end
         return result;
     end
 
@@ -202,18 +243,23 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
     -- Replace raw token with localized item name before vanilla sets tooltips,
     -- and queue (instance, item) for lazy hover binding (works across both
     -- PRODUCTION and PROD_QUEUE tabs sharing the same kItem table).
+    -- If invoked outside PopulateList, resolve eagerly so no raw token leaks.
     -- =======================================================================
     function PopulateGenericItemData(kInstance, kItem)
         if kItem ~= nil and not kItem._mpLazyResolved then
-            if kItem._mpLazyTemplate == nil
-                and type(kItem.ToolTip) == "string"
-                and string.find(kItem.ToolTip, TOKEN_PREFIX, 1, true) ~= nil
-            then
-                kItem._mpLazyTemplate = kItem.ToolTip;
-                kItem.ToolTip = (kItem.Name ~= nil) and Locale.Lookup(kItem.Name) or "";
-            end
-            if kItem._mpLazyTemplate ~= nil and kInstance ~= nil then
-                s_populatedItems[#s_populatedItems + 1] = { instance = kInstance, item = kItem };
+            if not s_inPopulateList then
+                ResolveItemTooltip(kItem);
+            else
+                if kItem._mpLazyTemplate == nil
+                    and type(kItem.ToolTip) == "string"
+                    and string.find(kItem.ToolTip, TOKEN_PREFIX, 1, true) ~= nil
+                then
+                    kItem._mpLazyTemplate = kItem.ToolTip;
+                    kItem.ToolTip = (kItem.Name ~= nil) and Locale.Lookup(kItem.Name) or "";
+                end
+                if kItem._mpLazyTemplate ~= nil and kInstance ~= nil then
+                    s_populatedItems[#s_populatedItems + 1] = { instance = kInstance, item = kItem };
+                end
             end
         end
         BASE_PopulateGenericItemData(kInstance, kItem);
@@ -226,7 +272,13 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
     -- =======================================================================
     function PopulateList(data, listMode, listIM)
         s_populatedItems = {};
-        BASE_PopulateList(data, listMode, listIM);
+        s_inPopulateList = true;
+        local ok, err = pcall(BASE_PopulateList, data, listMode, listIM);
+        s_inPopulateList = false;
+        if not ok then
+            s_populatedItems = {};
+            error(err);
+        end
 
         local myGen = s_dataGen;
         local items = s_populatedItems;
@@ -237,7 +289,17 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
             local inst = entry.instance;
             local item = entry.item;
 
-            local function onHover()
+            local function onButtonHover()
+                UI.PlaySound("Main_Menu_Mouse_Over");
+                if myGen ~= s_dataGen then return; end
+                local tt = ResolveItemTooltip(item);
+                if tt ~= nil then
+                    if inst.Button ~= nil then inst.Button:SetToolTipString(tt); end
+                    if inst.Disabled ~= nil then inst.Disabled:SetToolTipString(tt); end
+                end
+            end
+
+            local function onDisabledHover()
                 if myGen ~= s_dataGen then return; end
                 local tt = ResolveItemTooltip(item);
                 if tt ~= nil then
@@ -247,10 +309,10 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
             end
 
             if inst.Button ~= nil and inst.Button.RegisterMouseEnterCallback ~= nil then
-                inst.Button:RegisterMouseEnterCallback(onHover);
+                inst.Button:RegisterMouseEnterCallback(onButtonHover);
             end
             if inst.Disabled ~= nil and inst.Disabled.RegisterMouseEnterCallback ~= nil then
-                inst.Disabled:RegisterMouseEnterCallback(onHover);
+                inst.Disabled:RegisterMouseEnterCallback(onDisabledHover);
             end
         end
     end
@@ -261,6 +323,7 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
     local function ResetLazyState()
         s_dataGen = s_dataGen + 1;
         s_inGetData = false;
+        s_inPopulateList = false;
         s_nextThunkId = 0;
         s_lazyThunks = {};
         s_populatedItems = {};

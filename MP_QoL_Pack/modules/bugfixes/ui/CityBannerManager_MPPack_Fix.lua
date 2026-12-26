@@ -20,13 +20,15 @@ local function MPPack_RefreshCityBannerStats(playerID:number, cityID:number)
 	if localPlayerID == PlayerTypes.NONE or playerID ~= localPlayerID then
 		return;
 	end
-	if UpdateStats ~= nil then
-		UpdateStats(playerID, cityID);
-	elseif GetCityBanner ~= nil then
+	if GetCityBanner ~= nil then
 		local banner = GetCityBanner(playerID, cityID);
 		if banner ~= nil and banner.UpdateStats ~= nil then
 			banner:UpdateStats();
+			return;
 		end
+	end
+	if UpdateStats ~= nil then
+		UpdateStats(playerID, cityID);
 	end
 end
 

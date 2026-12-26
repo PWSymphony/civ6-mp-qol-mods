@@ -71,6 +71,9 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
                     end
                 end
             end
+            s_lastLazyActionHash = nil;
+            s_lastLazyImprovementParam = nil;
+            s_lastLazyRawDisabled = false;
             return RealUnitManager.CanStartOperation(...);
         end,
     };
@@ -146,6 +149,9 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
     -- Attach lazy tooltip metadata to each deferred BUILD improvement entry.
     -- =======================================================================
     function AddActionToTable(actionsTable, action, disabled, toolTipString, actionHash, callbackFunc, callbackVoid1, callbackVoid2, overrideIcon)
+        local catTableBefore = (actionsTable ~= nil and action ~= nil) and actionsTable[action.CategoryInUI] or nil;
+        local prevLen:number = (catTableBefore ~= nil) and #catTableBefore or 0;
+
         BASE_AddActionToTable(actionsTable, action, disabled, toolTipString, actionHash, callbackFunc, callbackVoid1, callbackVoid2, overrideIcon);
 
         if s_inGetUnitActions
@@ -155,7 +161,7 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
             and action ~= nil
         then
             local catTable = actionsTable and actionsTable[action.CategoryInUI];
-            if catTable ~= nil and #catTable > 0 then
+            if catTable ~= nil and #catTable > prevLen then
                 local entry = catTable[#catTable];
                 entry._mpLazyBuild = {
                     ownerID          = s_currentUnit:GetOwner(),
@@ -187,6 +193,7 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
             local btn = instance.UnitActionButton;
             if btn ~= nil and btn.RegisterMouseEnterCallback ~= nil then
                 btn:RegisterMouseEnterCallback(function()
+                    UI.PlaySound("Main_Menu_Mouse_Over");
                     if myGen ~= s_viewGen then return; end
                     local tt = ResolveBuildTooltip(action);
                     if tt ~= nil then
@@ -201,6 +208,10 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
     -- Hook: View
     -- Advance view generation and bind lazy hover on RecommendedActionButton.
     -- =======================================================================
+    local function PlayRecommendedHoverSound()
+        UI.PlaySound("Main_Menu_Mouse_Over");
+    end
+
     function View(data)
         s_viewGen = s_viewGen + 1;
         BASE_View(data);
@@ -208,27 +219,29 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
         if Controls ~= nil
             and Controls.RecommendedActionButton ~= nil
             and Controls.RecommendedActionButton.RegisterMouseEnterCallback ~= nil
-            and data ~= nil
-            and data.Actions ~= nil
-            and data.Actions["BUILD"] ~= nil
         then
+            local recBtn = Controls.RecommendedActionButton;
             local bestBuildAction = nil;
-            for _, action in ipairs(data.Actions["BUILD"]) do
-                if action.IsBestImprovement == true then
-                    bestBuildAction = action;
+            if data ~= nil and data.Actions ~= nil and data.Actions["BUILD"] ~= nil then
+                for _, action in ipairs(data.Actions["BUILD"]) do
+                    if action.IsBestImprovement == true then
+                        bestBuildAction = action;
+                    end
                 end
             end
 
             if bestBuildAction ~= nil and bestBuildAction._mpLazyBuild ~= nil then
                 local myGen = s_viewGen;
-                local recBtn = Controls.RecommendedActionButton;
                 recBtn:RegisterMouseEnterCallback(function()
+                    UI.PlaySound("Main_Menu_Mouse_Over");
                     if myGen ~= s_viewGen then return; end
                     local tt = ResolveBuildTooltip(bestBuildAction);
                     if tt ~= nil then
                         recBtn:SetToolTipString(Locale.Lookup("LOC_HUD_UNIT_PANEL_RECOMMENDED") .. ":[NEWLINE]" .. tt);
                     end
                 end);
+            else
+                recBtn:RegisterMouseEnterCallback(PlayRecommendedHoverSound);
             end
         end
     end

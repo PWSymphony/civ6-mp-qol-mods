@@ -4,6 +4,25 @@
 
 ---
 
+## 2026-12-27 00:55 — 修复 dev 分支独立审核发现的性能优化与 Bug 修复模块问题
+
+- **修改内容**：
+  - `MP_QoL_Pack/modules/bugfixes/ui/DiplomacyActionView_SecretSocietyRow.lua`：修正文件名大小写以匹配原版 Ethiopia DLC（防止 Linux / 大小写敏感 macOS VFS 静默未覆盖），并同步更新 `.modinfo`。
+  - `MP_QoL_Pack/modules/bugfixes/ui/ChooseArtifact_MPPack_Fix.lua`：链式保存并调用原版 `OnShutdown`（防重载事件泄漏），并对 `Controls.Button2:GetText()` 增加空值兜底。
+  - `MP_QoL_Pack/modules/bugfixes/ui/CityBannerManager_MPPack_Fix.lua`：优先调用 `GetCityBanner(playerID, cityID):UpdateStats()` 局部刷新，保留全局 `UpdateStats` 作为兜底。
+  - `MP_QoL_Pack/modules/bugfixes/ui/EspionageChooser_MPPack_Fix.lua`：补齐间谍派遣界面的 5 级以上称号显示修复，覆盖全部 3 个间谍界面。
+  - `MP_QoL_Pack/modules/bugfixes/sql/MPPack_Bugfixes_Base.sql` / `XP2.sql` / `Tokugawa.sql`：
+    - 法国间谍修复 `UNIQUE_LEADER_SPIES_START_PROMOTED` 显式置 `Permanent = 0`，防止法国城市被占领后敌方永久继承间谍免费晋升。
+    - 德川家康修复改为自包含定义 `MPPACK_REQUIRES_PLAYER_HAS_FLIGHT` / `MPPACK_PLAYER_HAS_FLIGHT`，并将 `ModifierArguments` 更新与 `ModifierType` 变更做原子守卫，避免空 RequirementSet 或半迁移状态。
+    - 那烂陀清理补全 `DELETE FROM ModifierArguments`；高卢矿山删除 `GAUL_MINE_TOURISM` 增加 `Improvement_Tourism` 存在且系数生效守卫；`Theodora*`/`NzingaCivics`/`SuliemanCivics` 增加 `AiListTypes` 外键守卫。
+  - `MP_QoL_Pack/modules/perf/ProductionPanel_MPPack_Perf.lua`：未选中城市（`s_activeCityID == -1`）时标准单位 Tooltip 透传原版避免变空；增加 `s_inPopulateList` 与 `ResolveStrayTokens` 兜底彻底杜绝 `\1MPTT:N\2` 原始占位符泄露；`Button` 悬停补回 `UI.PlaySound("Main_Menu_Mouse_Over")`。
+  - `MP_QoL_Pack/modules/perf/UnitPanel_MPPack_Perf.lua`：`CanStartOperation` 非拦截路径清空残留状态、`AddActionToTable` 检查列表长度增量后再挂元信息、补回悬停音效并在切回非建造者单位时重置 `RecommendedActionButton` 回调。
+  - `MP_QoL_Pack/modules/perf/LoadSaveMenu_Shared.lua`：为 `Challenges.IsNullChallengeUuid` 增加空值兼容防护。
+  - `MP_QoL_Pack/MP_QoL_Pack.modinfo`、`Text/MPPack_Text.xml`、`modules/bugfixes/text/MPPack_Bugfixes_Text.xml`：调整 `MPPack_Perf_Panels_Import` `LoadOrder` 为 `490`（早于 `ReplaceUIScript` 的 `500`）；将纯 UI 文本 `LOC_MPPACK_CHOOSE_ARTIFACT_DIFF_ERA` 移至公共文本，并将 `MPPack_Bugfixes_Text` 改为 `EnableVanillaBugfixes_Gameplay` 以在启用 BBG 时自动让出。
+- **修改原因**：根据独立合并审核 Agent 对 `main...dev` 的全面审计报告，逐项消除全部 6 项严重问题、5 项中等问题及 2 项边界隐患。
+- **联机影响**：无新增风险（修复重载清理链与法国城市易手永久附着问题后联机稳定性进一步提升；联机需全员保持同一版本）。
+- **分支 / 提交**：`dev`
+
 ## 2026-12-27 00:26 — 新增原版 Bug 修复模块（无争议 P0-P1 修复集，建房开关默认开启）
 
 - **修改内容**：

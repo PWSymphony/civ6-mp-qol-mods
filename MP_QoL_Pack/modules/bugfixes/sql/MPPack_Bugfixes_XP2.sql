@@ -105,7 +105,9 @@ UPDATE AiLists SET LeaderType = 'TRAIT_LEADER_SUNDIATA_KEITA'
 WHERE ListType IN ('KeitaGreatWorks', 'KeitaCivics', 'KeitaTechs', 'KeitaWonders');
 
 UPDATE AiFavoredItems SET ListType = 'SuliemanCivics'
-WHERE ListType = 'SuliemanTechs' AND Item = 'CIVIC_GAMES_RECREATION';
+WHERE ListType = 'SuliemanTechs'
+  AND Item = 'CIVIC_GAMES_RECREATION'
+  AND EXISTS (SELECT 1 FROM AiListTypes WHERE ListType = 'SuliemanCivics');
 
 UPDATE AiLists SET System = 'PseudoYields'
 WHERE ListType = 'SuliemanGovernor' AND System = 'Buildings';
