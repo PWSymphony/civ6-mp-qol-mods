@@ -11,6 +11,7 @@
 | `MP_QoL_Pack/` | **整合包主体**：十一合一联机优化整合包（含海克斯大乱斗联机修复版 + 房主一键跳水，UUID `c8d4f2a1-9e3b-4c7d-a512-6f0e8b3c1d49`，`v1.2`，`AffectsSavedGames=1`） |
 | `assets/workshop_preview.jpg` | Steam 创意工坊 16:9 封面预览图（`1280×720`，`< 1 MB`，发布脚本自动读取） |
 | `scripts/publish_steam.ps1` | Windows Steam 创意工坊发布脚本（支持 `steamcmd` 自动检测/下载、`.modinfo` 完整性校验、离线 ZIP 打包与本地 Mods 目录安装） |
+| `scripts/publish_steam.sh` | macOS Steam 创意工坊发布脚本（`.modinfo` 完整性校验、`steamcmd` 自动探测、`--dry-run` 预览、离线 ZIP 打包与本地 Mods 目录安装，默认不覆盖工坊封面） |
 | `scripts/publish_steam.bat` | `publish_steam.ps1` 的双击/CMD 快捷启动入口（自动绕过 PowerShell ExecutionPolicy） |
 | `Logs/`（已忽略） | 本地联机排障日志目录，已加入 `.gitignore`，不纳入 Git 追踪 |
 
@@ -144,7 +145,25 @@
 
 1. **切勿与旧版或原版《海克斯大乱斗》重复启用**：使用 `MP_QoL_Pack` v1.2 整合包时，请确保所有联机玩家**取消勾选或取消订阅原先的 10 个单独 Mod 以及原版《海克斯大乱斗》V1.0.3**，房间内**仅勾选「文明6 联机优化功能整合包（含海克斯大乱斗）」这一个 Mod** 即可。
 2. **本地手动安装路径**：将 `MP_QoL_Pack` 文件夹完整复制到文明 6 本地 `Mods` 目录（macOS 常见路径为 `~/Library/Application Support/Sid Meier's Civilization VI/Mods/`，Windows 为 `Documents\My Games\Sid Meier's Civilization VI\Mods\`），保证所有联机玩家目录内容完全一致。
-3. **Windows 发布到 Steam 创意工坊（`scripts/publish_steam.ps1` / `publish_steam.bat`）**：
+3. **macOS 发布到 Steam 创意工坊（`scripts/publish_steam.sh`）**：
+   - 首次发布前请先用发布账号在浏览器确认 Steam 创意工坊法律协议：`https://steamcommunity.com/sharedfiles/workshoplegalagreement`。
+   - **交互式直接发布**（默认更新 `PublishedFileID = 3863402268`，**默认不上传封面图**以保留工坊现有封面，自动探测 `/opt/homebrew/bin/steamcmd` 或引导安装）：
+     ```bash
+     ./scripts/publish_steam.sh -u "你的Steam登录账号" -m "v1.2: 修复海克斯文本与逻辑 Bug"
+     ```
+   - **如需同时上传封面图**（`assets/workshop_preview.jpg` 或自定义图片）：
+     ```bash
+     ./scripts/publish_steam.sh -u "你的Steam登录账号" --with-preview -m "v1.2: 更新封面"
+     ```
+   - **仅校验文件与预览 VDF（不上传）**：
+     ```bash
+     ./scripts/publish_steam.sh --dry-run
+     ```
+   - **不上传 Steam，仅生成离线分发 ZIP 并安装到本地文明 6 Mods 目录**：
+     ```bash
+     ./scripts/publish_steam.sh --skip-upload --package-zip --install-local
+     ```
+4. **Windows 发布到 Steam 创意工坊（`scripts/publish_steam.ps1` / `publish_steam.bat`）**：
    - 首次发布前请先用发布账号在浏览器确认 Steam 创意工坊法律协议：`https://steamcommunity.com/sharedfiles/workshoplegalagreement`。
    - **交互式直接发布**（默认更新 `PublishedFileID = 3863402268`，若本机无 `steamcmd.exe` 会提示自动下载到 `steam_publish\steamcmd\`）：
      - 直接双击 `scripts\publish_steam.bat`，或在 PowerShell 中运行：
