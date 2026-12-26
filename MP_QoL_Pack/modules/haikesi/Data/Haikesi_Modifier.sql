@@ -491,25 +491,25 @@ INSERT OR IGNORE INTO ModifierStrings (ModifierId, Context, Text)
 INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
     VALUES ('BAOGOUZHANSHU', 'MODIFIER_NW_RECON_DEFEND_COMBAT');
 
--- 小赌怡情（赢）: +350 金币（固定值，不随游戏速度缩放）
+-- 小赌怡情（赢）: +350 金币
 INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce)
     VALUES ('MODIFIER_NW_XIAODU_GAIN', 'MODIFIER_PLAYER_GRANT_YIELD', 1);
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
     VALUES ('MODIFIER_NW_XIAODU_GAIN', 'Amount', '350');
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
-    VALUES ('MODIFIER_NW_XIAODU_GAIN', 'Scale', '0');
+    VALUES ('MODIFIER_NW_XIAODU_GAIN', 'Scale', '1');
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
     VALUES ('MODIFIER_NW_XIAODU_GAIN', 'YieldType', 'YIELD_GOLD');
 INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
     VALUES ('XIAODUYIQING_YING', 'MODIFIER_NW_XIAODU_GAIN');
 
--- 小赌怡情（输）: -200 金币（固定值，不随游戏速度缩放）
+-- 小赌怡情（输）: -200 金币
 INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce)
     VALUES ('MODIFIER_NW_XIAODU_LOSE', 'MODIFIER_PLAYER_GRANT_YIELD', 1);
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
     VALUES ('MODIFIER_NW_XIAODU_LOSE', 'Amount', '-200');
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
-    VALUES ('MODIFIER_NW_XIAODU_LOSE', 'Scale', '0');
+    VALUES ('MODIFIER_NW_XIAODU_LOSE', 'Scale', '1');
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
     VALUES ('MODIFIER_NW_XIAODU_LOSE', 'YieldType', 'YIELD_GOLD');
 INSERT OR IGNORE INTO Modifiers
@@ -537,28 +537,28 @@ INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
 
 
 -- ============================================
--- 梭哈吧！朋友！（赢）(SUOHA_YING): +650 金币（固定值）
+-- 梭哈吧！朋友！（赢）(SUOHA_YING): +650 金币
 -- ============================================
 INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce)
     VALUES ('MODIFIER_NW_SUOHA_GAIN', 'MODIFIER_PLAYER_GRANT_YIELD', 1);
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
     VALUES ('MODIFIER_NW_SUOHA_GAIN', 'Amount', '650');
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
-    VALUES ('MODIFIER_NW_SUOHA_GAIN', 'Scale', '0');
+    VALUES ('MODIFIER_NW_SUOHA_GAIN', 'Scale', '1');
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
     VALUES ('MODIFIER_NW_SUOHA_GAIN', 'YieldType', 'YIELD_GOLD');
 INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
     VALUES ('SUOHA_YING', 'MODIFIER_NW_SUOHA_GAIN');
 
 -- ============================================
--- 梭哈吧！朋友！（输）(SUOHA_SHU): -400 金币（固定值）
+-- 梭哈吧！朋友！（输）(SUOHA_SHU): -400 金币
 -- ============================================
 INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce)
     VALUES ('MODIFIER_NW_SUOHA_LOSE', 'MODIFIER_PLAYER_GRANT_YIELD', 1);
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
     VALUES ('MODIFIER_NW_SUOHA_LOSE', 'Amount', '-400');
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
-    VALUES ('MODIFIER_NW_SUOHA_LOSE', 'Scale', '0');
+    VALUES ('MODIFIER_NW_SUOHA_LOSE', 'Scale', '1');
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
     VALUES ('MODIFIER_NW_SUOHA_LOSE', 'YieldType', 'YIELD_GOLD');
 
@@ -1390,21 +1390,21 @@ INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value) VALUES
 INSERT OR REPLACE INTO ModifierStrings (ModifierId, Context, Text) VALUES
     ('MODIFIER_NW_XIANXUE_VAMPIRE_ATTACK', 'Preview', '+{1_Amount} 吸血鬼进攻战斗力');
 
--- 效果 3：清空金币（固定大额，不随速度缩放）
+-- 效果 3：清空金币
 INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType, RunOnce) VALUES
     ('MODIFIER_NW_XIANXUE_DRAIN_GOLD', 'MODIFIER_PLAYER_GRANT_YIELD', 1);
 INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('MODIFIER_NW_XIANXUE_DRAIN_GOLD', 'YieldType', 'YIELD_GOLD'),
     ('MODIFIER_NW_XIANXUE_DRAIN_GOLD', 'Amount', '-99999'),
-    ('MODIFIER_NW_XIANXUE_DRAIN_GOLD', 'Scale', '0');
+    ('MODIFIER_NW_XIANXUE_DRAIN_GOLD', 'Scale', '1');
 
--- 效果 4：清空信仰（固定值）
+-- 效果 4：清空信仰
 INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType, RunOnce) VALUES
     ('MODIFIER_NW_XIANXUE_DRAIN_FAITH', 'MODIFIER_PLAYER_GRANT_YIELD', 1);
 INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('MODIFIER_NW_XIANXUE_DRAIN_FAITH', 'YieldType', 'YIELD_FAITH'),
     ('MODIFIER_NW_XIANXUE_DRAIN_FAITH', 'Amount', '-2000'),
-    ('MODIFIER_NW_XIANXUE_DRAIN_FAITH', 'Scale', '0');
+    ('MODIFIER_NW_XIANXUE_DRAIN_FAITH', 'Scale', '1');
 
 -- 挂到海克斯（去掉赠吸血鬼，改为移速 + 进攻 + 清空）
 INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES
@@ -1477,13 +1477,13 @@ INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSet
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('MODIFIER_NW_MUSKETEER_GRANT', 'ModifierId', 'MODIFIER_NW_MUSKETEER_GRANT_CAPITAL');
 
--- 效果 2：获得 100 金币（固定值）
+-- 效果 2：获得 100 金币
 INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce) VALUES
     ('MODIFIER_NW_MUSKETEER_GAIN_GOLD', 'MODIFIER_PLAYER_GRANT_YIELD', 1);
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('MODIFIER_NW_MUSKETEER_GAIN_GOLD', 'YieldType', 'YIELD_GOLD'),
     ('MODIFIER_NW_MUSKETEER_GAIN_GOLD', 'Amount',    '100'),
-    ('MODIFIER_NW_MUSKETEER_GAIN_GOLD', 'Scale',     '0');
+    ('MODIFIER_NW_MUSKETEER_GAIN_GOLD', 'Scale',     '1');
 
 -- 效果 2b：每城市回合金永久 -10（固定值）
 INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES
@@ -1499,13 +1499,13 @@ INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('MODIFIER_NW_MUSKETEER_GOLD_PENALTY_PCT', 'YieldType', 'YIELD_GOLD'),
     ('MODIFIER_NW_MUSKETEER_GOLD_PENALTY_PCT', 'Amount',    '-25');
 
--- 效果 3：失去 1000 信仰（固定值）
+-- 效果 3：失去 1000 信仰
 INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce) VALUES
     ('MODIFIER_NW_MUSKETEER_DRAIN_FAITH', 'MODIFIER_PLAYER_GRANT_YIELD', 1);
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('MODIFIER_NW_MUSKETEER_DRAIN_FAITH', 'YieldType', 'YIELD_FAITH'),
     ('MODIFIER_NW_MUSKETEER_DRAIN_FAITH', 'Amount',    '-1000'),
-    ('MODIFIER_NW_MUSKETEER_DRAIN_FAITH', 'Scale',     '0');
+    ('MODIFIER_NW_MUSKETEER_DRAIN_FAITH', 'Scale',     '1');
 
 -- 挂到海克斯
 INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES
@@ -1517,13 +1517,13 @@ INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES
 
 -- 犒赏三军 (KAOSHANGSAJUNRUNE): 损失 800 金币，所有军事单位永久 +1 战斗力，所有城市 +1 宜居度
 
--- 效果 1：损失 800 金币（固定值）
+-- 效果 1：损失 800 金币
 INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce) VALUES
     ('MODIFIER_NW_KAOSHANG_GOLD_LOSS', 'MODIFIER_PLAYER_GRANT_YIELD', 1);
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('MODIFIER_NW_KAOSHANG_GOLD_LOSS', 'YieldType', 'YIELD_GOLD'),
     ('MODIFIER_NW_KAOSHANG_GOLD_LOSS', 'Amount', '-800'),
-    ('MODIFIER_NW_KAOSHANG_GOLD_LOSS', 'Scale', '0');
+    ('MODIFIER_NW_KAOSHANG_GOLD_LOSS', 'Scale', '1');
 
 -- 效果 2：所有军事单位 +1 战斗力
 INSERT OR IGNORE INTO Requirements (RequirementId, RequirementType) VALUES
@@ -1865,7 +1865,7 @@ INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent) V
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('MODIFIER_NW_JIJI_GRANT_GOLD', 'YieldType', 'YIELD_GOLD'),
     ('MODIFIER_NW_JIJI_GRANT_GOLD', 'Amount', '300'),
-    ('MODIFIER_NW_JIJI_GRANT_GOLD', 'Scale', '0');
+    ('MODIFIER_NW_JIJI_GRANT_GOLD', 'Scale', '1');
 
 -- ---------- 效果2：单城市回合金 -2（永久） ----------
 INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES

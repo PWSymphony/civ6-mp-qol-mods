@@ -170,17 +170,17 @@ VALUES ('MODIFIER_NW_AI_ABYSS_GOLD', 'MODIFIER_PLAYER_GRANT_YIELD', 1);
 INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('MODIFIER_NW_AI_ABYSS_GOLD', 'YieldType', 'YIELD_GOLD'),
     ('MODIFIER_NW_AI_ABYSS_GOLD', 'Amount',    '400'),
-    ('MODIFIER_NW_AI_ABYSS_GOLD', 'Scale',     '0');
+    ('MODIFIER_NW_AI_ABYSS_GOLD', 'Scale',     '1');
 INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
 VALUES ('NW_AI_ABYSS_GOLD', 'MODIFIER_NW_AI_ABYSS_GOLD');
 
--- 2. 深渊崇拜：给 AI 200 信仰（固定值）
+-- 2. 深渊崇拜：给 AI 200 信仰
 INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType, RunOnce)
 VALUES ('MODIFIER_NW_AI_ABYSS_FAITH', 'MODIFIER_PLAYER_GRANT_YIELD', 1);
 INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value) VALUES
     ('MODIFIER_NW_AI_ABYSS_FAITH', 'YieldType', 'YIELD_FAITH'),
     ('MODIFIER_NW_AI_ABYSS_FAITH', 'Amount',    '200'),
-    ('MODIFIER_NW_AI_ABYSS_FAITH', 'Scale',     '0');
+    ('MODIFIER_NW_AI_ABYSS_FAITH', 'Scale',     '1');
 INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
 VALUES ('NW_AI_ABYSS_FAITH', 'MODIFIER_NW_AI_ABYSS_FAITH');
 
