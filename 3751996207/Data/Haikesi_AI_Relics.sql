@@ -1,0 +1,476 @@
+-- ===========================================================================
+-- Haikesi_AI_Relics.sql — AI 专属海克斯（PVE 模式 + NW_HAIKESI_AI_RELIC 开关开启时加载）
+-- 仅 AI 可获得，不进玩家刷新池（IsActive=0，ApplyRelicToPlayer 不检查 IsActive）
+-- 分类：赠建筑 / 深渊属性 / 深渊单位 / 属性百分比 / 生产赠同单位
+-- 注意：本文件 RelicType 集合必须与 Haikesi_Panel.lua、Haikesi_GamePlay_Script.lua
+--       两份 AI_RELIC_TYPES 名单严格一致
+-- ===========================================================================
+-- 回响施放-13: 粮仓 —— 现在及之后的城市永久获得粮仓
+-- 参考创世纪 (GENESISRUNE) 的赠建筑写法
+-- ===========================================================================
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ECHO_GRANARY', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_GRANARY_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_GRANARY_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_GRANARY_FLAVOR', 'ICON_HAIKESI_RELIC_CLOWNCOLLEGERUNE', 'PRISMATIC', 0, 0);
+
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent)
+    VALUES ('MODIFIER_NW_AI_ECHO_GRANARY_CITY', 'MODIFIER_SINGLE_CITY_GRANT_BUILDING_IN_CITY', 1, 1);
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+    VALUES ('MODIFIER_NW_AI_ECHO_GRANARY_CITY', 'BuildingType', 'BUILDING_GRANARY');
+
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType)
+    VALUES ('MODIFIER_NW_AI_ECHO_GRANARY', 'MODIFIER_PLAYER_CITIES_ATTACH_MODIFIER');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+    VALUES ('MODIFIER_NW_AI_ECHO_GRANARY', 'ModifierId', 'MODIFIER_NW_AI_ECHO_GRANARY_CITY');
+
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
+    VALUES ('NW_AI_ECHO_GRANARY', 'MODIFIER_NW_AI_ECHO_GRANARY');
+
+-- ===========================================================================
+-- 回响施放-14: 纪念碑 —— 现在及之后的城市永久获得纪念碑
+-- ===========================================================================
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ECHO_MONUMENT', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_MONUMENT_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_MONUMENT_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_MONUMENT_FLAVOR', 'ICON_HAIKESI_RELIC_CLOWNCOLLEGERUNE', 'PRISMATIC', 0, 0);
+
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent)
+    VALUES ('MODIFIER_NW_AI_ECHO_MONUMENT_CITY', 'MODIFIER_SINGLE_CITY_GRANT_BUILDING_IN_CITY', 1, 1);
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+    VALUES ('MODIFIER_NW_AI_ECHO_MONUMENT_CITY', 'BuildingType', 'BUILDING_MONUMENT');
+
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType)
+    VALUES ('MODIFIER_NW_AI_ECHO_MONUMENT', 'MODIFIER_PLAYER_CITIES_ATTACH_MODIFIER');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+    VALUES ('MODIFIER_NW_AI_ECHO_MONUMENT', 'ModifierId', 'MODIFIER_NW_AI_ECHO_MONUMENT_CITY');
+
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
+    VALUES ('NW_AI_ECHO_MONUMENT', 'MODIFIER_NW_AI_ECHO_MONUMENT');
+
+-- ===========================================================================
+-- 回响施放-15: 水磨 —— 现在及之后的城市永久获得水磨
+-- ===========================================================================
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ECHO_WATER_MILL', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_WATER_MILL_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_WATER_MILL_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_WATER_MILL_FLAVOR', 'ICON_HAIKESI_RELIC_CLOWNCOLLEGERUNE', 'PRISMATIC', 0, 0);
+
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent)
+    VALUES ('MODIFIER_NW_AI_ECHO_WATER_MILL_CITY', 'MODIFIER_SINGLE_CITY_GRANT_BUILDING_IN_CITY', 1, 1);
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+    VALUES ('MODIFIER_NW_AI_ECHO_WATER_MILL_CITY', 'BuildingType', 'BUILDING_WATER_MILL');
+
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType)
+    VALUES ('MODIFIER_NW_AI_ECHO_WATER_MILL', 'MODIFIER_PLAYER_CITIES_ATTACH_MODIFIER');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+    VALUES ('MODIFIER_NW_AI_ECHO_WATER_MILL', 'ModifierId', 'MODIFIER_NW_AI_ECHO_WATER_MILL_CITY');
+
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
+    VALUES ('NW_AI_ECHO_WATER_MILL', 'MODIFIER_NW_AI_ECHO_WATER_MILL');
+
+-- ===========================================================================
+-- 深渊之力 1/2/3：三个独立海克斯，各给 AI 所有战斗单位 +3 战斗力
+-- 用「三个独立 Relic」代替「单个 Relic 叠 3 层」的写法
+-- ===========================================================================
+
+-- 深渊之力 1
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ABYSS_POWER_1', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_1_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_1_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_1_FLAVOR', 'ICON_HAIKESI_RELIC_CLOWNCOLLEGERUNE', 'PRISMATIC', 0, 0);
+
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType)
+VALUES ('MODIFIER_NW_AI_ABYSS_POWER_1', 'MODIFIER_PLAYER_UNITS_ADJUST_COMBAT_STRENGTH');
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value)
+VALUES ('MODIFIER_NW_AI_ABYSS_POWER_1', 'Amount', '3');
+INSERT OR REPLACE INTO ModifierStrings (ModifierId, Context, Text)
+VALUES ('MODIFIER_NW_AI_ABYSS_POWER_1', 'Preview', '+{1_Amount} 深渊之力');
+
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
+VALUES ('NW_AI_ABYSS_POWER_1', 'MODIFIER_NW_AI_ABYSS_POWER_1');
+
+-- 深渊之力 2
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ABYSS_POWER_2', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_2_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_2_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_2_FLAVOR', 'ICON_HAIKESI_RELIC_CLOWNCOLLEGERUNE', 'PRISMATIC', 0, 0);
+
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType)
+VALUES ('MODIFIER_NW_AI_ABYSS_POWER_2', 'MODIFIER_PLAYER_UNITS_ADJUST_COMBAT_STRENGTH');
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value)
+VALUES ('MODIFIER_NW_AI_ABYSS_POWER_2', 'Amount', '3');
+INSERT OR REPLACE INTO ModifierStrings (ModifierId, Context, Text)
+VALUES ('MODIFIER_NW_AI_ABYSS_POWER_2', 'Preview', '+{1_Amount} 深渊之力');
+
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
+VALUES ('NW_AI_ABYSS_POWER_2', 'MODIFIER_NW_AI_ABYSS_POWER_2');
+
+-- 深渊之力 3
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ABYSS_POWER_3', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_3_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_3_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_3_FLAVOR', 'ICON_HAIKESI_RELIC_CLOWNCOLLEGERUNE', 'PRISMATIC', 0, 0);
+
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType)
+VALUES ('MODIFIER_NW_AI_ABYSS_POWER_3', 'MODIFIER_PLAYER_UNITS_ADJUST_COMBAT_STRENGTH');
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value)
+VALUES ('MODIFIER_NW_AI_ABYSS_POWER_3', 'Amount', '3');
+INSERT OR REPLACE INTO ModifierStrings (ModifierId, Context, Text)
+VALUES ('MODIFIER_NW_AI_ABYSS_POWER_3', 'Preview', '+{1_Amount} 深渊之力');
+
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
+VALUES ('NW_AI_ABYSS_POWER_3', 'MODIFIER_NW_AI_ABYSS_POWER_3');
+
+-- ===========================================================================
+-- 深渊之力·迅捷 1/2/3：三个独立海克斯，各给 AI 单位 +1 移动力
+-- 用「三个独立 Relic」代替「单个 Relic 叠 3 层」的写法
+-- ===========================================================================
+
+-- 深渊之力·迅捷 一阶
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ABYSS_SPEED_1', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_1_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_1_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_1_FLAVOR', 'ICON_HAIKESI_RELIC_CLOWNCOLLEGERUNE', 'PRISMATIC', 0, 0);
+
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType)
+VALUES ('MODIFIER_NW_AI_ABYSS_SPEED_1', 'MODIFIER_PLAYER_UNITS_ADJUST_MOVEMENT');
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value)
+VALUES ('MODIFIER_NW_AI_ABYSS_SPEED_1', 'Amount', '1');
+
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
+VALUES ('NW_AI_ABYSS_SPEED_1', 'MODIFIER_NW_AI_ABYSS_SPEED_1');
+
+-- 深渊之力·迅捷 二阶
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ABYSS_SPEED_2', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_2_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_2_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_2_FLAVOR', 'ICON_HAIKESI_RELIC_CLOWNCOLLEGERUNE', 'PRISMATIC', 0, 0);
+
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType)
+VALUES ('MODIFIER_NW_AI_ABYSS_SPEED_2', 'MODIFIER_PLAYER_UNITS_ADJUST_MOVEMENT');
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value)
+VALUES ('MODIFIER_NW_AI_ABYSS_SPEED_2', 'Amount', '1');
+
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
+VALUES ('NW_AI_ABYSS_SPEED_2', 'MODIFIER_NW_AI_ABYSS_SPEED_2');
+
+-- 深渊之力·迅捷 三阶
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ABYSS_SPEED_3', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_3_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_3_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_3_FLAVOR', 'ICON_HAIKESI_RELIC_CLOWNCOLLEGERUNE', 'PRISMATIC', 0, 0);
+
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType)
+VALUES ('MODIFIER_NW_AI_ABYSS_SPEED_3', 'MODIFIER_PLAYER_UNITS_ADJUST_MOVEMENT');
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value)
+VALUES ('MODIFIER_NW_AI_ABYSS_SPEED_3', 'Amount', '1');
+
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
+VALUES ('NW_AI_ABYSS_SPEED_3', 'MODIFIER_NW_AI_ABYSS_SPEED_3');
+-- ===========================================================================
+-- 深渊系列效果（补全：Relic 行已有，这里补 Modifier + 关联）
+-- 注意：全部 IsRepeatable=0，靠「多写几个 Relic」实现重复，不用 repeatable
+-- ===========================================================================
+
+-- ===========================================================================
+-- 深渊系列·Relic 定义（补全：之前只有效果，缺 Relic 本体）
+-- ===========================================================================
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ABYSS_GOLD',    'LOC_HAIKESI_RELIC_NW_AI_ABYSS_GOLD_NAME',    'LOC_HAIKESI_RELIC_NW_AI_ABYSS_GOLD_DESCRIPTION',    'LOC_HAIKESI_RELIC_NW_AI_ABYSS_GOLD_FLAVOR',    'ICON_HAIKESI_RELIC_CLOWNCOLLEGERUNE', 'PRISMATIC', 0, 0),
+    ('NW_AI_ABYSS_FAITH',   'LOC_HAIKESI_RELIC_NW_AI_ABYSS_FAITH_NAME',   'LOC_HAIKESI_RELIC_NW_AI_ABYSS_FAITH_DESCRIPTION',   'LOC_HAIKESI_RELIC_NW_AI_ABYSS_FAITH_FLAVOR',   'ICON_HAIKESI_RELIC_CLOWNCOLLEGERUNE', 'PRISMATIC', 0, 0),
+    ('NW_AI_ABYSS_BUILDER', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_BUILDER_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_BUILDER_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ABYSS_BUILDER_FLAVOR', 'ICON_HAIKESI_RELIC_CLOWNCOLLEGERUNE', 'PRISMATIC', 0, 0),
+    ('NW_AI_ABYSS_TRADE',   'LOC_HAIKESI_RELIC_NW_AI_ABYSS_TRADE_NAME',   'LOC_HAIKESI_RELIC_NW_AI_ABYSS_TRADE_DESCRIPTION',   'LOC_HAIKESI_RELIC_NW_AI_ABYSS_TRADE_FLAVOR',   'ICON_HAIKESI_RELIC_CLOWNCOLLEGERUNE', 'PRISMATIC', 0, 0),
+    ('NW_AI_ABYSS_POP',     'LOC_HAIKESI_RELIC_NW_AI_ABYSS_POP_NAME',     'LOC_HAIKESI_RELIC_NW_AI_ABYSS_POP_DESCRIPTION',     'LOC_HAIKESI_RELIC_NW_AI_ABYSS_POP_FLAVOR',     'ICON_HAIKESI_RELIC_CLOWNCOLLEGERUNE', 'PRISMATIC', 0, 0);
+
+-- 1. 深渊佘金：给 AI 400 金币
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType, RunOnce)
+VALUES ('MODIFIER_NW_AI_ABYSS_GOLD', 'MODIFIER_PLAYER_GRANT_YIELD', 1);
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_AI_ABYSS_GOLD', 'YieldType', 'YIELD_GOLD'),
+    ('MODIFIER_NW_AI_ABYSS_GOLD', 'Amount',    '400'),
+    ('MODIFIER_NW_AI_ABYSS_GOLD', 'Scale',     '1');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
+VALUES ('NW_AI_ABYSS_GOLD', 'MODIFIER_NW_AI_ABYSS_GOLD');
+
+-- 2. 深渊崇拜：给 AI 200 信仰
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType, RunOnce)
+VALUES ('MODIFIER_NW_AI_ABYSS_FAITH', 'MODIFIER_PLAYER_GRANT_YIELD', 1);
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_AI_ABYSS_FAITH', 'YieldType', 'YIELD_FAITH'),
+    ('MODIFIER_NW_AI_ABYSS_FAITH', 'Amount',    '200'),
+    ('MODIFIER_NW_AI_ABYSS_FAITH', 'Scale',     '1');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
+VALUES ('NW_AI_ABYSS_FAITH', 'MODIFIER_NW_AI_ABYSS_FAITH');
+
+-- 3. 深渊黑工：给 AI 一个建造者
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent, NewOnly)
+VALUES ('MODIFIER_NW_AI_ABYSS_BUILDER', 'MODIFIER_PLAYER_CITIES_GRANT_UNIT_IN_CITY', 1, 1, 0);
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_AI_ABYSS_BUILDER', 'UnitType', 'UNIT_BUILDER'),
+    ('MODIFIER_NW_AI_ABYSS_BUILDER', 'Amount',   '1');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
+VALUES ('NW_AI_ABYSS_BUILDER', 'MODIFIER_NW_AI_ABYSS_BUILDER');
+
+-- 4. 深渊供奉：+1 商路容量，并获得一个商人
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType)
+VALUES ('MODIFIER_NW_AI_ABYSS_TRADE_CAPACITY', 'MODIFIER_PLAYER_ADJUST_TRADE_ROUTE_CAPACITY');
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value)
+VALUES ('MODIFIER_NW_AI_ABYSS_TRADE_CAPACITY', 'Amount', '1');
+
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent, NewOnly)
+VALUES ('MODIFIER_NW_AI_ABYSS_TRADE_TRADER', 'MODIFIER_PLAYER_CITIES_GRANT_UNIT_IN_CITY', 1, 1, 0);
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_AI_ABYSS_TRADE_TRADER', 'UnitType', 'UNIT_TRADER'),
+    ('MODIFIER_NW_AI_ABYSS_TRADE_TRADER', 'Amount',   '1');
+
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES
+    ('NW_AI_ABYSS_TRADE', 'MODIFIER_NW_AI_ABYSS_TRADE_CAPACITY'),
+    ('NW_AI_ABYSS_TRADE', 'MODIFIER_NW_AI_ABYSS_TRADE_TRADER');
+
+-- 5. 深渊暗民：所有城市 +1 人口
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent)
+VALUES ('MODIFIER_NW_AI_ABYSS_POP', 'MODIFIER_PLAYER_CITIES_ADD_POPULATION', 1, 1);
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value)
+VALUES ('MODIFIER_NW_AI_ABYSS_POP', 'Amount', '1');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
+VALUES ('NW_AI_ABYSS_POP', 'MODIFIER_NW_AI_ABYSS_POP');
+
+-- 统一所有 AI 海克斯图标为小丑学院
+UPDATE Haikesi_Relics SET Icon = 'ICON_HAIKESI_RELIC_CLOWNCOLLEGERUNE'
+WHERE RelicType LIKE 'NW_AI_ABYSS_%';
+
+-- ===========================================================================
+-- 暗渊·轮回绝境·Lv1 (NW_AI_ABYSS_REINCARNATION_1)
+-- AI 获得一个开拓者、一个建造者、一个披甲战士
+-- 图标故意不注册 → 显示为黑块
+-- ===========================================================================
+-- 1. 先插 Lv1 的 Relic 本体（带 Weight=50）
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable, Weight) VALUES
+    ('NW_AI_ABYSS_REINCARNATION_1',
+     'LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_1_NAME',
+     'LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_1_DESCRIPTION',
+     'LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_1_FLAVOR',
+     'ICON_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_1',
+     'PRISMATIC', 0, 0, 50);
+
+-- 2. 再插赠开拓者 / 建造者 / 披甲战士的 Modifier
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent, NewOnly)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_1_SETTLER', 'MODIFIER_PLAYER_CITIES_GRANT_UNIT_IN_CITY', 1, 1, 0);
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_AI_ABYSS_REINCARNATION_1_SETTLER', 'UnitType', 'UNIT_SETTLER'),
+    ('MODIFIER_NW_AI_ABYSS_REINCARNATION_1_SETTLER', 'Amount', '1');
+
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent, NewOnly)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_1_BUILDER', 'MODIFIER_PLAYER_CITIES_GRANT_UNIT_IN_CITY', 1, 1, 0);
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_AI_ABYSS_REINCARNATION_1_BUILDER', 'UnitType', 'UNIT_BUILDER'),
+    ('MODIFIER_NW_AI_ABYSS_REINCARNATION_1_BUILDER', 'Amount', '1');
+
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent, NewOnly)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_1_MANATARMS', 'MODIFIER_PLAYER_CITIES_GRANT_UNIT_IN_CITY', 1, 1, 0);
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_AI_ABYSS_REINCARNATION_1_MANATARMS', 'UnitType', 'UNIT_MAN_AT_ARMS'),
+    ('MODIFIER_NW_AI_ABYSS_REINCARNATION_1_MANATARMS', 'Amount', '1');
+
+-- 3. 最后插关联
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES
+    ('NW_AI_ABYSS_REINCARNATION_1', 'MODIFIER_NW_AI_ABYSS_REINCARNATION_1_SETTLER'),
+    ('NW_AI_ABYSS_REINCARNATION_1', 'MODIFIER_NW_AI_ABYSS_REINCARNATION_1_BUILDER'),
+    ('NW_AI_ABYSS_REINCARNATION_1', 'MODIFIER_NW_AI_ABYSS_REINCARNATION_1_MANATARMS');
+
+-- ===========================================================================
+-- 暗渊·轮回绝境·Lv2 (NW_AI_ABYSS_REINCARNATION_2)
+-- AI 获得：+2 商路容量、2 个商人、2 个弩手、所有城市 +2 人口、+2 住房
+-- ===========================================================================
+
+-- 1. Relic 本体
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable, Weight) VALUES
+    ('NW_AI_ABYSS_REINCARNATION_2',
+     'LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_2_NAME',
+     'LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_2_DESCRIPTION',
+     'LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_2_FLAVOR',
+     'ICON_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_2',
+     'PRISMATIC', 0, 0, 50);
+
+-- 2. 商路容量 +2
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_2_TRADE_CAPACITY', 'MODIFIER_PLAYER_ADJUST_TRADE_ROUTE_CAPACITY');
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_2_TRADE_CAPACITY', 'Amount', '2');
+
+-- 3. 赠 2 个商人
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent, NewOnly)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_2_TRADER', 'MODIFIER_PLAYER_CITIES_GRANT_UNIT_IN_CITY', 1, 1, 0);
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_AI_ABYSS_REINCARNATION_2_TRADER', 'UnitType', 'UNIT_TRADER'),
+    ('MODIFIER_NW_AI_ABYSS_REINCARNATION_2_TRADER', 'Amount',   '2');
+
+-- 4. 赠 2 个弩手
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent, NewOnly)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_2_CROSSBOWMAN', 'MODIFIER_PLAYER_CITIES_GRANT_UNIT_IN_CITY', 1, 1, 0);
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_AI_ABYSS_REINCARNATION_2_CROSSBOWMAN', 'UnitType', 'UNIT_CROSSBOWMAN'),
+    ('MODIFIER_NW_AI_ABYSS_REINCARNATION_2_CROSSBOWMAN', 'Amount',   '2');
+
+-- 5. 所有城市 +2 人口（沿用吴哥窟写法，务必带 Permanent）
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_2_POP', 'MODIFIER_PLAYER_CITIES_ADD_POPULATION', 1, 1);
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_2_POP', 'Amount', '2');
+
+-- 6. 所有城市 +2 住房（沿用吴哥窟 ANGKORWAT_ADDHOUSING 写法）
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_2_HOUSING', 'MODIFIER_PLAYER_CITIES_ADJUST_BUILDING_HOUSING');
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_2_HOUSING', 'Amount', '2');
+
+-- 7. 关联到 Relic
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES
+    ('NW_AI_ABYSS_REINCARNATION_2', 'MODIFIER_NW_AI_ABYSS_REINCARNATION_2_TRADE_CAPACITY'),
+    ('NW_AI_ABYSS_REINCARNATION_2', 'MODIFIER_NW_AI_ABYSS_REINCARNATION_2_TRADER'),
+    ('NW_AI_ABYSS_REINCARNATION_2', 'MODIFIER_NW_AI_ABYSS_REINCARNATION_2_CROSSBOWMAN'),
+    ('NW_AI_ABYSS_REINCARNATION_2', 'MODIFIER_NW_AI_ABYSS_REINCARNATION_2_POP'),
+    ('NW_AI_ABYSS_REINCARNATION_2', 'MODIFIER_NW_AI_ABYSS_REINCARNATION_2_HOUSING');
+
+-- ===========================================================================
+-- 暗渊·轮回绝境·Lv3 (NW_AI_ABYSS_REINCARNATION_3)
+-- AI 获得：建造者 +3 使用次数、+2 移动力；现在及之后的城市永久获得城墙
+-- ===========================================================================
+-- 1. Relic 本体
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable, Weight) VALUES
+    ('NW_AI_ABYSS_REINCARNATION_3',
+     'LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_3_NAME',
+     'LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_3_DESCRIPTION',
+     'LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_3_FLAVOR',
+     'ICON_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_3',
+     'PRISMATIC', 0, 0, 50);
+
+-- 2. 建造者 +2 移动力（复用 UNIT_IS_BUILDER）
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_3_BUILDER_MOVEMENT', 'MODIFIER_PLAYER_UNITS_ADJUST_MOVEMENT', 'UNIT_IS_BUILDER');
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_3_BUILDER_MOVEMENT', 'Amount', '2');
+
+-- 3. 建造者 +3 使用次数（复用 UNIT_IS_BUILDER）
+INSERT OR REPLACE INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_3_BUILDER_CHARGES', 'MODIFIER_PLAYER_UNITS_ADJUST_BUILDER_CHARGES', 'UNIT_IS_BUILDER');
+INSERT OR REPLACE INTO ModifierArguments (ModifierId, Name, Value)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_3_BUILDER_CHARGES', 'Amount', '3');
+
+-- 4. 城墙：子效果，单城赠城墙（含后续新城）
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_3_WALLS_CITY', 'MODIFIER_SINGLE_CITY_GRANT_BUILDING_IN_CITY', 1, 1);
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_3_WALLS_CITY', 'BuildingType', 'BUILDING_WALLS');
+
+-- 5. 玩家级 ATTACH：对当前所有城市 + 之后新建城市生效
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_3_WALLS', 'MODIFIER_PLAYER_CITIES_ATTACH_MODIFIER');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+    VALUES ('MODIFIER_NW_AI_ABYSS_REINCARNATION_3_WALLS', 'ModifierId', 'MODIFIER_NW_AI_ABYSS_REINCARNATION_3_WALLS_CITY');
+
+-- 6. 关联到 Relic
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES
+    ('NW_AI_ABYSS_REINCARNATION_3', 'MODIFIER_NW_AI_ABYSS_REINCARNATION_3_BUILDER_MOVEMENT'),
+    ('NW_AI_ABYSS_REINCARNATION_3', 'MODIFIER_NW_AI_ABYSS_REINCARNATION_3_BUILDER_CHARGES'),
+    ('NW_AI_ABYSS_REINCARNATION_3', 'MODIFIER_NW_AI_ABYSS_REINCARNATION_3_WALLS');
+
+-- 属性叠属性叠属性-1: 文化值 +18%
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_STATS_1', 'LOC_HAIKESI_RELIC_NW_AI_STATS_1_NAME', 'LOC_HAIKESI_RELIC_NW_AI_STATS_1_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_STATS_1_FLAVOR', 'ICON_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE', 'PRISMATIC', 0, 0);
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES ('MODIFIER_NW_AI_STATS_1_CULTURE', 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_STATS_1_CULTURE', 'Amount', '18');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_STATS_1_CULTURE', 'YieldType', 'YIELD_CULTURE');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES ('NW_AI_STATS_1', 'MODIFIER_NW_AI_STATS_1_CULTURE');
+
+-- 属性叠属性叠属性-2: 科技值 +18%
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_STATS_2', 'LOC_HAIKESI_RELIC_NW_AI_STATS_2_NAME', 'LOC_HAIKESI_RELIC_NW_AI_STATS_2_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_STATS_2_FLAVOR', 'ICON_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE', 'PRISMATIC', 0, 0);
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES ('MODIFIER_NW_AI_STATS_2_SCIENCE', 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_STATS_2_SCIENCE', 'Amount', '18');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_STATS_2_SCIENCE', 'YieldType', 'YIELD_SCIENCE');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES ('NW_AI_STATS_2', 'MODIFIER_NW_AI_STATS_2_SCIENCE');
+
+-- 属性叠属性叠属性-3: 金币 +24%
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_STATS_3', 'LOC_HAIKESI_RELIC_NW_AI_STATS_3_NAME', 'LOC_HAIKESI_RELIC_NW_AI_STATS_3_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_STATS_3_FLAVOR', 'ICON_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE', 'PRISMATIC', 0, 0);
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES ('MODIFIER_NW_AI_STATS_3_GOLD', 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_STATS_3_GOLD', 'Amount', '24');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_STATS_3_GOLD', 'YieldType', 'YIELD_GOLD');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES ('NW_AI_STATS_3', 'MODIFIER_NW_AI_STATS_3_GOLD');
+
+-- 属性叠属性叠属性-4: 信仰值 +24%
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_STATS_4', 'LOC_HAIKESI_RELIC_NW_AI_STATS_4_NAME', 'LOC_HAIKESI_RELIC_NW_AI_STATS_4_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_STATS_4_FLAVOR', 'ICON_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE', 'PRISMATIC', 0, 0);
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES ('MODIFIER_NW_AI_STATS_4_FAITH', 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_STATS_4_FAITH', 'Amount', '24');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_STATS_4_FAITH', 'YieldType', 'YIELD_FAITH');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES ('NW_AI_STATS_4', 'MODIFIER_NW_AI_STATS_4_FAITH');
+
+-- 属性叠属性叠属性-5: 食物 +12%
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_STATS_5', 'LOC_HAIKESI_RELIC_NW_AI_STATS_5_NAME', 'LOC_HAIKESI_RELIC_NW_AI_STATS_5_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_STATS_5_FLAVOR', 'ICON_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE', 'PRISMATIC', 0, 0);
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES ('MODIFIER_NW_AI_STATS_5_FOOD', 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_STATS_5_FOOD', 'Amount', '12');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_STATS_5_FOOD', 'YieldType', 'YIELD_FOOD');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES ('NW_AI_STATS_5', 'MODIFIER_NW_AI_STATS_5_FOOD');
+
+-- 属性叠属性叠属性-6: 生产力 +18%
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_STATS_6', 'LOC_HAIKESI_RELIC_NW_AI_STATS_6_NAME', 'LOC_HAIKESI_RELIC_NW_AI_STATS_6_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_STATS_6_FLAVOR', 'ICON_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE', 'PRISMATIC', 0, 0);
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES ('MODIFIER_NW_AI_STATS_6_PRODUCTION', 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_STATS_6_PRODUCTION', 'Amount', '18');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_STATS_6_PRODUCTION', 'YieldType', 'YIELD_PRODUCTION');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES ('NW_AI_STATS_6', 'MODIFIER_NW_AI_STATS_6_PRODUCTION');
+
+-- ===========================================================================
+-- 二、回响施放系列（8 个，生产单位赠同单位）
+-- 平民（开拓者/建造者）用 EXTRA_UNIT_COPY（UnitType 版，参考斯基泰萨卡弓骑）
+-- 战斗单位用 EXTRA_UNIT_COPY_TAG（Tag 版，参考斯基泰轻骑兵 TRAIT_EXTRALIGHTCAVALRY）
+-- ===========================================================================
+
+-- 回响施放-1: 每生产一个开拓者，获得一个相同单位
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ECHO_SETTLER', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_SETTLER_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_SETTLER_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_SETTLER_FLAVOR', 'ICON_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE', 'PRISMATIC', 0, 0);
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES ('MODIFIER_NW_AI_ECHO_SETTLER', 'MODIFIER_PLAYER_UNITS_ADJUST_EXTRA_UNIT_COPY');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_ECHO_SETTLER', 'UnitType', 'UNIT_SETTLER');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_ECHO_SETTLER', 'Amount', '1');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES ('NW_AI_ECHO_SETTLER', 'MODIFIER_NW_AI_ECHO_SETTLER');
+
+-- 回响施放-2: 每生产一个建造者，获得一个相同单位
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ECHO_BUILDER', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_BUILDER_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_BUILDER_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_BUILDER_FLAVOR', 'ICON_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE', 'PRISMATIC', 0, 0);
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES ('MODIFIER_NW_AI_ECHO_BUILDER', 'MODIFIER_PLAYER_UNITS_ADJUST_EXTRA_UNIT_COPY');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_ECHO_BUILDER', 'UnitType', 'UNIT_BUILDER');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_ECHO_BUILDER', 'Amount', '1');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES ('NW_AI_ECHO_BUILDER', 'MODIFIER_NW_AI_ECHO_BUILDER');
+
+-- 回响施放-3: 每生产一个近战单位，获得一个相同单位
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ECHO_MELEE', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_MELEE_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_MELEE_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_MELEE_FLAVOR', 'ICON_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE', 'PRISMATIC', 0, 0);
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES ('MODIFIER_NW_AI_ECHO_MELEE', 'MODIFIER_PLAYER_UNITS_ADJUST_EXTRA_UNIT_COPY_TAG');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_ECHO_MELEE', 'Tag', 'CLASS_MELEE');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_ECHO_MELEE', 'Amount', '1');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES ('NW_AI_ECHO_MELEE', 'MODIFIER_NW_AI_ECHO_MELEE');
+
+-- 回响施放-4: 每生产一个远程单位，获得一个相同单位
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ECHO_RANGED', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_RANGED_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_RANGED_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_RANGED_FLAVOR', 'ICON_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE', 'PRISMATIC', 0, 0);
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES ('MODIFIER_NW_AI_ECHO_RANGED', 'MODIFIER_PLAYER_UNITS_ADJUST_EXTRA_UNIT_COPY_TAG');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_ECHO_RANGED', 'Tag', 'CLASS_RANGED');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_ECHO_RANGED', 'Amount', '1');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES ('NW_AI_ECHO_RANGED', 'MODIFIER_NW_AI_ECHO_RANGED');
+
+-- 回响施放-5: 每生产一个轻骑兵单位，获得一个相同单位
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ECHO_LIGHT_CAVALRY', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_LIGHT_CAVALRY_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_LIGHT_CAVALRY_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_LIGHT_CAVALRY_FLAVOR', 'ICON_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE', 'PRISMATIC', 0, 0);
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES ('MODIFIER_NW_AI_ECHO_LIGHT_CAVALRY', 'MODIFIER_PLAYER_UNITS_ADJUST_EXTRA_UNIT_COPY_TAG');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_ECHO_LIGHT_CAVALRY', 'Tag', 'CLASS_LIGHT_CAVALRY');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_ECHO_LIGHT_CAVALRY', 'Amount', '1');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES ('NW_AI_ECHO_LIGHT_CAVALRY', 'MODIFIER_NW_AI_ECHO_LIGHT_CAVALRY');
+
+-- 回响施放-6: 每生产一个重骑兵单位，获得一个相同单位
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ECHO_HEAVY_CAVALRY', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_HEAVY_CAVALRY_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_HEAVY_CAVALRY_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_HEAVY_CAVALRY_FLAVOR', 'ICON_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE', 'PRISMATIC', 0, 0);
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES ('MODIFIER_NW_AI_ECHO_HEAVY_CAVALRY', 'MODIFIER_PLAYER_UNITS_ADJUST_EXTRA_UNIT_COPY_TAG');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_ECHO_HEAVY_CAVALRY', 'Tag', 'CLASS_HEAVY_CAVALRY');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_ECHO_HEAVY_CAVALRY', 'Amount', '1');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES ('NW_AI_ECHO_HEAVY_CAVALRY', 'MODIFIER_NW_AI_ECHO_HEAVY_CAVALRY');
+
+-- 回响施放-8: 每生产一个抗骑兵单位，获得一个相同单位
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ECHO_ANTI_CAVALRY', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_ANTI_CAVALRY_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_ANTI_CAVALRY_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_ANTI_CAVALRY_FLAVOR', 'ICON_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE', 'PRISMATIC', 0, 0);
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES ('MODIFIER_NW_AI_ECHO_ANTI_CAVALRY', 'MODIFIER_PLAYER_UNITS_ADJUST_EXTRA_UNIT_COPY_TAG');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_ECHO_ANTI_CAVALRY', 'Tag', 'CLASS_ANTI_CAVALRY');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_ECHO_ANTI_CAVALRY', 'Amount', '1');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES ('NW_AI_ECHO_ANTI_CAVALRY', 'MODIFIER_NW_AI_ECHO_ANTI_CAVALRY');
+
+-- 回响施放-9: 每生产一个攻城单位，获得一个相同单位
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable) VALUES
+    ('NW_AI_ECHO_SIEGE', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_SIEGE_NAME', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_SIEGE_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_AI_ECHO_SIEGE_FLAVOR', 'ICON_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE', 'PRISMATIC', 0, 0);
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES ('MODIFIER_NW_AI_ECHO_SIEGE', 'MODIFIER_PLAYER_UNITS_ADJUST_EXTRA_UNIT_COPY_TAG');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_ECHO_SIEGE', 'Tag', 'CLASS_SIEGE');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES ('MODIFIER_NW_AI_ECHO_SIEGE', 'Amount', '1');
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES ('NW_AI_ECHO_SIEGE', 'MODIFIER_NW_AI_ECHO_SIEGE');

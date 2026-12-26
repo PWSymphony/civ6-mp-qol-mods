@@ -1,0 +1,48 @@
+-- ===========================================================================
+-- Haikesi_Ethiopia.sql — 埃塞俄比亚 DLC 专属海克斯（按需加载）
+--
+-- 依赖 DLC: Ethiopia (Steam mod GUID: 1B394FE9-23DC-4868-8F0A-5220CB8FB427)
+-- 仅当该 DLC 启用时才由 modinfo 的 ActionCriteria (ModInUse) 加载本文件。
+--
+-- 受影响海克斯：
+--   FORBIDDENGRIMOIRERUNE  姆班赞 —— 反间谍效果用 MODIFIER_DISTRICT_ADJUST_WITHIN_ONE_HEX_ESPIONAGE_DEFENSE_BONUS（本 DLC 定义）
+-- ===========================================================================
+
+-- Relic 定义
+INSERT INTO Haikesi_Relics (RelicType, Name, Description, Flavor, Icon, Rarity) VALUES
+('FORBIDDENGRIMOIRERUNE', 'LOC_HAIKESI_RELIC_FORBIDDENGRIMOIRERUNE_NAME', 'LOC_HAIKESI_RELIC_FORBIDDENGRIMOIRERUNE_DESCRIPTION', 'LOC_HAIKESI_RELIC_FORBIDDENGRIMOIRERUNE_FLAVOR', 'ICON_HAIKESI_RELIC_FORBIDDENGRIMOIRERUNE', 'PRISMATIC');
+
+-- 调参
+UPDATE Haikesi_Relics SET IsActive = 1 WHERE RelicType = 'FORBIDDENGRIMOIRERUNE';   -- 姆班赞（刚果）
+UPDATE Haikesi_Relics SET IsRepeatable = 0 WHERE RelicType = 'FORBIDDENGRIMOIRERUNE';
+UPDATE Haikesi_Relics SET Weight = 300 WHERE RelicType = 'FORBIDDENGRIMOIRERUNE';
+
+-- 前置门槛（刚果姆班赞特色区域，Trait 名无 DISTRICT_ 前缀）
+INSERT INTO Haikesi_Relic_Prerequisites
+    (RelicType, PrerequisiteKind, PrerequisiteType, AllowInProgress) VALUES
+    ('FORBIDDENGRIMOIRERUNE', 'TRAIT', 'TRAIT_CIVILIZATION_MBANZA', 0);
+
+-- 效果 Modifier 链
+-- 姆班赞 (FORBIDDENGRIMOIRERUNE): 拥有姆班赞的城市每人口 +1 金币;姆班赞及相邻区域提供 1 级反间谍防御
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES
+    ('MODIFIER_NW_MBANZA_GOLD_PER_POP_CITY', 'MODIFIER_SINGLE_CITY_ADJUST_CITY_YIELD_PER_POPULATION');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_MBANZA_GOLD_PER_POP_CITY', 'Amount', '1'),
+    ('MODIFIER_NW_MBANZA_GOLD_PER_POP_CITY', 'YieldType', 'YIELD_GOLD');
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
+    ('MODIFIER_NW_MBANZA_GOLD_PER_POP', 'MODIFIER_PLAYER_CITIES_ATTACH_MODIFIER', 'NW_CITY_HAS_DISTRICT_MBANZA');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_MBANZA_GOLD_PER_POP', 'ModifierId', 'MODIFIER_NW_MBANZA_GOLD_PER_POP_CITY');
+
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES
+    ('MODIFIER_NW_MBANZA_ESPIONAGE_DEFENSE_DISTRICT', 'MODIFIER_DISTRICT_ADJUST_WITHIN_ONE_HEX_ESPIONAGE_DEFENSE_BONUS');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_MBANZA_ESPIONAGE_DEFENSE_DISTRICT', 'Amount', '1');
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
+    ('MODIFIER_NW_MBANZA_ESPIONAGE_DEFENSE', 'MODIFIER_NW_PLAYER_DISTRICTS_ATTACH_MODIFIER', 'NW_DISTRICT_IS_DISTRICT_MBANZA');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_MBANZA_ESPIONAGE_DEFENSE', 'ModifierId', 'MODIFIER_NW_MBANZA_ESPIONAGE_DEFENSE_DISTRICT');
+
+INSERT INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES
+    ('FORBIDDENGRIMOIRERUNE', 'MODIFIER_NW_MBANZA_GOLD_PER_POP'),
+    ('FORBIDDENGRIMOIRERUNE', 'MODIFIER_NW_MBANZA_ESPIONAGE_DEFENSE');

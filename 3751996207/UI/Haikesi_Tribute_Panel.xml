@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Haikesi_Tribute_Panel - 进贡(TRIBUTERUNE) 城邦宗主国效果选择弹窗 -->
+<!-- 仿 Haikesi_Ability_Panel：ModalScreenWide + QueuePopup，实例条目单选后 EXECUTE_SCRIPT 下发 -->
+<Context Name="HaikesiTributePanel">
+    <Container Style="FullScreenVignetteConsumer"/>
+
+    <Container ID="PopupContainer" Anchor="C,C" Size="768,768">
+        <Container ID="ModalFrame" Style="ModalScreenWide"/>
+
+        <!-- 城邦选择主体（透明底，仅放控件） -->
+        <Container ID="TributeArea" Size="parent,parent">
+            <!-- 标题 -->
+            <Label ID="ChooserStatusMessage" Anchor="C,T" Offset="0,14" Style="FontNormal18" String="LOC_HAIKESI_TRIBUTE_PANEL_TITLE"/>
+
+            <!-- 列表区（左右各留 10px 边距） -->
+            <ScrollPanel ID="ChooserScroll" Anchor="C,T" Offset="0,50" Size="parent-20,parent-120" Vertical="1" AutoScrollBar="1">
+                <Stack ID="ChooserTributeItem" Anchor="C,T" Offset="0,0" StackGrowth="Down" Padding="8"/>
+                <ScrollBar Anchor="R,T" Offset="-8,0" Size="8,parent-40" Style="ScrollVerticalBackingAlt">
+                    <Thumb Style="ScrollThumbHAlt"/>
+                </ScrollBar>
+            </ScrollPanel>
+
+            <!-- 确认按钮 -->
+            <GridButton ID="ConfirmButton" Anchor="C,B" Offset="0,16" Size="240,41" Style="MainButton" Disabled="1">
+                <Label ID="BeginLabel" Anchor="C,C" String="LOC_HAIKESI_TRIBUTE_CONFIRM" Style="FontFlair14" FontStyle="Shadows" SmallCaps="18" SmallCapsType="EveryWord"/>
+            </GridButton>
+        </Container>
+    </Container>
+
+    <!-- ===== Instance：城邦条目 ===== -->
+    <Instance Name="HaikesiTributeEntry">
+        <Container ID="Top" Size="parent,auto" Offset="0,0" Anchor="C,T">
+            <GridButton ID="Button" Size="parent,auto" AutoSizePadding="0,-5" Anchor="C,T">
+                <GridData Texture="Controls_ItemContainer" SliceCorner="8,8" SliceSize="1,1" SliceTextureSize="16,16"/>
+
+                <Grid ID="SelectorBrace" Size="parent,auto" AutoSizePadding="0,5" Anchor="C,C" Texture="Controls_SelectorBrace" SliceCorner="29,29" SliceSize="2,2" SliceTextureSize="64,64">
+                    <!-- 城邦名 -->
+                    <Label ID="Name" Anchor="C,T" Offset="0,10" Style="FontFlair16" FontStyle="Stroke" EffectColor="0,0,0,25" SmallCaps="20" SmallCapsType="EveryWord" ColorSet="ResScienceLabelCS"/>
+                    <!-- 宗主国效果说明（运行时 SetText） -->
+                    <Grid ID="InfoGrid" Size="parent-16,auto" AutoSizePadding="0,8" MinSize="0,40" Anchor="C,T" Offset="0,30" Texture="Controls_ItemContainer" SliceCorner="8,8" SliceTextureSize="16,16">
+                        <Stack ID="InfoList" Anchor="L,C" Offset="10,8" StackGrowth="Right" WrapWidth="700" WrapGrowth="Bottom">
+                            <Label ID="Info" Anchor="L,C" Style="FontNormal14" WrapWidth="700"/>
+                        </Stack>
+                    </Grid>
+                </Grid>
+            </GridButton>
+        </Container>
+    </Instance>
+</Context>

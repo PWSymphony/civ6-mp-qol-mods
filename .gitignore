@@ -1,0 +1,17 @@
+# macOS system files
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary & publish artifacts
+*.tmp
+*.log
+steam_publish/

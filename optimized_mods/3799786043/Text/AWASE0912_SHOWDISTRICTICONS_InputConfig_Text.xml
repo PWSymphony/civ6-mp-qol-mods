@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AWASE0912_SHOWDISTRICTICONS_InputConfig_Text -->
+<!-- Author: Awase -->
+<!-- DateCreated: 10/8/2026 -->
+<GameData>
+    <LocalizedText>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_CATEGORY" Language="en_US">
+            <Text>Show District Icons on Tiles:</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_CATEGORY" Language="zh_Hans_CN">
+            <Text>单元格上显示区域图标：</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_CATEGORY" Language="zh_Hant_HK">
+            <Text>單元格上顯示區域圖示：</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_CATEGORY" Language="ja_JP">
+            <Text>タイルに区域アイコンを表示：</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_CATEGORY" Language="ru_RU">
+            <Text>Показывать значки районов на тайлах:</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_CATEGORY" Language="ko_KR">
+            <Text>타일에 특수지구 아이콘 표시:</Text>
+        </Replace>
+
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TOGGLE_ACTION" Language="en_US">
+            <Text>Show District Icons</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TOGGLE_ACTION" Language="zh_Hans_CN">
+            <Text>显示区域图标</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TOGGLE_ACTION" Language="zh_Hant_HK">
+            <Text>顯示區域圖示</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TOGGLE_ACTION" Language="ja_JP">
+            <Text>区域アイコンを表示</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TOGGLE_ACTION" Language="ru_RU">
+            <Text>Показать/скрыть значки районов</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TOGGLE_ACTION" Language="ko_KR">
+            <Text>특수지구 아이콘 표시/숨기기</Text>
+        </Replace>
+
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TOGGLE_ACTION_DESC" Language="en_US">
+            <Text>Toggle the display of district icons on tiles.</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TOGGLE_ACTION_DESC" Language="zh_Hans_CN">
+            <Text>切换单元格上区域图标的显示。</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TOGGLE_ACTION_DESC" Language="zh_Hant_HK">
+            <Text>切換單元格上區域圖示的顯示。</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TOGGLE_ACTION_DESC" Language="ja_JP">
+            <Text>タイルの区域アイコンの表示を切り替えます。</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TOGGLE_ACTION_DESC" Language="ru_RU">
+            <Text>Переключает отображение значков районов на тайлах.</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TOGGLE_ACTION_DESC" Language="ko_KR">
+            <Text>타일의 특수지구 아이콘 표시를 전환합니다.</Text>
+        </Replace>
+    </LocalizedText>
+</GameData>

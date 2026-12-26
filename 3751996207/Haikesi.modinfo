@@ -1,0 +1,231 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Mod id="5f8e6f6e-1112-4221-9fce-b8beaf57a7d4" version="1.0.3">
+  <Properties>
+    <Name>[COLOR:ResScienceLabelCS]海克斯大乱斗[ENDCOLOR] V1.0.3</Name>
+    <Description>[COLOR:ResScienceLabelCS]海克斯大乱斗[ENDCOLOR]</Description>
+    <Created>1789451194</Created>
+    <Teaser>[COLOR:ResScienceLabelCS]海克斯大乱斗[ENDCOLOR]</Teaser>
+    <Authors>千川白浪</Authors>
+    <CompatibleVersions>2.0</CompatibleVersions>
+  </Properties>
+  <References>
+    <Mod id="1B28771A-C749-434B-9053-D1380C553DE9" title="Expansion: Rise and Fall" />
+    <Mod id="4873eb62-8ccc-4574-b784-dda455e74e68" title="Expansion: Gathering Storm" />
+  </References>
+  <ActionCriteria>
+    <Criteria id="NW_HAIKESI_AI_RELIC">
+      <ConfigurationValueMatches>
+        <Group>Game</Group>
+        <ConfigurationId>NW_HAIKESI_AI_RELIC</ConfigurationId>
+        <Value>1</Value>
+      </ConfigurationValueMatches>
+    </Criteria>
+    <Criteria id="NW_HAIKESI_COSPLAY_MODE">
+      <ConfigurationValueMatches>
+        <Group>Game</Group>
+        <ConfigurationId>NW_HAIKESI_COSPLAY_MODE</ConfigurationId>
+        <Value>1</Value>
+      </ConfigurationValueMatches>
+    </Criteria>
+    <Criteria id="NW_HAIKESI_DLC_BYZANTIUM_GAUL">
+      <ModInUse>A1100FC4-70F2-4129-AC27-2A65A685ED08</ModInUse>
+    </Criteria>
+    <Criteria id="NW_HAIKESI_DLC_KUBLAIKHAN_VIETNAM">
+      <ModInUse>A3F42CD4-6C3E-4F5A-BC81-BE29E0C0B87C</ModInUse>
+    </Criteria>
+    <Criteria id="NW_HAIKESI_DLC_BABYLON">
+      <ModInUse>8424840C-92EF-4426-A9B4-B4E0CB818049</ModInUse>
+    </Criteria>
+    <Criteria id="NW_HAIKESI_DLC_ETHIOPIA">
+      <ModInUse>1B394FE9-23DC-4868-8F0A-5220CB8FB427</ModInUse>
+    </Criteria>
+    <Criteria id="NW_HAIKESI_DLC_GREAT_NEGOTIATORS">
+      <ModInUse>7A66DB58-B354-4061-8C80-95B638DD6F6C</ModInUse>
+    </Criteria>
+    <Criteria id="NW_HAIKESI_DLC_PORTUGAL">
+      <ModInUse>FFDF4E79-DEE2-47BB-919B-F5739106627A</ModInUse>
+    </Criteria>
+    <Criteria id="NW_HAIKESI_DLC_GRAN_COLOMBIA_MAYA">
+      <ModInUse>9DE86512-DE1A-400D-8C0A-AB46EBBF76B9</ModInUse>
+    </Criteria>
+  </ActionCriteria>
+  <FrontEndActions>
+    <UpdateDatabase id="HaikesiSettings">
+      <File>Data/Haikesi_Config_FE.sql</File>
+    </UpdateDatabase>
+    <UpdateArt id="HaikesiSettingsArt">
+      <File>Haikesi.dep</File>
+    </UpdateArt>
+    <UpdateText id="HaikesiSettingsText">
+      <File>Text/Haikesi_Text.xml</File>
+    </UpdateText>
+    <UpdateIcons id="HaikesiSettingsIcons">
+      <File>Data/Haikesi_Icons.xml</File>
+    </UpdateIcons>
+  </FrontEndActions>
+  <InGameActions>
+    <UpdateArt id="HaikesiArt">
+      <Properties>
+        <LoadOrder>16796</LoadOrder>
+      </Properties>
+      <File>Haikesi.dep</File>
+    </UpdateArt>
+    <UpdateDatabase id="HaikesiGameplay">
+      <Properties>
+        <LoadOrder>16796</LoadOrder>
+      </Properties>
+      <File>Data/Haikesi_Relics.sql</File>
+      <File>Data/ModCore.sql</File>
+    </UpdateDatabase>
+    <UpdateDatabase id="HaikesiRelicPrerequisites">
+      <Properties>
+        <LoadOrder>16797</LoadOrder>
+      </Properties>
+      <File>Data/Haikesi_Relic_Prerequisites.sql</File>
+    </UpdateDatabase>
+    <UpdateDatabase id="HaikesiRelicModifiers">
+      <Properties>
+        <LoadOrder>16798</LoadOrder>
+      </Properties>
+      <File>Data/Haikesi_Modifier.sql</File>
+    </UpdateDatabase>
+    <UpdateDatabase id="HaikesiAIRelics">
+      <Properties>
+        <LoadOrder>16799</LoadOrder>
+      </Properties>
+      <Criteria>NW_HAIKESI_AI_RELIC</Criteria>
+      <File>Data/Haikesi_AI_Relics.sql</File>
+    </UpdateDatabase>
+    <UpdateDatabase id="HaikesiCosplayMode">
+      <Properties>
+        <LoadOrder>16807</LoadOrder>
+      </Properties>
+      <Criteria>NW_HAIKESI_COSPLAY_MODE</Criteria>
+      <File>Data/Haikesi_Cosplay_Mode.sql</File>
+    </UpdateDatabase>
+    <UpdateDatabase id="HaikesiDLCByzantiumGaul">
+      <Properties>
+        <LoadOrder>16801</LoadOrder>
+      </Properties>
+      <Criteria>NW_HAIKESI_DLC_BYZANTIUM_GAUL</Criteria>
+      <File>Data/DLC_Compat/Haikesi_Byzantium_Gaul.sql</File>
+    </UpdateDatabase>
+    <UpdateDatabase id="HaikesiDLCKublaiKhanVietnam">
+      <Properties>
+        <LoadOrder>16802</LoadOrder>
+      </Properties>
+      <Criteria>NW_HAIKESI_DLC_KUBLAIKHAN_VIETNAM</Criteria>
+      <File>Data/DLC_Compat/Haikesi_KublaiKhan_Vietnam.sql</File>
+    </UpdateDatabase>
+    <UpdateDatabase id="HaikesiDLCBabylon">
+      <Properties>
+        <LoadOrder>16803</LoadOrder>
+      </Properties>
+      <Criteria>NW_HAIKESI_DLC_BABYLON</Criteria>
+      <File>Data/DLC_Compat/Haikesi_Babylon.sql</File>
+    </UpdateDatabase>
+    <UpdateDatabase id="HaikesiDLCEthiopia">
+      <Properties>
+        <LoadOrder>16804</LoadOrder>
+      </Properties>
+      <Criteria>NW_HAIKESI_DLC_ETHIOPIA</Criteria>
+      <File>Data/DLC_Compat/Haikesi_Ethiopia.sql</File>
+    </UpdateDatabase>
+    <UpdateDatabase id="HaikesiDLCGreatNegotiators">
+      <Properties>
+        <LoadOrder>16805</LoadOrder>
+      </Properties>
+      <Criteria>NW_HAIKESI_DLC_GREAT_NEGOTIATORS</Criteria>
+      <File>Data/DLC_Compat/Haikesi_GreatNegotiators.sql</File>
+    </UpdateDatabase>
+    <UpdateDatabase id="HaikesiDLCPortugal">
+      <Properties>
+        <LoadOrder>16806</LoadOrder>
+      </Properties>
+      <Criteria>NW_HAIKESI_DLC_PORTUGAL</Criteria>
+      <File>Data/DLC_Compat/Haikesi_Portugal.sql</File>
+    </UpdateDatabase>
+    <UpdateDatabase id="HaikesiDLCGranColombiaMaya">
+      <Properties>
+        <LoadOrder>16808</LoadOrder>
+      </Properties>
+      <Criteria>NW_HAIKESI_DLC_GRAN_COLOMBIA_MAYA</Criteria>
+      <File>Data/DLC_Compat/Haikesi_GranColombia_Maya.sql</File>
+    </UpdateDatabase>
+    <UpdateText id="Haikesi_Text">
+      <Properties>
+        <LoadOrder>16796</LoadOrder>
+      </Properties>
+      <File>Text/Haikesi_Text.xml</File>
+    </UpdateText>
+    <UpdateIcons id="Haikesi_Icons">
+      <Properties>
+        <LoadOrder>16796</LoadOrder>
+      </Properties>
+      <File>Data/Haikesi_Icons.xml</File>
+    </UpdateIcons>
+    <AddUserInterfaces id="Haikesi_UI">
+      <Properties>
+        <Context>InGame</Context>
+        <LoadOrder>10</LoadOrder>
+      </Properties>
+      <File>UI/Haikesi_Panel.xml</File>
+      <File>UI/Haikesi_Tracker_EntryButton.xml</File>
+      <File>UI/Haikesi_Tracker_Panel.xml</File>
+      <File>UI/Haikesi_Ability_Panel.xml</File>
+      <File>UI/Haikesi_Teleport.xml</File>
+      <File>UI/Haikesi_Tribute_Panel.xml</File>
+    </AddUserInterfaces>
+    <AddGameplayScripts id="Haikesi_GamePlay">
+      <Properties>
+        <LoadOrder>16796</LoadOrder>
+      </Properties>
+      <File>GamePlay/Haikesi_GamePlay_Script.lua</File>
+    </AddGameplayScripts>
+    <AddGameplayScripts id="Haikesi_Trigger">
+      <Properties>
+        <LoadOrder>16797</LoadOrder>
+      </Properties>
+      <File>GamePlay/Haikesi_Trigger.lua</File>
+    </AddGameplayScripts>
+  </InGameActions>
+  <Files>
+    <File>ArtDefs/Buildings.artdef</File>
+    <File>ArtDefs/Districts.artdef</File>
+    <File>ArtDefs/Improvements.artdef</File>
+    <File>ArtDefs/Units.artdef</File>
+    <File>Data/DLC_Compat/Haikesi_Babylon.sql</File>
+    <File>Data/DLC_Compat/Haikesi_Byzantium_Gaul.sql</File>
+    <File>Data/DLC_Compat/Haikesi_Ethiopia.sql</File>
+    <File>Data/DLC_Compat/Haikesi_GranColombia_Maya.sql</File>
+    <File>Data/DLC_Compat/Haikesi_GreatNegotiators.sql</File>
+    <File>Data/DLC_Compat/Haikesi_KublaiKhan_Vietnam.sql</File>
+    <File>Data/DLC_Compat/Haikesi_Portugal.sql</File>
+    <File>Data/Haikesi_AI_Relics.sql</File>
+    <File>Data/Haikesi_Config.sql</File>
+    <File>Data/Haikesi_Config_FE.sql</File>
+    <File>Data/Haikesi_Cosplay_Mode.sql</File>
+    <File>Data/Haikesi_Icons.xml</File>
+    <File>Data/Haikesi_Modifier.sql</File>
+    <File>Data/Haikesi_Relics.sql</File>
+    <File>Data/Haikesi_Relic_Prerequisites.sql</File>
+    <File>Data/ModCore.sql</File>
+    <File>GamePlay/Haikesi_GamePlay_Script.lua</File>
+    <File>GamePlay/Haikesi_Trigger.lua</File>
+    <File>Haikesi.dep</File>
+    <File>Platforms/Windows/BLPs/UI/Icons.blp</File>
+    <File>Text/Haikesi_Text.xml</File>
+    <File>UI/Haikesi_Ability_Panel.lua</File>
+    <File>UI/Haikesi_Ability_Panel.xml</File>
+    <File>UI/Haikesi_Panel.lua</File>
+    <File>UI/Haikesi_Panel.xml</File>
+    <File>UI/Haikesi_Teleport.lua</File>
+    <File>UI/Haikesi_Teleport.xml</File>
+    <File>UI/Haikesi_Tracker_EntryButton.lua</File>
+    <File>UI/Haikesi_Tracker_EntryButton.xml</File>
+    <File>UI/Haikesi_Tracker_Panel.lua</File>
+    <File>UI/Haikesi_Tracker_Panel.xml</File>
+    <File>UI/Haikesi_Tribute_Panel.lua</File>
+    <File>UI/Haikesi_Tribute_Panel.xml</File>
+  </Files>
+</Mod>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AWASE0912_SHOWDISTRICTICONS -->
+<!-- Author: Awase -->
+<!-- DateCreated: 9/12/2026 1:58:19 AM -->
+<Context>
+    <!-- 图标容器：挂到 WorldViewControls -->
+    <Container ID="IconContainer" Size="parent,parent" ConsumeMouse="0" Hidden="1"/>
+
+    <!-- 单个区域图标实例：WorldAnchor 锚定到格子，Image 显示区域图标 -->
+    <Instance Name="DistrictIconInstance">
+        <WorldAnchor ID="Anchor">
+            <Container Size="auto,auto" Anchor="C,C" Offset="0,0">
+                <Image ID="DistrictIcon" Size="36,36" Anchor="C,C" Offset="0,10" StretchMode="UniformToFill" Sampler="Linear"/>
+            </Container>
+        </WorldAnchor>
+    </Instance>
+
+    <!-- 小地图按钮：开关图标显示 -->
+    <CheckBox ID="ShowIconsButton" UseSelectedTextures="1" Anchor="L,C" Offset="0,0" ButtonSize="40,40" ButtonTexture="LaunchBar_Hook_ButtonMinimap" Style="ButtonNormalText" ToolTip="LOC_AWASE0912_BUTTON_TOOLTIP" CheckTexture="Controls_Bolt" CheckColor="0,0,0,0">
+        <Image Icon="ICON_DISTRICT_INDUSTRIAL_ZONE" Size="24,24" Anchor="C,C"/>
+    </CheckBox>
+</Context>

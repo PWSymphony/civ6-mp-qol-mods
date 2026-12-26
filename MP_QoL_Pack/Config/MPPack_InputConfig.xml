@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameInfo>
+  <!-- Unified Input Categories & Hotkeys for MP QoL Pack -->
+  <InputCategories>
+    <InsertOrIgnore CategoryId="DMT" Name="LOC_DMT_OPTIONS_HOTKEY_CATEGORY" Visible="1" SortIndex="0"/>
+    <InsertOrIgnore CategoryId="AWASE0728_RANGE_DISPLAY2" Name="LOC_AWASE0728_RANGE_DISPLAY2_CATEGORY" Visible="1" SortIndex="1"/>
+    <InsertOrIgnore CategoryId="AWASE0912_SHOWDISTRICTICONS" Name="LOC_AWASE0912_SHOWDISTRICTICONS_CATEGORY" Visible="1" SortIndex="2"/>
+  </InputCategories>
+
+  <InputActions>
+    <!-- Better Report Screen (F8) -->
+    <InsertOrIgnore ActionId="ToggleReports" Name="LOC_OPTIONS_HOTKEY_UI_REPORTS" Description="LOC_OPTIONS_HOTKEY_UI_REPORTS_HELP" CategoryId="UI" ContextId="World"/>
+    <!-- Quick Deals (D) -->
+    <InsertOrIgnore ActionId="OpenQDPopup" Name="LOC_QD_OPTIONS_HOTKEY_OPEN_POPUP" Description="LOC_QD_OPTIONS_HOTKEY_OPEN_POPUP_DESCRIPTION" CategoryId="UI" ContextId="World"/>
+    <!-- Detailed Map Tacks (Shift+A / Shift+D / Shift+S) -->
+    <InsertOrIgnore ActionId="AddMapTack" Name="LOC_DMT_OPTIONS_HOTKEY_ADD_MAP_TACK" Description="LOC_DMT_OPTIONS_HOTKEY_ADD_MAP_TACK" CategoryId="DMT" ContextId="World"/>
+    <InsertOrIgnore ActionId="DeleteMapTack" Name="LOC_DMT_OPTIONS_HOTKEY_DELETE_MAP_TACK" Description="LOC_DMT_OPTIONS_HOTKEY_DELETE_MAP_TACK" CategoryId="DMT" ContextId="World"/>
+    <InsertOrIgnore ActionId="ToggleMapTackVisibility" Name="LOC_DMT_OPTIONS_HOTKEY_TOGGLE_MAP_TACK_VISIBILITY" Description="LOC_DMT_OPTIONS_HOTKEY_TOGGLE_MAP_TACK_VISIBILITY" CategoryId="DMT" ContextId="World"/>
+    <!-- Range Display Clear (H) -->
+    <InsertOrIgnore ActionId="Awase0728ClearAllRanges" Name="LOC_AWASE0728_RANGE_DISPLAY2_CLEAR_ACTION" Description="LOC_AWASE0728_RANGE_DISPLAY2_CLEAR_ACTION_DESC" CategoryId="AWASE0728_RANGE_DISPLAY2" ContextId="World"/>
+    <!-- District Icons Toggle (J) -->
+    <InsertOrIgnore ActionId="Awase0912ToggleDistrictIcons" Name="LOC_AWASE0912_SHOWDISTRICTICONS_TOGGLE_ACTION" Description="LOC_AWASE0912_SHOWDISTRICTICONS_TOGGLE_ACTION_DESC" CategoryId="AWASE0912_SHOWDISTRICTICONS" ContextId="World" LayoutType="PC"/>
+  </InputActions>
+
+  <InputActionDefaultGestures>
+    <InsertOrIgnore ActionId="ToggleReports" Index="0" GestureType="KBMouse" GestureData="LOC_OPTIONS_KEY_F8"/>
+    <InsertOrIgnore ActionId="OpenQDPopup" Index="0" GestureType="KBMouse" GestureData="LOC_OPTIONS_KEY_D"/>
+    <InsertOrIgnore ActionId="AddMapTack" Index="0" GestureType="KBMouse" GestureData="LOC_OPTIONS_KEY_SHIFT+LOC_OPTIONS_KEY_A"/>
+    <InsertOrIgnore ActionId="DeleteMapTack" Index="0" GestureType="KBMouse" GestureData="LOC_OPTIONS_KEY_SHIFT+LOC_OPTIONS_KEY_D"/>
+    <InsertOrIgnore ActionId="ToggleMapTackVisibility" Index="0" GestureType="KBMouse" GestureData="LOC_OPTIONS_KEY_SHIFT+LOC_OPTIONS_KEY_S"/>
+    <InsertOrIgnore ActionId="Awase0728ClearAllRanges" Index="0" GestureType="KBMouse" GestureData="LOC_OPTIONS_KEY_H"/>
+    <InsertOrIgnore ActionId="Awase0912ToggleDistrictIcons" Index="0" GestureType="KBMouse" GestureData="LOC_OPTIONS_KEY_J"/>
+  </InputActionDefaultGestures>
+</GameInfo>

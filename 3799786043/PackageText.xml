@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PackageText -->
+<!-- Author: Awase -->
+<!-- DateCreated: 9/12/2026 1:57:39 AM -->
+<GameData>
+    <LocalizedText>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_NAME" Language="en_US">
+            <Text>Show District Icons on Tiles</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_DESCRIPTION" Language="en_US">
+            <Text>Display district icons on tiles to help players quickly identify districts. Click the new button on the minimap or press the hotkey (default J) to toggle the display. The hotkey can be changed in the options.</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TEASER" Language="en_US">
+            <Text>Display district icons on tiles to help players quickly identify districts.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_NAME" Language="zh_Hans_CN">
+            <Text>单元格上显示区域图标</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>在单元格上显示区域的图标，帮助玩家快速分辨区域。点击小地图上新增的按钮，或按下快捷键（默认为 J 键），即可切换显示。快捷键可在选项中更改。</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TEASER" Language="zh_Hans_CN">
+            <Text>在单元格上显示区域的图标，帮助玩家快速分辨区域。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_NAME" Language="zh_Hant_HK">
+            <Text>單元格上顯示區域圖示</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_DESCRIPTION" Language="zh_Hant_HK">
+            <Text>在單元格上顯示區域的圖示，幫助玩家快速辨識區域。點擊小地圖上新增的按鈕，或按下快捷鍵（預設為 J 鍵），即可切換顯示。快捷鍵可在選項中更改。</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TEASER" Language="zh_Hant_HK">
+            <Text>在單元格上顯示區域的圖示，幫助玩家快速辨識區域。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_NAME" Language="ja_JP">
+            <Text>タイルに区域アイコンを表示</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_DESCRIPTION" Language="ja_JP">
+            <Text>タイルに区域のアイコンを表示し、プレイヤーが区域をすばやく識別できるようにします。ミニマップに追加されたボタンをクリックするか、ショートカットキー（デフォルトは J）を押すと表示を切り替えられます。ショートカットキーはオプションで変更できます。</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TEASER" Language="ja_JP">
+            <Text>タイルに区域のアイコンを表示し、プレイヤーが区域をすばやく識別できるようにします。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_NAME" Language="ko_KR">
+            <Text>타일에 특수지구 아이콘 표시</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_DESCRIPTION" Language="ko_KR">
+            <Text>타일에 특수지구 아이콘을 표시하여 플레이어가 특수지구를 빠르게 식별할 수 있도록 합니다. 미니맵에 추가된 버튼을 클릭하거나 단축키(기본 J)를 누르면 표시를 전환할 수 있습니다. 단축키는 옵션에서 변경할 수 있습니다.</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TEASER" Language="ko_KR">
+            <Text>타일에 특수지구 아이콘을 표시하여 플레이어가 특수지구를 빠르게 식별할 수 있도록 합니다.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_NAME" Language="ru_RU">
+            <Text>Показывать значки районов на тайлах</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_DESCRIPTION" Language="ru_RU">
+            <Text>Показывает значки районов на тайлах, чтобы игроки могли быстро различать районы. Нажмите новую кнопку на мини-карте или горячую клавишу (по умолчанию J), чтобы переключить отображение. Горячую клавишу можно изменить в настройках.</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0912_SHOWDISTRICTICONS_TEASER" Language="ru_RU">
+            <Text>Показывает значки районов на тайлах, чтобы игроки могли быстро различать районы.</Text>
+        </Replace>
+    </LocalizedText>
+</GameData>

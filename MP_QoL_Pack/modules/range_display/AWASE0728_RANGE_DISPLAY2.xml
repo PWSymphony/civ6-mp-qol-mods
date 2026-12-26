@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AWASE0728_RANGE_DISPLAY2 -->
+<!-- Author: Awase -->
+<!-- DateCreated: 7/28/2026 2:01:31 AM -->
+<Context>
+    <Container ID="RangeHexContainer" Size="parent,parent" ConsumeMouse="0" Hidden="1"/>
+    <Instance Name="RangeHexInstance">
+        <WorldAnchor ID="Anchor">
+            <Container Size="auto,auto" Anchor="C,C" Offset="0,0">
+                <Box ID="HexMarker" Size="52,52" Color="128,160,160,160"/>
+            </Container>
+        </WorldAnchor>
+    </Instance>
+
+    <Grid ID="RangePanel" Anchor="L,T" AnchorSide="I,O" Offset="-10,-5" Size="220,119" MinSize="121,119" Texture="Tracker_OptionsBacking.dds" SliceCorner="55,61" SliceSize="1,1" SliceTextureSize="121,119" ConsumeAllMouse="1" Hidden="1">
+        <Label ID="RangePanelLabel" Anchor="C,T" String="LOC_AWASE0728_RANGE_PANEL_TITLE" Offset="-6,10" Style="FontFlair16" Color0="106,93,69,255" Color1="0,0,0,150" Color2="146,133,109,255" FontStyle="Glow" SmallCaps="20" SmallCapsLeading="0" SmallCapsType="EveryWord" KerningAdjustment="0"/>
+        <ScrollPanel ID="RangeOptionList" Anchor="C,B" Offset="10,30" Size="parent,parent-60" AutoScrollBar="1" Vertical="1">
+            <Stack ID="RangeOptionStack" StackGrowth="Bottom" Anchor="L,C" Offset="-3,2" StackPadding="1"/>
+            <ScrollBar Style="ScrollVerticalBarHighContrast" Anchor="R,C" Offset="35,3" AnchorSide="I,I" Size="4,90"/>
+        </ScrollPanel>
+        <Image Texture="Controls_ButtonExtendSmall" TextureOffset="0,60" Size="20,20"
+               Anchor="L,B" Offset="20,10"/>
+    </Grid>
+
+    <Instance Name="RangeCheckBoxInstance">
+        <CheckBox ID="ToggleButton" Offset="10,4" TextOffset="-5,0" String="$OptionName$" Style="WhiteSemiBold14" ButtonTexture="Controls_Checkbox.dds" ButtonSize="17,17" CheckTexture="Controls_Checkbox.dds" CheckSize="17,17" CheckTextureOffset="0,17" Anchor="L,T" BoxOnLeft="1"/>
+    </Instance>
+
+    <CheckBox ID="RangeDisplayButton" UseSelectedTextures="1" Anchor="L,C" Offset="0,-12" ButtonSize="40,40" ButtonTexture="LaunchBar_Hook_ButtonMinimap" Style="ButtonNormalText" ToolTip="LOC_AWASE0728_RANGE_DISPLAY2_CATEGORY" CheckTexture="Controls_Bolt" CheckColor="0,0,0,0">
+        <Image Texture="AWASE0728_ICON_22.dds" Size="22,22" Anchor="C,C"/>
+    </CheckBox>
+</Context>

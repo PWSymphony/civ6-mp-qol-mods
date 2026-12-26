@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AWASE0530_RANGE_DISPLAY_InputConfig_Text -->
+<!-- Author: Awase -->
+<!-- DateCreated: 5/30/2026 7:03:19 AM -->
+<GameData>
+    <!-- <LocalizedText>
+        <Replace Tag="LOC_AWASE0530_RANGE_DISPLAY_CATEGORY" Language="en_US">
+            <Text>Show Effect Range on Placement</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0530_RANGE_DISPLAY_CATEGORY" Language="zh_Hans_CN">
+            <Text>建造区域/奇观时显示效果范围</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0530_RANGE_DISPLAY_CATEGORY" Language="zh_Hant_HK">
+            <Text>建造區域/奇觀時顯示效果範圍</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0530_RANGE_DISPLAY_CATEGORY" Language="ja_JP">
+            <Text>配置時に効果範囲を表示</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0530_RANGE_DISPLAY_CATEGORY" Language="ko_KR">
+            <Text>배치 시 효과 범위 표시</Text>
+        </Replace>
+
+        <Replace Tag="LOC_AWASE0530_RANGE_DISPLAY_ACTION" Language="en_US">
+            <Text>Toggle Range Display</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0530_RANGE_DISPLAY_ACTION" Language="zh_Hans_CN">
+            <Text>切换范围显示</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0530_RANGE_DISPLAY_ACTION" Language="zh_Hant_HK">
+            <Text>切換範圍顯示</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0530_RANGE_DISPLAY_ACTION" Language="ja_JP">
+            <Text>範囲表示の切り替え</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0530_RANGE_DISPLAY_ACTION" Language="ko_KR">
+            <Text>범위 표시 전환</Text>
+        </Replace>
+
+        <Replace Tag="LOC_AWASE0530_RANGE_DISPLAY_ACTION_DESC" Language="en_US">
+            <Text>Toggle the range display lens during district/wonder placement.</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0530_RANGE_DISPLAY_ACTION_DESC" Language="zh_Hans_CN">
+            <Text>在放置区域/奇观时切换范围显示透镜。</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0530_RANGE_DISPLAY_ACTION_DESC" Language="zh_Hant_HK">
+            <Text>在放置區域/奇觀時切換範圍顯示透鏡。</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0530_RANGE_DISPLAY_ACTION_DESC" Language="ja_JP">
+            <Text>区域/遺産配置中に範囲表示レンズを切り替えます。</Text>
+        </Replace>
+        <Replace Tag="LOC_AWASE0530_RANGE_DISPLAY_ACTION_DESC" Language="ko_KR">
+            <Text>특수지구/불가사의 배치 중 범위 표시 렌즈를 전환합니다.</Text>
+        </Replace>
+    </LocalizedText> -->
+</GameData>

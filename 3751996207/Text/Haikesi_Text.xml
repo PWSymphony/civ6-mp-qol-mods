@@ -1,0 +1,3880 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameData>
+    <LocalizedText>
+        <Replace Tag="LOC_HAIKESI_RELIC_ARCANEPUNCHRUNE_NAME" Language="zh_Hans_CN">
+            <Text>秘术冲拳</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ARCANEPUNCHRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每相邻一个单位，武僧就+2 [ICON_Strength] 战斗力。购买武僧的费用-25%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ARCANEPUNCHRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>咒经千卷收于一拳，未及念诵，敌已倾。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_ARCANE_PUNCH_COMBAT_PREVIEW" Language="zh_Hans_CN">
+            <Text>秘术冲拳：每相邻一个单位+2 [ICON_Strength] 战斗力</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_BACKTOBASICSRUNE_NAME" Language="zh_Hans_CN">
+            <Text>回归基本功</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BACKTOBASICSRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>除 [ICON_FOOD] 食物外的所有产出+6%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BACKTOBASICSRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>巧术尽褪，唯握中之器不离掌。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_BIGKNIFERUNE_NAME" Language="zh_Hans_CN">
+            <Text>将军金印</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BIGKNIFERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>单位从附近的大将军处获得的 [ICON_Strength] 战斗力增益+60%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BIGKNIFERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>印重三斤，号令所及，纲常退让。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_BIGKNIFE_COMBAT_PREVIEW" Language="zh_Hans_CN">
+            <Text>将军金印：大将军增益额外 +3 [ICON_Strength] 战斗力</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_BLADEWALTZRUNE_NAME" Language="zh_Hans_CN">
+            <Text>利刃华尔兹</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BLADEWALTZRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>进攻时获得+1 [ICON_Strength] 战斗力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BLADEWALTZRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>锐利的剑，锐利的眼！</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_BREADSANDWICHRUNE_NAME" Language="zh_Hans_CN">
+            <Text>太仓有粟</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BREADSANDWICHRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>所有城市+1 [ICON_AMENITIES] 宜居度。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BREADSANDWICHRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>仓廪既实，民乃知止；耳畔喧嚣，主上无言。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_CERBERUSRUNE_NAME" Language="zh_Hans_CN">
+            <Text>三犬司门</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CERBERUSRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>所有城市获得3个侦察兵。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CERBERUSRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>三首同吠，关门内事；代价立于门外，未敢轻入。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_CIRCLEOFDEATHRUNE_NAME" Language="zh_Hans_CN">
+            <Text>死亡之环</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CIRCLEOFDEATHRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>删除首都10环及以内的全部非己方单位；删除首都15环以外的全部己方单位。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CIRCLEOFDEATHRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>邪恶大甲鱼投出！砸死十环内的所有坏人！</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_CLOWNCOLLEGERUNE_NAME" Language="zh_Hans_CN">
+            <Text>小丑学院</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CLOWNCOLLEGERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>学院 +2 科技值、图书馆 +1 科技值。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CLOWNCOLLEGERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>笑声入册为典，戏言登堂作经。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_COMPENSATIONRUNE_NAME" Language="zh_Hans_CN">
+            <Text>代偿</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COMPENSATIONRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每个当前城市立刻获得150 [ICON_GOLD] 金币（标准速度下），并永久减少3% [ICON_GOLD] 金币产出。后续新建或占领的城市不受影响。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COMPENSATIONRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>痛未尝消，唯易其名而已。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_COREOVERLOADRUNE_NAME" Language="zh_Hans_CN">
+            <Text>超负荷</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COREOVERLOADRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>所有城市+15清洁 [ICON_POWER] 电力。将工业区的前置科技降至采矿业。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COREOVERLOADRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>鼎中烈火过沸，史官犹书曰：常。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_CORRUPTEDBRANCHRUNE_NAME" Language="zh_Hans_CN">
+            <Text>朽枝复花</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CORRUPTEDBRANCHRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>移除地貌获得的收益+50%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CORRUPTEDBRANCHRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>枯枝犹自抽芽，花色已染玄霜。</Text>
+        </Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_ZHENXINZHERUNE_NAME" Language="zh_Hans_CN">
+    <Text>真信者</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_ZHENXINZHERUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>圣地的前置科技降至制陶术。所有城市每回合 +2 [ICON_Faith] 信仰值。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_ZHENXINZHERUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>真信者才能往生——凯尔。</Text>
+</Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_COSPLAYRUNE_NAME" Language="zh_Hans_CN">
+            <Text>裂变</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COSPLAYRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>立刻在首都获得一个仿生战士。[ICON_Strength] 战斗力等于你曾训练过的最强近战单位。获得最终升级时，在该单位最近的己方城市再获得三个仿生战士。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COSPLAYRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>把别人的招式穿在身上，命运也认不出你。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MIMICRUNE_NAME" Language="zh_Hans_CN">
+            <Text>评荐</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MIMICRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>从8项随机的文明/领袖能力中选择一项获得。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MIMICRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>识人读心，评荐推达。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_TELEPORTATIONRUNE_NAME" Language="zh_Hans_CN">
+            <Text>海克斯传送阵</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TELEPORTATIONRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>所有单位可在市中心相互传送。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TELEPORTATIONRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>咫尺天涯，一念即至。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MAYABUPGRADERUNE_NAME" Language="zh_Hans_CN">
+            <Text>升级：玛雅布</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MAYABUPGRADERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>首都六个单元格内每建成一个城市，立刻获得一个建造者。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MAYABUPGRADERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>王畿之内，垦殖自兴。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_ABILITY_PANEL_TITLE" Language="zh_Hans_CN">
+            <Text>您现在可以选择一个文明能力</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_ABILITY_CONFIRM" Language="zh_Hans_CN">
+            <Text>确认获得</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_TRIBUTE_PANEL_TITLE" Language="zh_Hans_CN">
+            <Text>进贡——选择一个城邦的宗主国效果</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_TRIBUTE_CONFIRM" Language="zh_Hans_CN">
+            <Text>进贡</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_COURAGEOFCOLOSSUSRUNE_NAME" Language="zh_Hans_CN">
+            <Text>巨像的勇气</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COURAGEOFCOLOSSUSRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>建造奇观+45% [ICON_PRODUCTION] 生产力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COURAGEOFCOLOSSUSRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>胆魄沉如铜柱，遂可披之以为甲。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_DICEMANIACRUNE_NAME" Language="zh_Hans_CN">
+            <Text>掷骰狂人</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DICEMANIACRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>本轮获得一个随机海克斯。后续海克斯可额外刷新1次。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DICEMANIACRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>骰未坠地，命数已三易其辞。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_DOUBLEEXISTENCERUNE_NAME" Language="zh_Hans_CN">
+            <Text>手快全选</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DOUBLEEXISTENCERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>获得当前界面的其他两个海克斯效果。你之后无法再刷新海克斯，本队队友也不会再刷出此海克斯。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DOUBLEEXISTENCERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>既入我袖，便是我物；此后再无他赐。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_DIEFORYOURUNE_NAME" Language="zh_Hans_CN">
+            <Text>为你而死</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DIEFORYOURUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DIEFORYOURUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>末一矢非以全身，乃以代主受戈。</Text>
+        </Replace>
+
+
+        <Replace Tag="LOC_HAIKESI_RELIC_DRAWYOURSWORDRUNE_NAME" Language="zh_Hans_CN">
+            <Text>升级：皇家海军船坞</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DRAWYOURSWORDRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>皇家海军船坞可建在礁石上。每建成1个皇家海军船坞，额外获得1个+1 [ICON_Movement] 移动力的四段帆船。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DRAWYOURSWORDRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>礁石为基，船坞枕海而眠，帆影出港即领先半程。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_DUALWIELDRUNE_NAME" Language="zh_Hans_CN">
+            <Text>升级：U型港</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DUALWIELDRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每个U型港提供1个 [ICON_Envoy] 使者（包括已建成的U型港）。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DUALWIELDRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>港埠通商，使节络绎，城邦闻风而附。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_DUFFSVINTAGERUNE_NAME" Language="zh_Hans_CN">
+            <Text>窖藏旧酎</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DUFFSVINTAGERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>商业中心、市场和银行依次+1、+2、+3 [ICON_Gold] 金币。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DUFFSVINTAGERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>酒愈陈则价愈廉，岁久封泥，自有金来。</Text>
+        </Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_EARTHAWAKENSRUNE_NAME" Language="zh_Hans_CN">
+    <Text>大地苏醒</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_EARTHAWAKENSRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>矿山+1 [ICON_Production] 生产力，+1 [ICON_Food] 粮食。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_EARTHAWAKENSRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>食言之人，当受食岩之罚——《岩神传·璃月》。</Text>
+</Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_EIGHTPENNYGATERUNE_NAME" Language="zh_Hans_CN">
+            <Text>航海七分仪</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EIGHTPENNYGATERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>港口+3 [ICON_Gold] 金币、灯塔+2 [ICON_Gold] 金币。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EIGHTPENNYGATERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>噢...新大陆！</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_EUREKARUNE_NAME" Language="zh_Hans_CN">
+            <Text>尤里卡</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EUREKARUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>未处于黄金时代时，尤里卡额外提供5%的 [ICON_Science] 科技进度，黄金时代则提供10%的 [ICON_Science] 科技进度。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EUREKARUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>黄金时代的启迪会更大一些。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_EXPLOSIONARTRUNE_NAME" Language="zh_Hans_CN">
+            <Text>升级：商业同业公会</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EXPLOSIONARTRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>商业同业公会的前置科技降至写作。其相邻加成额外提供等额 [ICON_Gold] 金币。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EXPLOSIONARTRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>行会旧规重订，毗邻之利既生锤声，亦落金响。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_EXTREMESPEEDRUNE_NAME" Language="zh_Hans_CN">
+            <Text>风驰</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EXTREMESPEEDRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>未处于黑暗时代时，所有军事单位+1 [ICON_MOVEMENT] 移动力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EXTREMESPEEDRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>心至马前，足追不及。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_FANTHEHAMMERRUNE_NAME" Language="zh_Hans_CN">
+            <Text>连拨击锤</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FANTHEHAMMERRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>远程单位每回合+1次攻击，但进攻时-5 [ICON_Strength] 战斗力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FANTHEHAMMERRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>一矢之发，回响连环，惟准头让于势。</Text>
+        </Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_LIANGCHUNIDEJIAN_NAME" Language="zh_Hans_CN">
+    <Text>亮出你的剑</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_LIANGCHUNIDEJIAN_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你的远程单位射程 -1，但属性中等幅度提高。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_LIANGCHUNIDEJIAN_FLAVOR" Language="zh_Hans_CN">
+    <Text>Archer其实比Saber更会近战——某不知名亮剑提莫。</Text>
+</Replace>
+
+<Row Tag="LOC_HAIKESI_RELIC_HUNHUNRUNE_NAME" Language="zh_Hans_CN">
+    <Text>猎魂</Text>
+</Row>
+<Row Tag="LOC_HAIKESI_RELIC_HUNHUNRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>击杀敌方单位时，获得等同于其战斗力 100% 的文化值。</Text>
+</Row>
+<Row Tag="LOC_HAIKESI_RELIC_HUNHUNRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>灵魂才是最真实的战利品。</Text>
+</Row>
+
+<!-- 榨金 -->
+<Replace Tag="LOC_HAIKESI_RELIC_ZHAGJINRUNE_NAME" Language="zh_Hans_CN">
+    <Text>榨金</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_ZHAGJINRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>击杀敌方单位时，获得等同于其战斗力 100% 的 [ICON_Gold] 金币。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_ZHAGJINRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>尸骨未寒，钱袋已满。</Text>
+</Replace>
+
+<Row Tag="LOC_HAIKESI_RELIC_HUNSHOURUNE_NAME" Language="zh_Hans_CN">
+    <Text>猎首</Text>
+</Row>
+<Row Tag="LOC_HAIKESI_RELIC_HUNSHOURUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>击杀敌方单位时，获得等同于其战斗力 100% 的科技值。</Text>
+</Row>
+<Row Tag="LOC_HAIKESI_RELIC_HUNSHOURUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>首级既落，真理自颅中溢出。</Text>
+</Row>
+
+<!-- 集市搭建 -->
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_FAIR_NAME" Language="zh_Hans_CN">
+    <Text>集市搭建</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_FAIR_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你现在及之后建立的所有城市永久获得集市。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_FAIR_FLAVOR" Language="zh_Hans_CN">
+    <Text>一市既立，百货自聚。</Text>
+</Replace>
+
+<!-- 凯旋广场 -->
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_TRIUMPHAL_ARCH_NAME" Language="zh_Hans_CN">
+    <Text>凯旋广场</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_TRIUMPHAL_ARCH_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你现在及之后建立的所有城市永久获得凯旋门。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_TRIUMPHAL_ARCH_FLAVOR" Language="zh_Hans_CN">
+    <Text>我来，我见，我征服，我超——高卢！</Text>
+</Replace>
+
+<!-- 背井离乡 -->
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_KAREZ_NAME" Language="zh_Hans_CN">
+    <Text>背井离乡</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_KAREZ_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你现在及之后建立的所有城市永久获得坎儿井。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_KAREZ_FLAVOR" Language="zh_Hans_CN">
+    <Text>她背着水井就走了，像夏天的某种巨蜥。</Text>
+</Replace>
+
+<!-- 千工万匠 -->
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_HANDCRAFT_NAME" Language="zh_Hans_CN">
+    <Text>千工万匠</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_HANDCRAFT_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你现在及之后建立的所有城市永久获得工官。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_HANDCRAFT_FLAVOR" Language="zh_Hans_CN">
+    <Text>一千个工人里有一万个匠人。</Text>
+</Replace>
+
+<!-- 纪念碑 -->
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_MONUMENT_NAME" Language="zh_Hans_CN">
+    <Text>纪念碑</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_MONUMENT_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你现在及之后建立的所有城市永久获得纪念碑。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_MONUMENT_FLAVOR" Language="zh_Hans_CN">
+    <Text>石柱既立，功业乃记。</Text>
+</Replace>
+
+<!-- 水磨 -->
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_WATER_MILL_NAME" Language="zh_Hans_CN">
+    <Text>水磨</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_WATER_MILL_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你现在及之后建立的所有城市永久获得水磨。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_WATER_MILL_FLAVOR" Language="zh_Hans_CN">
+    <Text>水转磨旋。</Text>
+</Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_FEELTHEBURNRUNE_NAME" Language="zh_Hans_CN">
+            <Text>升级：曼丁哥市场</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FEELTHEBURNRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每个曼丁哥市场+2 [ICON_Amenities] 宜居度、+1 [ICON_Housing] 住房、+2 [ICON_Production] 生产力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FEELTHEBURNRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>市井繁盛，居者益安，匠作愈精。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_FEYMAGICRUNE_NAME" Language="zh_Hans_CN">
+            <Text>升级：卫城</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FEYMAGICRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每建成1个卫城，获得1个重装步兵。卫城驻扎抗骑兵单位时，其文化相邻加成额外提供等额 [ICON_Science] 科技值。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FEYMAGICRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>高城之上矛戟森列，学士因武人之守而得闲著书。</Text>
+        </Replace>
+
+        <!-- LOC_HAIKESI_RELIC_FINALFORMRUNE_* (园丁天文台) 已删除：Lua 副作用在客户端事件里改地图 + 消费 Game.GetRandNum 会联机 desync。 -->
+
+        <Replace Tag="LOC_HAIKESI_RELIC_FLYINGKICKRUNE_NAME" Language="zh_Hans_CN">
+            <Text>升级：书院</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FLYINGKICKRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>相邻其他书院时，书院获得免费的图书馆；若已解锁科学理论，还将获得免费的大学。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FLYINGKICKRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>书院比邻，典籍互通，一院之藏惠及邻壁。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_FORBIDDENGRIMOIRERUNE_NAME" Language="zh_Hans_CN">
+            <Text>升级：姆班赞</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FORBIDDENGRIMOIRERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>拥有姆班赞的城市每 [ICON_Citizen] 人口+1 [ICON_Gold] 金币。敌方间谍将此区域及相邻区域作为目标时，其效果将降低1级。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FORBIDDENGRIMOIRERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>禁卷藏于市井，万家烟火皆成其屏障。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_FORGOTTENSOULRUNE_NAME" Language="zh_Hans_CN">
+            <Text>忘川</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FORGOTTENSOULRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FORGOTTENSOULRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>当渡之魂，反被符印钉于此岸。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GENESISRUNE_NAME" Language="zh_Hans_CN">
+            <Text>创世纪·粮仓</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GENESISRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>所有城市获得免费的[ICON_Housing] 粮仓（包含之后建立的城市）。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GENESISRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>既归于虚，则万象皆可重纪。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GHOSTFORMRUNE_NAME" Language="zh_Hans_CN">
+            <Text>升级：街头狂欢节</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GHOSTFORMRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>拥有街头狂欢节的城市-4 [ICON_Gold] 金币，但可以额外建造一个区域。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GHOSTFORMRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>纵歌纵舞，库银流散，城垣却悄然多生一隅。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GIANTSLAYERRUNE_NAME" Language="zh_Hans_CN">
+            <Text>升级：伊坎达</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GIANTSLAYERRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>拥有伊坎达的城市+18% [ICON_Production] 生产力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GIANTSLAYERRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>军鼓彻夜不息，炉火亦随之昼夜不熄。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GLASSCANNONRUNE_NAME" Language="zh_Hans_CN">
+            <Text>玻璃大炮</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GLASSCANNONRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>攻击时+5 [ICON_Strength] 战斗力，但防御时-5 [ICON_Strength] 战斗力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GLASSCANNONRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>一击之后碎为齑粉，其声足以裂帛。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLDENSPATULARUNE_NAME" Language="zh_Hans_CN">
+            <Text>金铲铲</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLDENSPATULARUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>建造者+1 [ICON_MOVEMENT] 移动力，且+1使用次数。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLDENSPATULARUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>铲所至处，土皆生金，无所不能为。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLDRENDRUNE_NAME" Language="zh_Hans_CN">
+            <Text>夺金</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLDRENDRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>国际 [ICON_TradeRoute] 贸易路线+50% [ICON_Gold] 金币。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLDRENDRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>商旅一往一返，皆当铿然有声。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLIATHRUNE_NAME" Language="zh_Hans_CN">
+            <Text>升级：跑马场</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLIATHRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>拥有跑马场的城市训练出来的骑兵单位+1 [ICON_Movement] 移动力。处于黄金时代时，额外+2 [ICON_Strength] 攻击力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLIATHRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>蹄声起于赛场，盛世一至，铁骑便踏碎天际。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_ABILITY_NW_HIPPODROME_CAVALRY_MOVEMENT_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>跑马场训练的骑兵单位+1 [ICON_Movement] 移动力。</Text>
+        </Replace>
+        <Replace Tag="LOC_ABILITY_NW_HIPPODROME_CAVALRY_GOLDEN_COMBAT_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>处于黄金时代时，跑马场训练的骑兵单位+2 [ICON_Strength] 攻击力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_HIPPODROME_GOLDEN_COMBAT_PREVIEW" Language="zh_Hans_CN">
+            <Text>跑马场：黄金时代骑兵+2 [ICON_Strength] 战斗力</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GRANDFINALEUPGRADERUNE_NAME" Language="zh_Hans_CN">
+            <Text>终章</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GRANDFINALEUPGRADERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GRANDFINALEUPGRADERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>大幕将合，众声自肃。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GROUNDEDRUNE_NAME" Language="zh_Hans_CN">
+            <Text>坚壁清野</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GROUNDEDRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>位于己方领土的非队友单位 -1 移动力、-1 射程。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GROUNDEDRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>焦土何堪再耕，来犯者步履自沉。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GROWINGSTRONGERRUNE_NAME" Language="zh_Hans_CN">
+            <Text>滋长</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GROWINGSTRONGERRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>所有城市的[ICON_Food] 食物增长率+30%，每[ICON_Citizen] 人口+0.3 [ICON_Production] 生产力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GROWINGSTRONGERRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>民力既厚，仓廪自盈。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_HAILTOTHEKINGRUNE_NAME" Language="zh_Hans_CN">
+            <Text>尊我为羊</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HAILTOTHEKINGRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>立即获得3个 [ICON_Governor] 总督头衔。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HAILTOTHEKINGRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>冕未及顶，阶下先列三羊。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_HANDOFBARONRUNE_NAME" Language="zh_Hans_CN">
+            <Text>男爵之手</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HANDOFBARONRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HANDOFBARONRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>赐物未及阶，群膝已先于唇。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_HAPPYACCIDENTRUNE_NAME" Language="zh_Hans_CN">
+            <Text>误中副车</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HAPPYACCIDENTRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>不处于黄金时代时，鼓舞额外提供5%的市政进度，黄金时代则提供10%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HAPPYACCIDENTRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>失之东隅，收之甲鱼。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_HASTYSCRIBBLERUNE_NAME" Language="zh_Hans_CN">
+            <Text>急就章</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HASTYSCRIBBLERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>立刻获得当前争夺的大将军，但清空当前所有 [ICON_Gold] 金币。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HASTYSCRIBBLERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>笔走匆匆，囊中尽空，将星已落帐前。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_INFERNALCONDUITRUNE_NAME" Language="zh_Hans_CN">
+            <Text>炼狱导管</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_INFERNALCONDUITRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>工业区提供的[ICON_Production] 生产力+4。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_INFERNALCONDUITRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>引九幽之火入鼎，铸器之利倍于昔。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_INFINITELOOPRUNE_NAME" Language="zh_Hans_CN">
+            <Text>无限循环往复</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_INFINITELOOPRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>所有城市每[ICON_Citizen] 人口+1 [ICON_Gold] 金币；10人口以上的大型城市翻倍。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_INFINITELOOPRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>循而又循，奇迹遂化为常仪。</Text>
+        </Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_THREEMUSKETEERSRUNE_NAME" Language="zh_Hans_CN">
+    <Text>三个火枪手</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_THREEMUSKETEERSRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>立刻在首都获得三个火枪手。立刻获得100金币 [ICON_Gold] 以维护单位，但所有城市的金币收入均减少10+25% [ICON_Gold] 金币，失去 1000 [ICON_Faith] 信仰值。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_THREEMUSKETEERSRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>All for one, one for all. ——大仲马</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_QIONGBINGDUMOURUNE_NAME" Language="zh_Hans_CN">
+    <Text>穷兵黩武</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_QIONGBINGDUMOURUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>所有城市 [ICON_Gold] 金币产出 -50%，但所有军事单位 +5 [ICON_Strength] 战斗力。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_QIONGBINGDUMOURUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>国虽大，好战必亡；天下虽安，忘战必危。</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_XIANXUEJUNWANG_RUNE_NAME" Language="zh_Hans_CN">
+    <Text>鲜血君王立誓布</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_XIANXUEJUNWANG_RUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你的所有吸血鬼单位 +1 [ICON_Movement] 移动力、+3进攻时 [ICON_Strength] 战斗力。将当前所有 [ICON_Gold] 金币、大量 [ICON_Faith] 信仰值、部分需要维护费的高级单位献祭给鲜血君王。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_XIANXUEJUNWANG_RUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>血为誓，金为祭，信仰为薪。</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_WUSHENLUNZHERUNE_NAME" Language="zh_Hans_CN">
+    <Text>无神论者·启蒙运动</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_WUSHENLUNZHERUNE_DESCRIPTION" Language="zh_Hans_CN">
+     <Text>所有城市 [ICON_Faith] 信仰产出归零。但所有城市 [ICON_Science] 科技产出 +10%、[ICON_Production] 生产力 +10%、[ICON_Culture] 文化产出 +10%，且每回合 +1 [ICON_GreatScientist] 大科学家点数。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_WUSHENLUNZHERUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>上帝已死，唯有理性长存。</Text>
+</Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_JEWELEDGAUNTLETRUNE_NAME" Language="zh_Hans_CN">
+            <Text>升级：奥皮杜姆</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_JEWELEDGAUNTLETRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>奥皮杜姆从相邻的丘陵单元格获得标准 [ICON_Production] 生产力相邻加成。将奥皮杜姆的前置科技降至采矿业。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_JEWELEDGAUNTLETRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>据丘而立，山势入垒，矿脉皆为吾用。</Text>
+        </Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_KAOSHANGSAJUNRUNE_NAME" Language="zh_Hans_CN">
+    <Text>犒赏三军</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_KAOSHANGSAJUNRUNE_DESCRIPTION" Language="zh_Hans_CN">
+<Text>立刻消耗 800 [ICON_Gold] 金币犒赏三军，使所有军事单位永久 +1 [ICON_Strength] 战斗力，所有城市 +1 [ICON_AMENITIES] 宜居度。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_KAOSHANGSAJUNRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>重赏之下，必有勇鱼。</Text>
+</Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MADSCIENTISTRUNE_NAME" Language="zh_Hans_CN">
+            <Text>科学狂人</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MADSCIENTISTRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每回合+2 [ICON_GreatScientist] 大科学家点数。招募大科学家时，解锁一项随机科技。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MADSCIENTISTRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>究理者不问祭祀，先成其器而后辩之。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MASTEROFDUALITYRUNE_NAME" Language="zh_Hans_CN">
+            <Text>升级：城池</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MASTEROFDUALITYRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>城池每与1个区域相邻，则额外+2 [ICON_Culture] 文化值。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MASTEROFDUALITYRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>城垣紧邻百业，砖石之间自有文脉流转。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_THANH_DISTRICT_ADJACENCY" Language="zh_Hans_CN">
+            <Text>相邻区域</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MIKAELSBLESSINGRUNE_NAME" Language="zh_Hans_CN">
+            <Text>米凯尔的祝福</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MIKAELSBLESSINGRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>圣地的信仰值相邻加成提供两遍信仰值。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MIKAELSBLESSINGRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>真福所及，连根之苦亦化为甘。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MINDOVERMATTERRUNE_NAME" Language="zh_Hans_CN">
+            <Text>心胜于物</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MINDOVERMATTERRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每回合获得+2 [ICON_GreatScientist] 大科学家、[ICON_GreatMerchant] 大商人、[ICON_GreatEngineer] 大工程师、[ICON_GreatWriter] 大作家、[ICON_GreatArtist] 大艺术家、[ICON_GreatMusician] 大音乐家点数。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MINDOVERMATTERRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>一念既锐如戟，山河自避其锋。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MISERABLEFATERUNE_NAME" Language="zh_Hans_CN">
+            <Text>厄运</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MISERABLEFATERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MISERABLEFATERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>他人之命既沉，吾前阴翳乃厚。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MISERYRUNE_NAME" Language="zh_Hans_CN">
+            <Text>噬骨</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MISERYRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MISERYRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>痛极无声，伤入骨髓。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_LAVRAUPGRADERUNE_NAME" Language="zh_Hans_CN">
+            <Text>升级：拉夫拉修道院</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_LAVRAUPGRADERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>所有建成的拉夫拉修道院，其信仰值相邻加成也提供生产力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_LAVRAUPGRADERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>钟磬声彻山林，俗务亦蒙圣化。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MOBILEHOMERUNE_NAME" Language="zh_Hans_CN">
+            <Text>面包与黄油</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MOBILEHOMERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>没有专业化区域的城市，建造第一个专业化区域时+30% [ICON_Production] 生产力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MOBILEHOMERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>甲鱼冰淇淋会需要一些黄油。</Text>
+        </Replace>
+
+
+<Replace Tag="LOC_HAIKESI_RELIC_MIANBAOHEGUOJIANG_NAME" Language="zh_Hans_CN">
+    <Text>面包和果酱</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_MIANBAOHEGUOJIANG_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>没有专业化区域的城市，建造第一个专业化区域时+30% [ICON_Production] 生产力。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_MIANBAOHEGUOJIANG_FLAVOR" Language="zh_Hans_CN">
+    <Text>纵为河中甲鱼，亦有果酱可食。</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_MIANBAOHENAILAO_NAME" Language="zh_Hans_CN">
+    <Text>面包和奶酪</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_MIANBAOHENAILAO_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>没有专业化区域的城市，建造第一个专业化区域时+30% [ICON_Production] 生产力。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_MIANBAOHENAILAO_FLAVOR" Language="zh_Hans_CN">
+    <Text>奶酪之中，只有鼠鼠才能安然无恙。</Text>
+</Replace>
+
+<!-- 紫荆绽然 -->
+<Replace Tag="LOC_HAIKESI_RELIC_PROJECTBOOSTRUNE_NAME" Language="zh_Hans_CN">
+    <Text>紫荆绽然</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_PROJECTBOOSTRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>城市进行项目时 +20% [ICON_Production] 生产力。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_PROJECTBOOSTRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>荆花一绽，百业俱兴。</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_ALLIANCEWEAVERRUNE_NAME" Language="zh_Hans_CN">
+    <Text>纵横联合</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_ALLIANCEWEAVERRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>使所有文明对您的好感 +10，并使您的行动引发的不满减少 10%。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_ALLIANCEWEAVERRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>合纵连横，天下归心。</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_JIAYUHEIKEJI_NAME" Language="zh_Hans_CN">
+    <Text>属性属性叠属性·黑科技</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_JIAYUHEIKEJI_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>所有城市 [ICON_Science] 科技产出 +5%。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_JIAYUHEIKEJI_FLAVOR" Language="zh_Hans_CN">
+    <Text>所谓的科技黑箱，里面可能是一条魔鱼。</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_JIAYUWENHUA_NAME" Language="zh_Hans_CN">
+    <Text>属性属性叠属性·文化</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_JIAYUWENHUA_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>所有城市 [ICON_Culture] 文化产出 +5%。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_JIAYUWENHUA_FLAVOR" Language="zh_Hans_CN">
+    <Text>文化总是很重要的。</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_LEIYESHENGCHANLI_NAME" Language="zh_Hans_CN">
+    <Text>属性属性叠属性·生产力</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_LEIYESHENGCHANLI_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>所有城市 [ICON_Production] 生产力 +5%。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_LEIYESHENGCHANLI_FLAVOR" Language="zh_Hans_CN">
+    <Text>作者是一个很快速的人，因此很有生产力。</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_ANYINGJIBEN_NAME" Language="zh_Hans_CN">
+    <Text>暗影疾奔</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_ANYINGJIBEN_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你的侦察系单位获得 +1 移动力。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_ANYINGJIBEN_FLAVOR" Language="zh_Hans_CN">
+    <Text>阴暗地奔跑。</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_BAOGOUZHANSHU_NAME" Language="zh_Hans_CN">
+    <Text>保狗战术</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_BAOGOUZHANSHU_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你的侦察系单位在防御时获得 +5 战斗力。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_BAOGOUZHANSHU_FLAVOR" Language="zh_Hans_CN">
+    <Text>保护一条狗和保守一个秘密同等重要。</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_SANCTUARYRUNE_NAME" Language="zh_Hans_CN">
+    <Text>圣域·原教旨主义</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_SANCTUARYRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你的圣地从相邻的所有地形单元格获得 +1 [ICON_Faith] 信仰值相邻加成。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_SANCTUARYRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>世界之初本没有区别，一切都是好的——《新约·第48卷》。</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHIHUIRUNE_NAME" Language="zh_Hans_CN">
+    <Text>博识尊の智慧</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHIHUIRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你的学院从相邻的所有地形单元格获得 +1 [ICON_Science] 科技值相邻加成。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHIHUIRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>“神说：‘要有智慧’，就有了智慧。”——《虚构圣经·创世纪·第二节》</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHUFURUNE_NAME" Language="zh_Hans_CN">
+    <Text>博识尊の祝福</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHUFURUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你的学院科技值相邻加成提供两遍科技值。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHUFURUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>“神说：‘同学们，不要放弃’。”——《虚构圣经·神创世纪·第三节》</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_RANSHENWENHUARUNE_NAME" Language="zh_Hans_CN">
+    <Text>感受文化！</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_RANSHENWENHUARUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>所有城市+3 [ICON_Culture] 文化。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_RANSHENWENHUARUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>神说，要有文化——于是就有了文化。——《虚构圣经·神创世纪·第四节》。</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_FANJINZHONGJURUNE_NAME" Language="zh_Hans_CN">
+    <Text>范进中举</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_FANJINZHONGJURUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>所有城市 [ICON_Science] 科技产出 +15%，但 [ICON_Culture] 文化产出和 [ICON_Production] 生产力产出各 -6%。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_FANJINZHONGJURUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>噫！好了！我中了！——混账！你中了甚么？！</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_YEGONGHAOLONGRUNE_NAME" Language="zh_Hans_CN">
+    <Text>叶公好龙</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_YEGONGHAOLONGRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>所有城市 [ICON_Culture] 文化产出 +15%，但 [ICON_Science] 科技产出和 [ICON_Production] 生产力产出各 -6%。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_YEGONGHAOLONGRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>钩以写龙，凿以写龙，屋室雕文以写龙。于是天龙闻而下之，窥头于牖，施尾于堂。叶公见之，弃而还走，失其魂魄，五色无主。</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_YUGONGYISHANRUNE_NAME" Language="zh_Hans_CN">
+    <Text>愚公移山</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_YUGONGYISHANRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>所有城市 [ICON_Production] 生产力产出 +15%，但 [ICON_Science] 科技产出和 [ICON_Culture] 文化产出各 -6%。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_YUGONGYISHANRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>子子孙孙，无穷匮也；而山不加增，何苦而不平？</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_SUNDICHORDRUNE_NAME" Language="zh_Hans_CN">
+    <Text>宿敌之舞：德与法</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_SUNDICHORDRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>获得德国与法国的能力：所有城市+1区域位，建造奇观时+20% [ICON_Production] 生产力。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_SUNDICHORDRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>百年恩怨，何本何化？</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_XIAODUYIQING_YING_NAME" Language="zh_Hans_CN">
+    <Text>小赌怡情</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_XIAODUYIQING_YING_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>获得 350 金币，亦或者失去200金币（但获得一个建造者）。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_XIAODUYIQING_YING_FLAVOR" Language="zh_Hans_CN">
+    <Text>试试手气,朋友！（建造者是赌神的仁慈...赌不赢就好好工作吧！）</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_XIAODUYIQING_SHU_NAME" Language="zh_Hans_CN">
+    <Text>小赌怡情</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_XIAODUYIQING_SHU_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>获得 350 金币，亦或者失去200金币（但获得一个建造者）。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_XIAODUYIQING_SHU_FLAVOR" Language="zh_Hans_CN">
+    <Text>试试手气,朋友！（建造者是赌神的仁慈...赌不赢就好好工作吧！）</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_SUOHA_YING_NAME" Language="zh_Hans_CN">
+    <Text>梭哈吧！朋友！</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_SUOHA_YING_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>获得 650 金币，或失去400金币（但获得两个建造者！）。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_SUOHA_YING_FLAVOR" Language="zh_Hans_CN">
+    <Text>赢了会所嫩模,输了下海干活。（这都能输？好好种田吧！）</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_SUOHA_SHU_NAME" Language="zh_Hans_CN">
+    <Text>梭哈吧！朋友！</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_SUOHA_SHU_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>获得 650 金币，或失去400金币（但获得两个建造者！）。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_SUOHA_SHU_FLAVOR" Language="zh_Hans_CN">
+    <Text>赢了会所嫩模,输了下海干活。（这都能输？好好种田吧！）</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_HUIXINFANGYU_NAME" Language="zh_Hans_CN">
+    <Text>会心防御</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_HUIXINFANGYU_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你的所有单位在防御时获得 +3 战斗力。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_HUIXINFANGYU_FLAVOR" Language="zh_Hans_CN">
+    <Text>最好的防御，就是多买几个防装——KING OF SOFT-SHELLED TURTLE。</Text>
+</Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MOSTUNIVERSALSCOPERUNE_NAME" Language="zh_Hans_CN">
+            <Text>最万用的瞄准镜</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MOSTUNIVERSALSCOPERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>站于丘陵上的远程单位 +1 射程。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MOSTUNIVERSALSCOPERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>镜中之的，先于发矢者拔弦。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_COMPOUNDINTERESTRUNE_NAME" Language="zh_Hans_CN">
+            <Text>利滚利</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COMPOUNDINTERESTRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每回合获得国库 4% 金币的利息。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COMPOUNDINTERESTRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>以钱生钱，利上生利。</Text>
+        </Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_YINGYANLIANJI_NAME" Language="zh_Hans_CN">
+    <Text>灵巧</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_YINGYANLIANJI_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你的侦察系单位每回合可以额外攻击 1 次（如有剩余移动力）。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_YINGYANLIANJI_FLAVOR" Language="zh_Hans_CN">
+    <Text>这通常需要二次升级的狗子才行。</Text>
+</Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NEARDEATHFEASTRUNE_NAME" Language="zh_Hans_CN">
+            <Text>临渊设宴</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NEARDEATHFEASTRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NEARDEATHFEASTRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>死神坐于席侧，膏火反愈炽。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NINEDRAGONPOWERRUNE_NAME" Language="zh_Hans_CN">
+            <Text>九龙之御</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NINEDRAGONPOWERRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NINEDRAGONPOWERRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>一觞一龙，九觞而九龙俱起。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_OMINOUSPACTRUNE_NAME" Language="zh_Hans_CN">
+            <Text>不祥契约</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_OMINOUSPACTRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_OMINOUSPACTRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>灾劫一至，券书自添一行。</Text>
+        </Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_OMNIDRAGONSOULRUNE_NAME" Language="zh_Hans_CN">
+    <Text>全能龙魂</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_OMNIDRAGONSOULRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>所有单位恢复时额外回复 2 点生命值、防御时 +1 [ICON_Strength] 战斗力、+1 [ICON_Movement] 移动力。所有城市 +1 [ICON_Housing] 住房、+1 [ICON_AMENITIES] 宜居度。你的文明额外获得 +1 [ICON_Gold] 金币、+1 [ICON_Faith] 信仰、+1 [ICON_Culture] 文化、+1 [ICON_Science] 科技。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_OMNIDRAGONSOULRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>六龙同吟于胸，唯一啸定其归。</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_CHUANZHENYINXIANRUNE_NAME" Language="zh_Hans_CN">
+    <Text>穿针引线</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_CHUANZHENYINXIANRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>所有城市 +2 [ICON_Production] 生产力。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_CHUANZHENYINXIANRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>爆铺狂喜？</Text>
+</Replace>
+
+<!-- 珍妮织布机 -->
+<Replace Tag="LOC_HAIKESI_RELIC_ZHENNIWEAVER_NAME" Language="zh_Hans_CN">
+    <Text>珍妮织布机</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_ZHENNIWEAVER_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你的工业区生产力相邻加成，额外提供等额 [ICON_Gold] 金币。所有城市 [ICON_Gold] 金币产出 +2%。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_ZHENNIWEAVER_FLAVOR" Language="zh_Hans_CN">
+    <Text>织的是布，也是流动的金币。</Text>
+</Replace>
+
+<!-- 信仰飞升·职业道德 -->
+<Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_ZHIEYEDAODE_NAME" Language="zh_Hans_CN">
+    <Text>信仰飞升·职业道德</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_ZHIEYEDAODE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你的圣地信仰值相邻加成，额外提供等额 [ICON_Production] 生产力。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_ZHIEYEDAODE_FLAVOR" Language="zh_Hans_CN">
+    <Text>此为仅1%概率出现的奇迹海克斯——举头有神明。</Text>
+</Replace>
+
+<!-- 信仰飞升·科研准则 -->
+<Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_KEYANZHUNZE_NAME" Language="zh_Hans_CN">
+    <Text>信仰飞升·科研准则</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_KEYANZHUNZE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你的圣地信仰值相邻加成，额外提供等额 [ICON_Science] 科技值。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_KEYANZHUNZE_FLAVOR" Language="zh_Hans_CN">
+    <Text>此为仅1%概率出现的奇迹海克斯——神的语言，也是一种数学。</Text>
+</Replace>
+
+<!-- 信仰飞升·合唱圣歌 -->
+<Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_HECHANGSHENGGE_NAME" Language="zh_Hans_CN">
+    <Text>信仰飞升·合唱圣歌</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_HECHANGSHENGGE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你的圣地信仰值相邻加成，额外提供等额 [ICON_Culture] 文化值。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_HECHANGSHENGGE_FLAVOR" Language="zh_Hans_CN">
+    <Text>此为仅1%概率出现的奇迹海克斯——歌唱我们亲爱的神明。</Text>
+</Replace>
+
+<!-- 吸血习性 -->
+<Replace Tag="LOC_HAIKESI_RELIC_XIXUEXIXINGRUNE_NAME" Language="zh_Hans_CN">
+    <Text>吸血习性</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_XIXUEXIXINGRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你的单位消灭敌方单位时恢复30生命值，所有单位移动力-1。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_XIXUEXIXINGRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>吸血！再吸！继续吸！（不可与斯基泰的领袖能力叠加）</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_LUNHUIJUEJINGRUNE_NAME" Language="zh_Hans_CN">
+    <Text>轮回绝境</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_LUNHUIJUEJINGRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>天命！主宰！欺诈！</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_LUNHUIJUEJINGRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>你就是轮回之主！</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_LINGPOZHADANRUNE_NAME" Language="zh_Hans_CN">
+    <Text>灵魄炸弹</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_LINGPOZHADANRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>购买地块的金币消耗降低20%。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_LINGPOZHADANRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>灵魄所至，寸土归心。</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHISHIZHERUNE_NAME" Language="zh_Hans_CN">
+    <Text>然神の使者</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHISHIZHERUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>立刻获得3个使者，每回合影响力点数+5。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHISHIZHERUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>然神所遣，万邦来朝。（此为然神定制海克斯）</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_JIAYUDEYATELANDISIRUNE_NAME" Language="zh_Hans_CN">
+    <Text>甲鱼の亚特兰蒂斯</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_JIAYUDEYATELANDISIRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>所有城市+3住房（含后续新建城市）。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_JIAYUDEYATELANDISIRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>沉入海底的，终将浮出水面。（此为甲鱼定制海克斯）</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_JIJIXIAOZIRUNE_NAME" Language="zh_Hans_CN">
+    <Text>急急小子</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_JIJIXIAOZIRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>立刻获得300[ICON_Gold]金币，但每城每回合[ICON_Gold]金币收入-2。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_JIJIXIAOZIRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>急急如律令，钱来也匆匆，去也匆匆。</Text>
+</Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_ONELANEBRIDGERUNE_NAME" Language="zh_Hans_CN">
+            <Text>一线桥</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ONELANEBRIDGERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ONELANEBRIDGERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>桥仅容一人立，余者悬于深渊。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_ORBSYMBIOSISRUNE_NAME" Language="zh_Hans_CN">
+            <Text>相生</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ORBSYMBIOSISRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>招募伟人时，返还所花费的35%伟人点数。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ORBSYMBIOSISRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>一火既燃，他薪自暖。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_OTTERANDFRIENDSRUNE_NAME" Language="zh_Hans_CN">
+            <Text>群獭献礼</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_OTTERANDFRIENDSRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_OTTERANDFRIENDSRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>獭祭之时，鱼陈如礼，依次奉于阶下。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_PANDORASBOXRUNE_NAME" Language="zh_Hans_CN">
+            <Text>潘朵拉的盒子</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_PANDORASBOXRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_PANDORASBOXRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>匣既启封，旧名旧序皆作云烟。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_PRECISIONCOGNITIONRUNE_NAME" Language="zh_Hans_CN">
+            <Text>析微</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_PRECISIONCOGNITIONRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_PRECISIONCOGNITIONRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>析其毫厘，天下乃可量。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_PRIMITIVEMADNESSRUNE_NAME" Language="zh_Hans_CN">
+            <Text>返朴</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_PRIMITIVEMADNESSRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>所有带有纪念碑的市中心+1全部产出（[ICON_Food] 食物、[ICON_Production] 生产力、[ICON_Gold] 金币、[ICON_Science] 科技、[ICON_Culture] 文化、[ICON_Faith] 信仰）。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_PRIMITIVEMADNESSRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>礼乐既退，顽石自循其道。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_PROTEINSHAKERUNE_NAME" Language="zh_Hans_CN">
+            <Text>蛋白粉奶昔</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_PROTEINSHAKERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>所有单位获得的经验值+100%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_PROTEINSHAKERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>入口若尘屑，立身则为城垒。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_QUANTUMCOMPUTINGRUNE_NAME" Language="zh_Hans_CN">
+            <Text>量子计算</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_QUANTUMCOMPUTINGRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每回合开始时，有 10% 概率获得一次海克斯的选择机会。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_QUANTUMCOMPUTINGRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>很难想象修这玩意儿花了我多久！——某神秘mod作者</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_QUEENRUNE_NAME" Language="zh_Hans_CN">
+            <Text>后令</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_QUEENRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_QUEENRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>后命既出，迟疑者即为叛逆。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_REFORGEDHELMETRUNE_NAME" Language="zh_Hans_CN">
+            <Text>鏖战之冕</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_REFORGEDHELMETRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_REFORGEDHELMETRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>旧冕重淬，怒喝之声多一重铮鸣。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_TRIBUTERUNE_NAME" Language="zh_Hans_CN">
+            <Text>进贡</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TRIBUTERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>从15个不在本局游戏内的城邦中选择一个，获得其宗主国效果。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TRIBUTERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>远邦之贡，虽隔山海，亦为我用。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SELLOFFRUNE_NAME" Language="zh_Hans_CN">
+            <Text>鬻贾</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SELLOFFRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>+4 [ICON_TradeRoute] 贸易路线容量。但商人的购买花费+80%、训练商人时-10% [ICON_Production] 生产力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SELLOFFRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>弃物之先，必尽其利；商旅虽贵，库帑乃丰。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SERPENTFORMUPGRADERUNE_NAME" Language="zh_Hans_CN">
+            <Text>蛇蜕</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SERPENTFORMUPGRADERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SERPENTFORMUPGRADERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>翻卷之间，蛇影隐没其中。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SERPENTSFANGRUNE_NAME" Language="zh_Hans_CN">
+            <Text>蛇之牙</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SERPENTSFANGRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SERPENTSFANGRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>涎先穿其甲，齿乃合其骨。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SHOULDERVAKURUNE_NAME" Language="zh_Hans_CN">
+            <Text>肩鸮</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SHOULDERVAKURUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SHOULDERVAKURUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>鸮立肩头，语轻而令重。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SINGULARITYAIRUNE_NAME" Language="zh_Hans_CN">
+            <Text>鬼斧</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SINGULARITYAIRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>获得当前正在争夺的大工程师，后续所有城市[ICON_Production] 生产力-5%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SINGULARITYAIRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>鬼斧不卜甲鱼，径以来日授甲鱼之手。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SLOWCOOKRUNE_NAME" Language="zh_Hans_CN">
+            <Text>文火</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SLOWCOOKRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>所有农场+1 [ICON_Food] 食物；粮仓建造速度+100%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SLOWCOOKRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>文火不疾，鼎中之物，已无他途。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SOLIDTIMERUNE_NAME" Language="zh_Hans_CN">
+            <Text>凝时</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SOLIDTIMERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SOLIDTIMERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>时刻既凝，旧咒于每战回响不绝。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_STARLIGHTSPLENDORRUNE_NAME" Language="zh_Hans_CN">
+            <Text>星光璀璨</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_STARLIGHTSPLENDORRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>招募每个伟人时，立即完成一项随机市政；但所有城市[ICON_Culture] 文化产出-15%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_STARLIGHTSPLENDORRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>时序愈深，群星愈灼，飞天大甲鱼继至。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE_NAME" Language="zh_Hans_CN">
+            <Text>属性叠属性叠属性！</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>一锤又一锤，数尽形消，唯余其势。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SYMPHONYOFWARRUNE_NAME" Language="zh_Hans_CN">
+            <Text>战争交响乐</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SYMPHONYOFWARRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SYMPHONYOFWARRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>战鼓既擂，百军万兽合鸣为一律。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_TAPDANCERUNE_NAME" Language="zh_Hans_CN">
+            <Text>踢踏舞</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TAPDANCERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TAPDANCERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>履声合于鼓节，敌阵自乱其行。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_TEZCATARASMERCYRUNE_NAME" Language="zh_Hans_CN">
+            <Text>神泪</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TEZCATARASMERCYRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TEZCATARASMERCYRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>神祇垂怜，泪亦灼石。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_THOUGHTOVERWRITERUNE_NAME" Language="zh_Hans_CN">
+            <Text>易念</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_THOUGHTOVERWRITERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_THOUGHTOVERWRITERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>一念既改，余响代行其事。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_TRANSMUTECHAOSRUNE_NAME" Language="zh_Hans_CN">
+            <Text>质变：混沌</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TRANSMUTECHAOSRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TRANSMUTECHAOSRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>收混沌入器，方可命之曰序。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_TRIPRISMRUNE_NAME" Language="zh_Hans_CN">
+            <Text>三折光</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TRIPRISMRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TRIPRISMRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>一光入棱，三折而出，皆为我用。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_ULTIMATEREFRESHRUNE_NAME" Language="zh_Hans_CN">
+            <Text>终极刷新</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ULTIMATEREFRESHRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ULTIMATEREFRESHRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>再来一巡尚迟，再添一巡方称善。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_UNMOVABLEMOUNTAINRUNE_NAME" Language="zh_Hans_CN">
+            <Text>不动如山</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_UNMOVABLEMOUNTAINRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_UNMOVABLEMOUNTAINRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>山不求胜，胜者自折戟于其下。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_UNSEALEDTHRONERUNE_NAME" Language="zh_Hans_CN">
+            <Text>启座</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_UNSEALEDTHRONERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_UNSEALEDTHRONERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>御座启封，星河自其下奔涌。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_UPGRADERUNE_NAME" Language="zh_Hans_CN">
+            <Text>羽化</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_UPGRADERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_UPGRADERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>炉火不择柴薪，化形不待时辰。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_VENERATEUPGRADERUNE_NAME" Language="zh_Hans_CN">
+            <Text>奉光</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_VENERATEUPGRADERUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_VENERATEUPGRADERUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>献光于神，光复归于掌。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_WATCHOUTGRAPEFRUITRUNE_NAME" Language="zh_Hans_CN">
+            <Text>当心葡萄柚</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_WATCHOUTGRAPEFRUITRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>效果待填充</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_WATCHOUTGRAPEFRUITRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>甘味乃饵，盘底所藏方为真锋。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_CANTTOUCHTHISRUNE_NAME" Language="zh_Hans_CN">
+            <Text>升级：浴场</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CANTTOUCHTHISRUNE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>浴场+2 [ICON_Gold] 金币。每回合开始时，位于浴场单元格上的单位完全恢复生命值。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CANTTOUCHTHISRUNE_FLAVOR" Language="zh_Hans_CN">
+            <Text>汤池一浸，旧伤如雾尽散，敌锋亦无从着身。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_PANEL_TITLE" Language="zh_Hans_CN">
+            <Text>海克斯大乱斗</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_PANEL_CONFIRM" Language="zh_Hans_CN">
+            <Text>确认选择</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_PANEL_HIDE" Language="zh_Hans_CN">
+            <Text>隐藏</Text>
+        </Replace>
+
+        <!-- 无障碍(CAI)朗读用文本 -->
+        <Replace Tag="LOC_HAIKESI_CAI_SELECTED" Language="zh_Hans_CN">
+            <Text>已选中</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_CAI_REROLL_CARD" Language="zh_Hans_CN">
+            <Text>刷新：{1_CardName}</Text>
+        </Replace>
+        <Row Tag="LOC_HAIKESI_TRACKER_TITLE" Language="zh_Hans_CN">
+            <Text>海克斯追踪</Text>
+        </Row>
+        <Row Tag="LOC_HAIKESI_TRACKER_TAB_SELECTED" Language="zh_Hans_CN">
+            <Text>已选海克斯</Text>
+        </Row>
+        <Row Tag="LOC_HAIKESI_TRACKER_TAB_ENCYCLOPEDIA" Language="zh_Hans_CN">
+            <Text>海克斯图鉴</Text>
+        </Row>
+
+        <!-- ===== 海克斯模式 FE 配置文本 ===== -->
+        <Row Tag="LOC_NW_HAIKESI_MODE_NAME" Language="zh_Hans_CN">
+            <Text>海克斯大乱斗模式</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_DESC" Language="zh_Hans_CN">
+            <Text>选择海克斯符文系统的触发模式</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_CLASSIC_NAME" Language="zh_Hans_CN">
+            <Text>经典三板斧</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_CLASSIC_DESC" Language="zh_Hans_CN">
+            <Text>第3、25、45回合各选择一次海克斯</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_HAIKESI_NAME" Language="zh_Hans_CN">
+            <Text>海克斯大乱斗</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_HAIKESI_DESC" Language="zh_Hans_CN">
+            <Text>每10回合解锁一次海克斯选择</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_PVE_NAME" Language="zh_Hans_CN">
+            <Text>PVE经典</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_PVE_DESC" Language="zh_Hans_CN">
+            <Text>PVE经典模式：每个时代选择一次海克斯</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_DEV_NAME" Language="zh_Hans_CN">
+            <Text>开发者模式</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_DEV_DESC" Language="zh_Hans_CN">
+            <Text>每回合解锁一次海克斯选择（调试用）</Text>
+        </Row>
+
+        <Row Tag="LOC_NW_HAIKESI_MODE_MP_NAME" Language="zh_Hans_CN">
+            <Text>海克斯大乱斗（联机）</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_MP_DESC" Language="zh_Hans_CN">
+            <Text>每5回合选择一次海克斯</Text>
+        </Row>
+
+        <Row Tag="LOC_NW_HAIKESI_AI_RELIC_NAME" Language="zh_Hans_CN">
+            <Text>AI 可选海克斯</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_AI_RELIC_DESC" Language="zh_Hans_CN">
+            <Text>开启后，AI 每次随玩家同步获得一个 AI 专属海克斯</Text>
+        </Row>
+
+        <Row Tag="LOC_NW_HAIKESI_COSPLAY_MODE_NAME" Language="zh_Hans_CN">
+            <Text>Cosplay模式</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_COSPLAY_MODE_DESC" Language="zh_Hans_CN">
+            <Text>大幅提高评荐海克斯的随机权重，且允许重复选择</Text>
+        </Row>
+
+        
+        <!-- ============================== -->
+        <!-- COSPLAY: 仿生战士 单位/能力/晋升 -->
+        <!-- ============================== -->
+        <Replace Tag="LOC_UNIT_NW_COSPLAY_MIMIC_NAME" Language="zh_Hans_CN">
+            <Text>仿生战士</Text>
+        </Replace>
+        <Replace Tag="LOC_UNIT_NW_COSPLAY_MIMIC_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>cosplay 历代最强近战士兵的赝品。穿戴正确，灵魂稀薄——进攻乏力，防守更脆。</Text>
+        </Replace>
+        <Replace Tag="LOC_ABILITY_NW_COSPLAY_MIMIC_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>[ICON_Strength] 战斗力等于该玩家曾训练过的最强近战单位。进攻时-5 [ICON_Strength] 战斗力，防御时-10 [ICON_Strength] 战斗力。</Text>
+        </Replace>
+        <Replace Tag="LOC_PROMOTION_NW_COSPLAY_MIMIC_C1_NAME" Language="zh_Hans_CN">
+            <Text>形似</Text>
+        </Replace>
+        <Replace Tag="LOC_PROMOTION_NW_COSPLAY_MIMIC_C1_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>立刻获得50 [ICON_Gold] 金币（标准速度下）。防御时+5 [ICON_Strength] 战斗力。</Text>
+        </Replace>
+        <Replace Tag="LOC_PROMOTION_NW_COSPLAY_MIMIC_C2_NAME" Language="zh_Hans_CN">
+            <Text>神似</Text>
+        </Replace>
+        <Replace Tag="LOC_PROMOTION_NW_COSPLAY_MIMIC_C2_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>在该单位最近的己方城市再获得三个仿生战士。</Text>
+        </Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_LIFESPRINGRUNE_NAME" Language="zh_Hans_CN">
+    <Text>活力再生</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_LIFESPRINGRUNE_DESCRIPTION" Language="zh_Hans_CN">
+    <Text>你的所有单位在任意领土中每回合额外恢复 5 点生命值。</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_LIFESPRINGRUNE_FLAVOR" Language="zh_Hans_CN">
+    <Text>枯木回春，老鱼下崽。</Text>
+</Replace>
+
+        <!-- ============================================================ -->
+        <!-- AI 专属海克斯（NW_AI_*）本地化                              -->
+        <!-- 与 Haikesi_AI_Relics.sql 的 RelicType 一一对应              -->
+        <!-- ============================================================ -->
+
+        <!-- 深渊之力 1/2/3 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_1_NAME" Language="zh_Hans_CN">
+            <Text>深渊之力·一</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_1_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的所有战斗单位 +3 [ICON_Strength] 战斗力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_1_FLAVOR" Language="zh_Hans_CN">
+            <Text>深渊之下，力自无光处涌来。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_2_NAME" Language="zh_Hans_CN">
+            <Text>深渊之力·二</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_2_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的所有战斗单位 +3 [ICON_Strength] 战斗力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_2_FLAVOR" Language="zh_Hans_CN">
+            <Text>深渊之下，力自无光处涌来。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_3_NAME" Language="zh_Hans_CN">
+            <Text>深渊之力·三</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_3_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的所有战斗单位 +3 [ICON_Strength] 战斗力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_3_FLAVOR" Language="zh_Hans_CN">
+            <Text>深渊之下，力自无光处涌来。</Text>
+        </Replace>
+
+        <!-- 深渊之力·迅捷 1/2/3 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_1_NAME" Language="zh_Hans_CN">
+            <Text>深渊迅捷·一</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_1_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的所有单位 +1 [ICON_Movement] 移动力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_1_FLAVOR" Language="zh_Hans_CN">
+            <Text>深渊的风，先于脚步抵达。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_2_NAME" Language="zh_Hans_CN">
+            <Text>深渊迅捷·二</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_2_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的所有单位 +1 [ICON_Movement] 移动力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_2_FLAVOR" Language="zh_Hans_CN">
+            <Text>深渊的风，先于脚步抵达。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_3_NAME" Language="zh_Hans_CN">
+            <Text>深渊迅捷·三</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_3_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的所有单位 +1 [ICON_Movement] 移动力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_3_FLAVOR" Language="zh_Hans_CN">
+            <Text>深渊的风，先于脚步抵达。</Text>
+        </Replace>
+
+        <!-- 深渊系列 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_GOLD_NAME" Language="zh_Hans_CN">
+            <Text>深渊余金</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_GOLD_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>立刻获得 400 [ICON_Gold] 金币。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_GOLD_FLAVOR" Language="zh_Hans_CN">
+            <Text>沉船之底，金仍作声。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_FAITH_NAME" Language="zh_Hans_CN">
+            <Text>深渊崇拜</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_FAITH_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>立刻获得 200 [ICON_Faith] 信仰值。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_FAITH_FLAVOR" Language="zh_Hans_CN">
+            <Text>向无光处祈祷，回声自深渊来。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_BUILDER_NAME" Language="zh_Hans_CN">
+            <Text>深渊黑工</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_BUILDER_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>立刻获得 1 个建造者。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_BUILDER_FLAVOR" Language="zh_Hans_CN">
+            <Text>深渊之上，亦有砖石待垒。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_TRADE_NAME" Language="zh_Hans_CN">
+            <Text>深渊供奉</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_TRADE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>+1 [ICON_TradeRoute] 贸易路线容量，并获得 1 个商人。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_TRADE_FLAVOR" Language="zh_Hans_CN">
+            <Text>商路穿渊，利自暗处来。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POP_NAME" Language="zh_Hans_CN">
+            <Text>深渊暗民</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POP_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的所有城市 +1 [ICON_Citizen] 人口。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POP_FLAVOR" Language="zh_Hans_CN">
+            <Text>深渊之下，人亦如潮。</Text>
+        </Replace>
+
+        <!-- 轮回绝境 1/2/3 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_1_NAME" Language="zh_Hans_CN">
+            <Text>暗渊·轮回绝境·一</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_1_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>立刻获得 1 个开拓者、1 个建造者、1 个披甲战士。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_1_FLAVOR" Language="zh_Hans_CN">
+            <Text>轮回初启，旧影归来。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_2_NAME" Language="zh_Hans_CN">
+            <Text>暗渊·轮回绝境·二</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_2_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>+2 [ICON_TradeRoute] 贸易路线容量；获得 2 个商人与 2 个弩手；所有城市 +2 [ICON_Citizen] 人口、+2 [ICON_Housing] 住房。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_2_FLAVOR" Language="zh_Hans_CN">
+            <Text>轮回既深，商旅与甲士同归。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_3_NAME" Language="zh_Hans_CN">
+            <Text>暗渊·轮回绝境·三</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_3_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的建造者 +2 [ICON_Movement] 移动力、+3 使用次数；现在及之后建立的所有城市永久获得城墙。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_3_FLAVOR" Language="zh_Hans_CN">
+            <Text>轮回终章，城垣自深渊中升起。</Text>
+        </Replace>
+
+        <!-- 属性 1~6 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_1_NAME" Language="zh_Hans_CN">
+            <Text>属性叠属性·文化</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_1_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的所有城市 [ICON_Culture] 文化产出 +18%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_1_FLAVOR" Language="zh_Hans_CN">
+            <Text>一叠再叠，势自成章。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_2_NAME" Language="zh_Hans_CN">
+            <Text>属性叠属性·科技</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_2_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的所有城市 [ICON_Science] 科技产出 +18%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_2_FLAVOR" Language="zh_Hans_CN">
+            <Text>一叠再叠，势自成章。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_3_NAME" Language="zh_Hans_CN">
+            <Text>属性叠属性·金币</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_3_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的所有城市 [ICON_Gold] 金币产出 +24%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_3_FLAVOR" Language="zh_Hans_CN">
+            <Text>一叠再叠，势自成章。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_4_NAME" Language="zh_Hans_CN">
+            <Text>属性叠属性·信仰</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_4_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的所有城市 [ICON_Faith] 信仰产出 +24%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_4_FLAVOR" Language="zh_Hans_CN">
+            <Text>一叠再叠，势自成章。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_5_NAME" Language="zh_Hans_CN">
+            <Text>属性叠属性·食物</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_5_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的所有城市 [ICON_Food] 食物产出 +12%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_5_FLAVOR" Language="zh_Hans_CN">
+            <Text>一叠再叠，势自成章。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_6_NAME" Language="zh_Hans_CN">
+            <Text>属性叠属性·生产力</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_6_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的所有城市 [ICON_Production] 生产力 +18%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_6_FLAVOR" Language="zh_Hans_CN">
+            <Text>一叠再叠，势自成章。</Text>
+        </Replace>
+
+        <!-- 回响施放 1~8 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_SETTLER_NAME" Language="zh_Hans_CN">
+            <Text>回响施放·开拓者</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_SETTLER_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每生产 1 个开拓者，额外获得 1 个相同单位。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_SETTLER_FLAVOR" Language="zh_Hans_CN">
+            <Text>一呼既出，回声自应。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_BUILDER_NAME" Language="zh_Hans_CN">
+            <Text>回响施放·建造者</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_BUILDER_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每生产 1 个建造者，额外获得 1 个相同单位。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_BUILDER_FLAVOR" Language="zh_Hans_CN">
+            <Text>一呼既出，回声自应。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_MELEE_NAME" Language="zh_Hans_CN">
+            <Text>回响施放·近战</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_MELEE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每生产 1 个近战单位，额外获得 1 个相同单位。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_MELEE_FLAVOR" Language="zh_Hans_CN">
+            <Text>一呼既出，回声自应。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_RANGED_NAME" Language="zh_Hans_CN">
+            <Text>回响施放·远程</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_RANGED_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每生产 1 个远程单位，额外获得 1 个相同单位。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_RANGED_FLAVOR" Language="zh_Hans_CN">
+            <Text>一呼既出，回声自应。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_LIGHT_CAVALRY_NAME" Language="zh_Hans_CN">
+            <Text>回响施放·轻骑兵</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_LIGHT_CAVALRY_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每生产 1 个轻骑兵单位，额外获得 1 个相同单位。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_LIGHT_CAVALRY_FLAVOR" Language="zh_Hans_CN">
+            <Text>一呼既出，回声自应。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_HEAVY_CAVALRY_NAME" Language="zh_Hans_CN">
+            <Text>回响施放·重骑兵</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_HEAVY_CAVALRY_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每生产 1 个重骑兵单位，额外获得 1 个相同单位。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_HEAVY_CAVALRY_FLAVOR" Language="zh_Hans_CN">
+            <Text>一呼既出，回声自应。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_ANTI_CAVALRY_NAME" Language="zh_Hans_CN">
+            <Text>回响施放·抗骑兵</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_ANTI_CAVALRY_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每生产 1 个抗骑兵单位，额外获得 1 个相同单位。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_ANTI_CAVALRY_FLAVOR" Language="zh_Hans_CN">
+            <Text>一呼既出，回声自应。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_SIEGE_NAME" Language="zh_Hans_CN">
+            <Text>回响施放·攻城</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_SIEGE_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>每生产 1 个攻城单位，额外获得 1 个相同单位。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_SIEGE_FLAVOR" Language="zh_Hans_CN">
+            <Text>一呼既出，回声自应。</Text>
+        </Replace>
+
+        <!-- 利刃华尔兹海克斯：敌方境内战斗力 Ability 文本（战斗预览面板会读 Description） -->
+        <Replace Tag="LOC_ABILITY_NW_BLADEWALTZ_ENEMY_COMBAT_NAME" Language="zh_Hans_CN">
+            <Text>利刃华尔兹</Text>
+        </Replace>
+        <Replace Tag="LOC_ABILITY_NW_BLADEWALTZ_ENEMY_COMBAT_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>位于敌方境内时+2 [ICON_Strength] 战斗力。</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_ARCANEPUNCHRUNE_NAME" Language="en_US">
+            <Text>Arcane Punch</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ARCANEPUNCHRUNE_DESCRIPTION" Language="en_US">
+            <Text>For each adjacent unit, the Monk gains +2 [ICON_Strength] Combat Strength. Purchasing Monks costs 25% less.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ARCANEPUNCHRUNE_FLAVOR" Language="en_US">
+            <Text>A thousand scrolls of incantation folded into one fist; ere the chant is done, the foe has fallen.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_ARCANE_PUNCH_COMBAT_PREVIEW" Language="en_US">
+            <Text>Arcane Punch: +2 [ICON_Strength] Combat Strength per adjacent unit</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_BACKTOBASICSRUNE_NAME" Language="en_US">
+            <Text>Back to Basics</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BACKTOBASICSRUNE_DESCRIPTION" Language="en_US">
+            <Text>+6% to all yields except [ICON_FOOD] Food.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BACKTOBASICSRUNE_FLAVOR" Language="en_US">
+            <Text>All cunning fades; only the weapon in hand remains.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_BIGKNIFERUNE_NAME" Language="en_US">
+            <Text>General's Golden Seal</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BIGKNIFERUNE_DESCRIPTION" Language="en_US">
+            <Text>Units gain +60% [ICON_Strength] Combat Strength from nearby Great Generals.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BIGKNIFERUNE_FLAVOR" Language="en_US">
+            <Text>A seal three catties heavy; where its command reaches, all order yields.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_BIGKNIFE_COMBAT_PREVIEW" Language="en_US">
+            <Text>General's Golden Seal: Great General bonus grants an additional +3 [ICON_Strength] Combat Strength</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_BLADEWALTZRUNE_NAME" Language="en_US">
+            <Text>Blade Waltz</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BLADEWALTZRUNE_DESCRIPTION" Language="en_US">
+            <Text>+1 [ICON_Strength] Combat Strength when attacking.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BLADEWALTZRUNE_FLAVOR" Language="en_US">
+            <Text>A sharp blade, a sharper eye!</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_BREADSANDWICHRUNE_NAME" Language="en_US">
+            <Text>Granary Full</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BREADSANDWICHRUNE_DESCRIPTION" Language="en_US">
+            <Text>All cities +1 [ICON_Amenities] Amenity.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BREADSANDWICHRUNE_FLAVOR" Language="en_US">
+            <Text>With granaries filled, the people know contentment; amid the clamor, the sovereign says nothing.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_CERBERUSRUNE_NAME" Language="en_US">
+            <Text>Cerberus at the Gate</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CERBERUSRUNE_DESCRIPTION" Language="en_US">
+            <Text>All cities gain 3 Scouts.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CERBERUSRUNE_FLAVOR" Language="en_US">
+            <Text>Three heads bark as one, keeping watch within; the price stands outside the gate, daring not enter.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_CIRCLEOFDEATHRUNE_NAME" Language="en_US">
+            <Text>Circle of Death</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CIRCLEOFDEATHRUNE_DESCRIPTION" Language="en_US">
+            <Text>Remove all non-allied units within 10 tiles of the Capital; remove all your own units beyond 15 tiles of the Capital.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CIRCLEOFDEATHRUNE_FLAVOR" Language="en_US">
+            <Text>The evil giant soft-shelled turtle is hurled forth! Smashing every villain within ten rings!</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_CLOWNCOLLEGERUNE_NAME" Language="en_US">
+            <Text>Clown College</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CLOWNCOLLEGERUNE_DESCRIPTION" Language="en_US">
+            <Text>Campus +2 Science, Library +1 Science.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CLOWNCOLLEGERUNE_FLAVOR" Language="en_US">
+            <Text>Laughter is entered into the canon; jests ascend the hall to become scripture.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_COMPENSATIONRUNE_NAME" Language="en_US">
+            <Text>Compensation</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COMPENSATIONRUNE_DESCRIPTION" Language="en_US">
+            <Text>Each current city immediately gains 150 [ICON_GOLD] Gold (at Standard speed) and permanently suffers -3% [ICON_GOLD] Gold output. Cities founded or captured later are unaffected.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COMPENSATIONRUNE_FLAVOR" Language="en_US">
+            <Text>The pain never fades; only its name changes.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_COREOVERLOADRUNE_NAME" Language="en_US">
+            <Text>Core Overload</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COREOVERLOADRUNE_DESCRIPTION" Language="en_US">
+            <Text>All cities +15 clean [ICON_POWER] Power. The Industrial Zone's prerequisite technology is reduced to Mining.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COREOVERLOADRUNE_FLAVOR" Language="en_US">
+            <Text>The cauldron boils over; the historian still records: "Normal."</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_CORRUPTEDBRANCHRUNE_NAME" Language="en_US">
+            <Text>Rotten Branch Blooms</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CORRUPTEDBRANCHRUNE_DESCRIPTION" Language="en_US">
+            <Text>+50% yields from removing features.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CORRUPTEDBRANCHRUNE_FLAVOR" Language="en_US">
+            <Text>The withered branch still sprouts; its blossoms dyed with dark frost.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_ZHENXINZHERUNE_NAME" Language="en_US">
+            <Text>True Believer</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ZHENXINZHERUNE_DESCRIPTION" Language="en_US">
+            <Text>The Holy Site's prerequisite technology is reduced to Pottery. All cities +2 [ICON_Faith] Faith per turn.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ZHENXINZHERUNE_FLAVOR" Language="en_US">
+            <Text>Only the true believer may pass on — Kyle.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_COSPLAYRUNE_NAME" Language="en_US">
+            <Text>Fission</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COSPLAYRUNE_DESCRIPTION" Language="en_US">
+            <Text>Immediately gain a Bionic Soldier in the Capital. Its [ICON_Strength] Combat Strength equals the strongest melee unit you have ever trained. Upon gaining its final promotion, gain three more Bionic Soldiers in the nearest friendly city.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COSPLAYRUNE_FLAVOR" Language="en_US">
+            <Text>Wear another's moves upon your body, and fate itself will not recognize you.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MIMICRUNE_NAME" Language="en_US">
+            <Text>Recommendation</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MIMICRUNE_DESCRIPTION" Language="en_US">
+            <Text>Choose one of 8 random civilization/leader abilities to gain.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MIMICRUNE_FLAVOR" Language="en_US">
+            <Text>Read the person, read the heart; recommend and advance the worthy.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_TELEPORTATIONRUNE_NAME" Language="en_US">
+            <Text>Hex Teleport Circle</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TELEPORTATIONRUNE_DESCRIPTION" Language="en_US">
+            <Text>All units may teleport between City Centers.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TELEPORTATIONRUNE_FLAVOR" Language="en_US">
+            <Text>The world's edge in a single step; one thought, and you arrive.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MAYABUPGRADERUNE_NAME" Language="en_US">
+            <Text>Upgrade: Mayab</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MAYABUPGRADERUNE_DESCRIPTION" Language="en_US">
+            <Text>Each time a city is founded within six tiles of the Capital, immediately gain a Builder.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MAYABUPGRADERUNE_FLAVOR" Language="en_US">
+            <Text>Within the royal domain, cultivation flourishes of its own accord.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_ABILITY_PANEL_TITLE" Language="en_US">
+            <Text>You may now choose one civilization ability</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_ABILITY_CONFIRM" Language="en_US">
+            <Text>Confirm</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_TRIBUTE_PANEL_TITLE" Language="en_US">
+            <Text>Tribute — Choose a City-State's Suzerain bonus</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_TRIBUTE_CONFIRM" Language="en_US">
+            <Text>Tribute</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_COURAGEOFCOLOSSUSRUNE_NAME" Language="en_US">
+            <Text>Courage of the Colossus</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COURAGEOFCOLOSSUSRUNE_DESCRIPTION" Language="en_US">
+            <Text>+45% [ICON_PRODUCTION] Production toward Wonders.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COURAGEOFCOLOSSUSRUNE_FLAVOR" Language="en_US">
+            <Text>Courage sinks like a bronze pillar — heavy enough to wear as armor.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_DICEMANIACRUNE_NAME" Language="en_US">
+            <Text>Dice Maniac</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DICEMANIACRUNE_DESCRIPTION" Language="en_US">
+            <Text>Gain one random Hex this round. Future Hexes may be rerolled 1 additional time.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DICEMANIACRUNE_FLAVOR" Language="en_US">
+            <Text>Before the die lands, fate has changed its wording thrice.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_DOUBLEEXISTENCERUNE_NAME" Language="en_US">
+            <Text>Grab Them All</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DOUBLEEXISTENCERUNE_DESCRIPTION" Language="en_US">
+            <Text>Gain the other two Hex effects on the current screen. You can no longer reroll Hexes, and your teammates will never roll this Hex again.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DOUBLEEXISTENCERUNE_FLAVOR" Language="en_US">
+            <Text>Once in my sleeve, it is mine; no further gifts shall come.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_DIEFORYOURUNE_NAME" Language="en_US">
+            <Text>Die for You</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DIEFORYOURUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DIEFORYOURUNE_FLAVOR" Language="en_US">
+            <Text>The last arrow is not loosed to save oneself, but to take the blow for one's lord.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_DRAWYOURSWORDRUNE_NAME" Language="en_US">
+            <Text>Upgrade: Royal Navy Dockyard</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DRAWYOURSWORDRUNE_DESCRIPTION" Language="en_US">
+            <Text>The Royal Navy Dockyard may be built on Reefs. Each Royal Navy Dockyard built also grants a Quadrireme with +1 [ICON_Movement] Movement.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DRAWYOURSWORDRUNE_FLAVOR" Language="en_US">
+            <Text>Reefs for a foundation, the dock sleeps upon the sea; sails leave harbor already half a course ahead.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_DUALWIELDRUNE_NAME" Language="en_US">
+            <Text>Upgrade: Cothon</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DUALWIELDRUNE_DESCRIPTION" Language="en_US">
+            <Text>Each Cothon provides 1 [ICON_Envoy] Envoy (including already-built Cothons).</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DUALWIELDRUNE_FLAVOR" Language="en_US">
+            <Text>Harbors open to trade, envoys stream through, and city-states flock to your banner.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_DUFFSVINTAGERUNE_NAME" Language="en_US">
+            <Text>Cellared Vintage</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DUFFSVINTAGERUNE_DESCRIPTION" Language="en_US">
+            <Text>Commercial Hub, Market, and Bank give +1, +2, and +3 [ICON_Gold] Gold respectively.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_DUFFSVINTAGERUNE_FLAVOR" Language="en_US">
+            <Text>The older the wine, the cheaper it sells; years seal the clay, and gold comes of its own.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_EARTHAWAKENSRUNE_NAME" Language="en_US">
+            <Text>The Earth Awakens</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EARTHAWAKENSRUNE_DESCRIPTION" Language="en_US">
+            <Text>Mines +1 [ICON_Production] Production, +1 [ICON_Food] Food.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EARTHAWAKENSRUNE_FLAVOR" Language="en_US">
+            <Text>Those who break their word shall eat stone — from the Tale of the Rock God, Liyue.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_EIGHTPENNYGATERUNE_NAME" Language="en_US">
+            <Text>Nautical Sextant</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EIGHTPENNYGATERUNE_DESCRIPTION" Language="en_US">
+            <Text>Harbor +3 [ICON_Gold] Gold, Lighthouse +2 [ICON_Gold] Gold.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EIGHTPENNYGATERUNE_FLAVOR" Language="en_US">
+            <Text>Oh... the New World!</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_EUREKARUNE_NAME" Language="en_US">
+            <Text>Eureka</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EUREKARUNE_DESCRIPTION" Language="en_US">
+            <Text>When not in a Golden Age, Eurekas provide an additional 5% [ICON_Science] Science progress; in a Golden Age, 10%.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EUREKARUNE_FLAVOR" Language="en_US">
+            <Text>The inspiration of a Golden Age runs a little deeper.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_EXPLOSIONARTRUNE_NAME" Language="en_US">
+            <Text>Upgrade: Guilds</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EXPLOSIONARTRUNE_DESCRIPTION" Language="en_US">
+            <Text>The Guilds prerequisite technology is reduced to Writing. Its adjacency bonus also provides an equal amount of [ICON_Gold] Gold.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EXPLOSIONARTRUNE_FLAVOR" Language="en_US">
+            <Text>The old guild rules are rewritten; neighboring profits now ring with both hammer and coin.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_EXTREMESPEEDRUNE_NAME" Language="en_US">
+            <Text>Windrush</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EXTREMESPEEDRUNE_DESCRIPTION" Language="en_US">
+            <Text>When not in a Dark Age, all military units +1 [ICON_MOVEMENT] Movement.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_EXTREMESPEEDRUNE_FLAVOR" Language="en_US">
+            <Text>The heart arrives before the horse; the feet cannot catch up.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_FANTHEHAMMERRUNE_NAME" Language="en_US">
+            <Text>Fan the Hammer</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FANTHEHAMMERRUNE_DESCRIPTION" Language="en_US">
+            <Text>Ranged units gain +1 attack per turn, but -5 [ICON_Strength] Combat Strength when attacking.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FANTHEHAMMERRUNE_FLAVOR" Language="en_US">
+            <Text>One shot loosed, echoes cascade; only the aim yields to sheer force.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_LIANGCHUNIDEJIAN_NAME" Language="en_US">
+            <Text>Draw Your Sword</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_LIANGCHUNIDEJIAN_DESCRIPTION" Language="en_US">
+            <Text>Your ranged units have -1 Range, but moderately increased attributes.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_LIANGCHUNIDEJIAN_FLAVOR" Language="en_US">
+            <Text>Archers are actually better at melee than Sabers — some unnamed sword-drawing Teemo.</Text>
+        </Replace>
+
+        <Row Tag="LOC_HAIKESI_RELIC_HUNHUNRUNE_NAME" Language="en_US">
+            <Text>Soul Hunt</Text>
+        </Row>
+        <Row Tag="LOC_HAIKESI_RELIC_HUNHUNRUNE_DESCRIPTION" Language="en_US">
+            <Text>When killing an enemy unit, gain Culture equal to 100% of its Combat Strength.</Text>
+        </Row>
+        <Row Tag="LOC_HAIKESI_RELIC_HUNHUNRUNE_FLAVOR" Language="en_US">
+            <Text>The soul is the truest spoil of war.</Text>
+        </Row>
+
+        <!-- 榨金 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_ZHAGJINRUNE_NAME" Language="en_US">
+            <Text>Gold Squeeze</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ZHAGJINRUNE_DESCRIPTION" Language="en_US">
+            <Text>When killing an enemy unit, gain [ICON_Gold] Gold equal to 100% of its Combat Strength.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ZHAGJINRUNE_FLAVOR" Language="en_US">
+            <Text>The corpse is still warm, the purse already full.</Text>
+        </Replace>
+
+        <Row Tag="LOC_HAIKESI_RELIC_HUNSHOURUNE_NAME" Language="en_US">
+            <Text>Head Hunt</Text>
+        </Row>
+        <Row Tag="LOC_HAIKESI_RELIC_HUNSHOURUNE_DESCRIPTION" Language="en_US">
+            <Text>When killing an enemy unit, gain Science equal to 100% of its Combat Strength.</Text>
+        </Row>
+        <Row Tag="LOC_HAIKESI_RELIC_HUNSHOURUNE_FLAVOR" Language="en_US">
+            <Text>The head falls, and truth spills from the skull.</Text>
+        </Row>
+
+        <!-- 集市搭建 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_FAIR_NAME" Language="en_US">
+            <Text>Market Assembly</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_FAIR_DESCRIPTION" Language="en_US">
+            <Text>All your current and future cities permanently gain a Market.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_FAIR_FLAVOR" Language="en_US">
+            <Text>A market founded, and goods gather of themselves.</Text>
+        </Replace>
+
+        <!-- 凯旋广场 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_TRIUMPHAL_ARCH_NAME" Language="en_US">
+            <Text>Triumphal Plaza</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_TRIUMPHAL_ARCH_DESCRIPTION" Language="en_US">
+            <Text>All your current and future cities permanently gain a Triumphal Arch.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_TRIUMPHAL_ARCH_FLAVOR" Language="en_US">
+            <Text>I came, I saw, I conquered, I'm so — Gaul!</Text>
+        </Replace>
+
+        <!-- 背井离乡 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_KAREZ_NAME" Language="en_US">
+            <Text>Torn from Home</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_KAREZ_DESCRIPTION" Language="en_US">
+            <Text>All your current and future cities permanently gain a Qanat.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_KAREZ_FLAVOR" Language="en_US">
+            <Text>She walked off carrying the well, like some great lizard of summer.</Text>
+        </Replace>
+
+        <!-- 千工万匠 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_HANDCRAFT_NAME" Language="en_US">
+            <Text>A Thousand Hands</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_HANDCRAFT_DESCRIPTION" Language="en_US">
+            <Text>All your current and future cities permanently gain a Craftsman.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_HANDCRAFT_FLAVOR" Language="en_US">
+            <Text>Among a thousand workers are ten thousand artisans.</Text>
+        </Replace>
+
+        <!-- 纪念碑 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_MONUMENT_NAME" Language="en_US">
+            <Text>Monument</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_MONUMENT_DESCRIPTION" Language="en_US">
+            <Text>All your current and future cities permanently gain a Monument.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_MONUMENT_FLAVOR" Language="en_US">
+            <Text>The stone pillar stands, and deeds are recorded.</Text>
+        </Replace>
+
+        <!-- 水磨 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_WATER_MILL_NAME" Language="en_US">
+            <Text>Water Mill</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_WATER_MILL_DESCRIPTION" Language="en_US">
+            <Text>All your current and future cities permanently gain a Water Mill.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_ECHO_WATER_MILL_FLAVOR" Language="en_US">
+            <Text>The water turns, the mill grinds.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_FEELTHEBURNRUNE_NAME" Language="en_US">
+            <Text>Upgrade: Suguba</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FEELTHEBURNRUNE_DESCRIPTION" Language="en_US">
+            <Text>Each Suguba +2 [ICON_Amenities] Amenities, +1 [ICON_Housing] Housing, +2 [ICON_Production] Production.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FEELTHEBURNRUNE_FLAVOR" Language="en_US">
+            <Text>The marketplace thrives, its people more at ease, its crafts ever finer.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_FEYMAGICRUNE_NAME" Language="en_US">
+            <Text>Upgrade: Acropolis</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FEYMAGICRUNE_DESCRIPTION" Language="en_US">
+            <Text>Each Acropolis built grants 1 Hoplite. When an Acropolis garrisons an anti-cavalry unit, its Culture adjacency bonus also provides an equal amount of [ICON_Science] Science.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FEYMAGICRUNE_FLAVOR" Language="en_US">
+            <Text>Spears bristle atop the high city, and scholars find leisure to write, kept safe by the warriors' watch.</Text>
+        </Replace>
+
+        <!-- LOC_HAIKESI_RELIC_FINALFORMRUNE_* (园丁天文台) 已删除：Lua 副作用在客户端事件里改地图 + 消费 Game.GetRandNum 会联机 desync。 -->
+
+        <Replace Tag="LOC_HAIKESI_RELIC_FLYINGKICKRUNE_NAME" Language="en_US">
+            <Text>Upgrade: Academy</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FLYINGKICKRUNE_DESCRIPTION" Language="en_US">
+            <Text>When adjacent to another Academy, the Academy gains a free Library; if Scientific Theory is unlocked, it also gains a free University.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FLYINGKICKRUNE_FLAVOR" Language="en_US">
+            <Text>Academies side by side, their texts exchanged; the hoard of one benefits the wall next door.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_FORBIDDENGRIMOIRERUNE_NAME" Language="en_US">
+            <Text>Upgrade: Mbanza</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FORBIDDENGRIMOIRERUNE_DESCRIPTION" Language="en_US">
+            <Text>Cities with a Mbanza gain +1 [ICON_Gold] Gold per [ICON_Citizen] Population. When enemy spies target this district or adjacent districts, their effects are reduced by 1 level.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FORBIDDENGRIMOIRERUNE_FLAVOR" Language="en_US">
+            <Text>The forbidden scrolls hide in the marketplace; ten thousand hearths become their shield.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_FORGOTTENSOULRUNE_NAME" Language="en_US">
+            <Text>River of Forgetfulness</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FORGOTTENSOULRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FORGOTTENSOULRUNE_FLAVOR" Language="en_US">
+            <Text>Souls that should cross are instead nailed to this shore by runes.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GENESISRUNE_NAME" Language="en_US">
+            <Text>Genesis: Granary</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GENESISRUNE_DESCRIPTION" Language="en_US">
+            <Text>All cities gain a free [ICON_Housing] Granary (including cities founded later).</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GENESISRUNE_FLAVOR" Language="en_US">
+            <Text>Returned to the void, all things may be re-recorded.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GHOSTFORMRUNE_NAME" Language="en_US">
+            <Text>Upgrade: Street Carnival</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GHOSTFORMRUNE_DESCRIPTION" Language="en_US">
+            <Text>Cities with a Street Carnival suffer -4 [ICON_Gold] Gold but may build one additional district.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GHOSTFORMRUNE_FLAVOR" Language="en_US">
+            <Text>Song and dance abound, the treasury drains, yet the city wall quietly gains another corner.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GIANTSLAYERRUNE_NAME" Language="en_US">
+            <Text>Upgrade: Ikanda</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GIANTSLAYERRUNE_DESCRIPTION" Language="en_US">
+            <Text>Cities with an Ikanda +18% [ICON_Production] Production.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GIANTSLAYERRUNE_FLAVOR" Language="en_US">
+            <Text>The war drums never rest through the night, and the furnace fires burn on with them.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GLASSCANNONRUNE_NAME" Language="en_US">
+            <Text>Glass Cannon</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GLASSCANNONRUNE_DESCRIPTION" Language="en_US">
+            <Text>+5 [ICON_Strength] Combat Strength when attacking, but -5 [ICON_Strength] Combat Strength when defending.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GLASSCANNONRUNE_FLAVOR" Language="en_US">
+            <Text>One strike, then shattered to dust; the sound alone could rend silk.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLDENSPATULARUNE_NAME" Language="en_US">
+            <Text>Golden Spatula</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLDENSPATULARUNE_DESCRIPTION" Language="en_US">
+            <Text>Builders +1 [ICON_MOVEMENT] Movement and +1 charge.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLDENSPATULARUNE_FLAVOR" Language="en_US">
+            <Text>Where the spade falls, gold springs from the soil; nothing is beyond its reach.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLDRENDRUNE_NAME" Language="en_US">
+            <Text>Gold Rend</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLDRENDRUNE_DESCRIPTION" Language="en_US">
+            <Text>International [ICON_TradeRoute] Trade Routes +50% [ICON_Gold] Gold.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLDRENDRUNE_FLAVOR" Language="en_US">
+            <Text>Every merchant's round trip should ring with coin.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLIATHRUNE_NAME" Language="en_US">
+            <Text>Upgrade: Hippodrome</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLIATHRUNE_DESCRIPTION" Language="en_US">
+            <Text>Cavalry units trained in cities with a Hippodrome +1 [ICON_Movement] Movement. During a Golden Age, they also gain +2 [ICON_Strength] Attack Strength.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GOLIATHRUNE_FLAVOR" Language="en_US">
+            <Text>Hooves rise from the arena; when prosperity comes, iron cavalry tramples the skyline.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_ABILITY_NW_HIPPODROME_CAVALRY_MOVEMENT_DESCRIPTION" Language="en_US">
+            <Text>Cavalry units trained at the Hippodrome +1 [ICON_Movement] Movement.</Text>
+        </Replace>
+        <Replace Tag="LOC_ABILITY_NW_HIPPODROME_CAVALRY_GOLDEN_COMBAT_DESCRIPTION" Language="en_US">
+            <Text>During a Golden Age, cavalry units trained at the Hippodrome +2 [ICON_Strength] Attack Strength.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_HIPPODROME_GOLDEN_COMBAT_PREVIEW" Language="en_US">
+            <Text>Hippodrome: Golden Age cavalry +2 [ICON_Strength] Combat Strength</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GRANDFINALEUPGRADERUNE_NAME" Language="en_US">
+            <Text>Grand Finale</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GRANDFINALEUPGRADERUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GRANDFINALEUPGRADERUNE_FLAVOR" Language="en_US">
+            <Text>The curtain falls, and all voices hush.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GROUNDEDRUNE_NAME" Language="en_US">
+            <Text>Scorched Earth</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GROUNDEDRUNE_DESCRIPTION" Language="en_US">
+            <Text>Non-allied units within your territory -1 Movement, -1 Range.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GROUNDEDRUNE_FLAVOR" Language="en_US">
+            <Text>Scorched earth cannot be tilled again, and invaders' steps sink of their own weight.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_GROWINGSTRONGERRUNE_NAME" Language="en_US">
+            <Text>Growth</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GROWINGSTRONGERRUNE_DESCRIPTION" Language="en_US">
+            <Text>All cities +30% [ICON_Food] Food growth, and +0.3 [ICON_Production] Production per [ICON_Citizen] Population.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_GROWINGSTRONGERRUNE_FLAVOR" Language="en_US">
+            <Text>With the people strong, the granaries fill themselves.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_HAILTOTHEKINGRUNE_NAME" Language="en_US">
+            <Text>Hail Me as Sheep</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HAILTOTHEKINGRUNE_DESCRIPTION" Language="en_US">
+            <Text>Immediately gain 3 [ICON_Governor] Governor Titles.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HAILTOTHEKINGRUNE_FLAVOR" Language="en_US">
+            <Text>Before the crown touches the head, three sheep already line the steps.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_HANDOFBARONRUNE_NAME" Language="en_US">
+            <Text>Hand of the Baron</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HANDOFBARONRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HANDOFBARONRUNE_FLAVOR" Language="en_US">
+            <Text>Before the gift reaches the steps, knees have already bowed before lips.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_HAPPYACCIDENTRUNE_NAME" Language="en_US">
+            <Text>Wrong Chariot</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HAPPYACCIDENTRUNE_DESCRIPTION" Language="en_US">
+            <Text>When not in a Golden Age, Inspirations provide an additional 5% civics progress; in a Golden Age, 10%.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HAPPYACCIDENTRUNE_FLAVOR" Language="en_US">
+            <Text>What is lost in the east is gained in the turtle.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_HASTYSCRIBBLERUNE_NAME" Language="en_US">
+            <Text>Hasty Writ</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HASTYSCRIBBLERUNE_DESCRIPTION" Language="en_US">
+            <Text>Immediately gain the currently contested Great General, but empty all your current [ICON_Gold] Gold.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HASTYSCRIBBLERUNE_FLAVOR" Language="en_US">
+            <Text>The brush flies in haste, the purse runs dry, and the star of the general has already fallen before the tent.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_INFERNALCONDUITRUNE_NAME" Language="en_US">
+            <Text>Infernal Conduit</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_INFERNALCONDUITRUNE_DESCRIPTION" Language="en_US">
+            <Text>Industrial Zone provides +3 [ICON_Production] Production.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_INFERNALCONDUITRUNE_FLAVOR" Language="en_US">
+            <Text>Nine Hells' fire drawn into the cauldron; the forge's yield doubles that of old.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_INFINITELOOPRUNE_NAME" Language="en_US">
+            <Text>Infinite Loop</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_INFINITELOOPRUNE_DESCRIPTION" Language="en_US">
+            <Text>All cities +1 [ICON_Gold] Gold per [ICON_Citizen] Population; large cities of 10+ Population double this.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_INFINITELOOPRUNE_FLAVOR" Language="en_US">
+            <Text>Round after round, and miracles become the ordinary.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_THREEMUSKETEERSRUNE_NAME" Language="en_US">
+            <Text>The Three Musketeers</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_THREEMUSKETEERSRUNE_DESCRIPTION" Language="en_US">
+            <Text>Immediately gain three Musketeers in the Capital. Immediately gain 100 [ICON_Gold] Gold for unit maintenance, but all cities' Gold income is reduced by 10+25% [ICON_Gold] Gold, and lose 1000 [ICON_Faith] Faith.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_THREEMUSKETEERSRUNE_FLAVOR" Language="en_US">
+            <Text>All for one, one for all. — Alexandre Dumas</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_QIONGBINGDUMOURUNE_NAME" Language="en_US">
+            <Text>Warrior Nation</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_QIONGBINGDUMOURUNE_DESCRIPTION" Language="en_US">
+            <Text>All cities -50% [ICON_Gold] Gold output, but all military units +5 [ICON_Strength] Combat Strength.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_QIONGBINGDUMOURUNE_FLAVOR" Language="en_US">
+            <Text>Though a nation be great, love of war leads to ruin; though the world be at peace, forgetting war invites peril.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_XIANXUEJUNWANG_RUNE_NAME" Language="en_US">
+            <Text>Blood Lord's Oath</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_XIANXUEJUNWANG_RUNE_DESCRIPTION" Language="en_US">
+            <Text>All your Vampire units +1 [ICON_Movement] Movement, +3 [ICON_Strength] Combat Strength when attacking. Sacrifice all current [ICON_Gold] Gold, a large amount of [ICON_Faith] Faith, and some of your high-maintenance advanced units to the Blood Lord.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_XIANXUEJUNWANG_RUNE_FLAVOR" Language="en_US">
+            <Text>Blood as oath, gold as offering, faith as fuel.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_WUSHENLUNZHERUNE_NAME" Language="en_US">
+            <Text>Atheist: Enlightenment</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_WUSHENLUNZHERUNE_DESCRIPTION" Language="en_US">
+            <Text>All cities' [ICON_Faith] Faith output becomes zero. But all cities gain +10% [ICON_Science] Science, +10% [ICON_Production] Production, +10% [ICON_Culture] Culture, and +1 [ICON_GreatScientist] Great Scientist point per turn.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_WUSHENLUNZHERUNE_FLAVOR" Language="en_US">
+            <Text>God is dead; only reason endures.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_JEWELEDGAUNTLETRUNE_NAME" Language="en_US">
+            <Text>Upgrade: Oppidum</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_JEWELEDGAUNTLETRUNE_DESCRIPTION" Language="en_US">
+            <Text>The Oppidum gains the standard [ICON_Production] Production adjacency bonus from adjacent Hills tiles. The Oppidum's prerequisite technology is reduced to Mining.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_JEWELEDGAUNTLETRUNE_FLAVOR" Language="en_US">
+            <Text>Built upon the hill, the mountain's shape enters the rampart, and every vein of ore serves us.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_KAOSHANGSAJUNRUNE_NAME" Language="en_US">
+            <Text>Reward the Troops</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_KAOSHANGSAJUNRUNE_DESCRIPTION" Language="en_US">
+            <Text>Immediately spend 800 [ICON_Gold] Gold to reward the troops, granting all military units a permanent +1 [ICON_Strength] Combat Strength and all cities +1 [ICON_AMENITIES] Amenity.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_KAOSHANGSAJUNRUNE_FLAVOR" Language="en_US">
+            <Text>Under rich reward, there must be brave fish.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MADSCIENTISTRUNE_NAME" Language="en_US">
+            <Text>Mad Scientist</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MADSCIENTISTRUNE_DESCRIPTION" Language="en_US">
+            <Text>+2 [ICON_GreatScientist] Great Scientist points per turn. When recruiting a Great Scientist, unlock one random technology.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MADSCIENTISTRUNE_FLAVOR" Language="en_US">
+            <Text>The seeker of truth asks not the rites; first he builds the device, then argues its merit.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MASTEROFDUALITYRUNE_NAME" Language="en_US">
+            <Text>Upgrade: Thành</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MASTEROFDUALITYRUNE_DESCRIPTION" Language="en_US">
+            <Text>The Thành gains an additional +2 [ICON_Culture] Culture for each adjacent district.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MASTEROFDUALITYRUNE_FLAVOR" Language="en_US">
+            <Text>The city wall hugs a hundred trades, and between its bricks a cultural vein flows of itself.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_THANH_DISTRICT_ADJACENCY" Language="en_US">
+            <Text>Adjacent District</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MIKAELSBLESSINGRUNE_NAME" Language="en_US">
+            <Text>Mikael's Blessing</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MIKAELSBLESSINGRUNE_DESCRIPTION" Language="en_US">
+            <Text>The Holy Site's Faith adjacency bonus provides Faith twice.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MIKAELSBLESSINGRUNE_FLAVOR" Language="en_US">
+            <Text>Where true blessing reaches, even root-deep bitterness turns sweet.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MINDOVERMATTERRUNE_NAME" Language="en_US">
+            <Text>Mind Over Matter</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MINDOVERMATTERRUNE_DESCRIPTION" Language="en_US">
+            <Text>+2 points per turn each of [ICON_GreatScientist] Great Scientist, [ICON_GreatMerchant] Great Merchant, [ICON_GreatEngineer] Great Engineer, [ICON_GreatWriter] Great Writer, [ICON_GreatArtist] Great Artist, and [ICON_GreatMusician] Great Musician.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MINDOVERMATTERRUNE_FLAVOR" Language="en_US">
+            <Text>A thought sharp as a halberd, and the mountains part before it.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MISERABLEFATERUNE_NAME" Language="en_US">
+            <Text>Misfortune</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MISERABLEFATERUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MISERABLEFATERUNE_FLAVOR" Language="en_US">
+            <Text>As another's fate sinks, the shadow before me deepens.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MISERYRUNE_NAME" Language="en_US">
+            <Text>Bone Gnaw</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MISERYRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MISERYRUNE_FLAVOR" Language="en_US">
+            <Text>Agony at its peak is silent; the wound reaches the marrow.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_LAVRAUPGRADERUNE_NAME" Language="en_US">
+            <Text>Upgrade: Lavra</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_LAVRAUPGRADERUNE_DESCRIPTION" Language="en_US">
+            <Text>All built Lavras' Faith adjacency bonus also provides Production.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_LAVRAUPGRADERUNE_FLAVOR" Language="en_US">
+            <Text>The chime of bells fills the mountain forest, and worldly affairs too are sanctified.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MOBILEHOMERUNE_NAME" Language="en_US">
+            <Text>Bread and Butter</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MOBILEHOMERUNE_DESCRIPTION" Language="en_US">
+            <Text>Cities without a specialized district gain +30% [ICON_Production] Production when building their first specialized district.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MOBILEHOMERUNE_FLAVOR" Language="en_US">
+            <Text>Turtle ice cream will need some butter.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MIANBAOHEGUOJIANG_NAME" Language="en_US">
+            <Text>Bread and Jam</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MIANBAOHEGUOJIANG_DESCRIPTION" Language="en_US">
+            <Text>Cities without a specialized district gain +30% [ICON_Production] Production when building their first specialized district.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MIANBAOHEGUOJIANG_FLAVOR" Language="en_US">
+            <Text>Even a soft-shelled turtle in the river may have jam to eat.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MIANBAOHENAILAO_NAME" Language="en_US">
+            <Text>Bread and Cheese</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MIANBAOHENAILAO_DESCRIPTION" Language="en_US">
+            <Text>Cities without a specialized district gain +30% [ICON_Production] Production when building their first specialized district.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MIANBAOHENAILAO_FLAVOR" Language="en_US">
+            <Text>Among the cheese, only the rat is safe and sound.</Text>
+        </Replace>
+
+<!-- 紫荆绽然 -->
+<Replace Tag="LOC_HAIKESI_RELIC_PROJECTBOOSTRUNE_NAME" Language="en_US">
+    <Text>Bauhinia in Bloom</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_PROJECTBOOSTRUNE_DESCRIPTION" Language="en_US">
+    <Text>Cities gain +20% [ICON_Production] Production toward projects.</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_PROJECTBOOSTRUNE_FLAVOR" Language="en_US">
+    <Text>One bauhinia blooms, and a hundred trades flourish.</Text>
+</Replace>
+
+<Replace Tag="LOC_HAIKESI_RELIC_ALLIANCEWEAVERRUNE_NAME" Language="en_US">
+    <Text>Alliance Weaver</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_ALLIANCEWEAVERRUNE_DESCRIPTION" Language="en_US">
+    <Text>All AI players gain +10 Relationship with you, and Grievances generated by your actions are reduced by 10%.</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_ALLIANCEWEAVERRUNE_FLAVOR" Language="en_US">
+    <Text>Vertical and horizontal, all under heaven turn their hearts to you.</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_ALLIANCEWEAVER_RELATIONSHIP" Language="en_US">
+    <Text>Alliance Weaver: Relationship +10</Text>
+</Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_JIAYUHEIKEJI_NAME" Language="en_US">
+            <Text>Stats on Stats on Stats: Black Tech</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_JIAYUHEIKEJI_DESCRIPTION" Language="en_US">
+            <Text>All cities +5% [ICON_Science] Science output.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_JIAYUHEIKEJI_FLAVOR" Language="en_US">
+            <Text>The so-called black box of technology may hold a magic fish.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_JIAYUWENHUA_NAME" Language="en_US">
+            <Text>Stats on Stats on Stats: Culture</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_JIAYUWENHUA_DESCRIPTION" Language="en_US">
+            <Text>All cities +5% [ICON_Culture] Culture output.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_JIAYUWENHUA_FLAVOR" Language="en_US">
+            <Text>Culture is always important.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_LEIYESHENGCHANLI_NAME" Language="en_US">
+            <Text>Stats on Stats on Stats: Production</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_LEIYESHENGCHANLI_DESCRIPTION" Language="en_US">
+            <Text>All cities +5% [ICON_Production] Production.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_LEIYESHENGCHANLI_FLAVOR" Language="en_US">
+            <Text>The author is a very fast person, and therefore very productive.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_ANYINGJIBEN_NAME" Language="en_US">
+            <Text>Shadow Dash</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ANYINGJIBEN_DESCRIPTION" Language="en_US">
+            <Text>Your reconnaissance units gain +1 Movement.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ANYINGJIBEN_FLAVOR" Language="en_US">
+            <Text>Running darkly.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_BAOGOUZHANSHU_NAME" Language="en_US">
+            <Text>Protect the Dog</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BAOGOUZHANSHU_DESCRIPTION" Language="en_US">
+            <Text>Your reconnaissance units gain +5 Combat Strength when defending.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_BAOGOUZHANSHU_FLAVOR" Language="en_US">
+            <Text>Protecting a dog is as important as keeping a secret.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SANCTUARYRUNE_NAME" Language="en_US">
+            <Text>Sanctuary: Fundamentalism</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SANCTUARYRUNE_DESCRIPTION" Language="en_US">
+            <Text>Your Holy Sites gain +1 [ICON_Faith] Faith adjacency bonus from all adjacent terrain tiles.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SANCTUARYRUNE_FLAVOR" Language="en_US">
+            <Text>In the beginning there was no distinction, and all was good — New Testament, Vol. 48.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHIHUIRUNE_NAME" Language="en_US">
+            <Text>Wisdom of the Erudite Lord</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHIHUIRUNE_DESCRIPTION" Language="en_US">
+            <Text>Your Campuses gain +1 [ICON_Science] Science adjacency bonus from all adjacent terrain tiles.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHIHUIRUNE_FLAVOR" Language="en_US">
+            <Text>"And the Lord said, 'Let there be wisdom,' and there was wisdom." — Fictional Bible, Genesis, Section 2</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHUFURUNE_NAME" Language="en_US">
+            <Text>Blessing of the Erudite Lord</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHUFURUNE_DESCRIPTION" Language="en_US">
+            <Text>Your Campuses' Science adjacency bonus provides Science twice.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHUFURUNE_FLAVOR" Language="en_US">
+            <Text>"And the Lord said, 'Students, do not give up.'" — Fictional Bible, Divine Genesis, Section 3</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_RANSHENWENHUARUNE_NAME" Language="en_US">
+            <Text>Feel the Culture!</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_RANSHENWENHUARUNE_DESCRIPTION" Language="en_US">
+            <Text>All cities +3 [ICON_Culture] Culture.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_RANSHENWENHUARUNE_FLAVOR" Language="en_US">
+            <Text>And the Lord said, let there be culture — and there was culture. — Fictional Bible, Divine Genesis, Section 4.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_FANJINZHONGJURUNE_NAME" Language="en_US">
+            <Text>Fan Jin Passes</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FANJINZHONGJURUNE_DESCRIPTION" Language="en_US">
+            <Text>All cities +15% [ICON_Science] Science output, but -6% each of [ICON_Culture] Culture and [ICON_Production] Production output.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_FANJINZHONGJURUNE_FLAVOR" Language="en_US">
+            <Text>Ah! Good! I passed! — Rascal! What did you pass?!</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_YEGONGHAOLONGRUNE_NAME" Language="en_US">
+            <Text>Lord Ye Loves Dragons</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_YEGONGHAOLONGRUNE_DESCRIPTION" Language="en_US">
+            <Text>All cities +15% [ICON_Culture] Culture output, but -6% each of [ICON_Science] Science and [ICON_Production] Production output.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_YEGONGHAOLONGRUNE_FLAVOR" Language="en_US">
+            <Text>Hooks were carved with dragons, chisels with dragons, the very house adorned with dragons. Then the heavenly dragon heard and descended, peering at the window, trailing its tail in the hall. Lord Ye saw it, fled, and lost his soul, his face drained of all color.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_YUGONGYISHANRUNE_NAME" Language="en_US">
+            <Text>Moving the Mountain</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_YUGONGYISHANRUNE_DESCRIPTION" Language="en_US">
+            <Text>All cities +15% [ICON_Production] Production output, but -6% each of [ICON_Science] Science and [ICON_Culture] Culture output.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_YUGONGYISHANRUNE_FLAVOR" Language="en_US">
+            <Text>Children and grandchildren without end, while the mountain grows no taller — why should it not be leveled?</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SUNDICHORDRUNE_NAME" Language="en_US">
+            <Text>Dance of Rivals: Germany and France</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SUNDICHORDRUNE_DESCRIPTION" Language="en_US">
+            <Text>Gain the abilities of Germany and France: all cities +1 district slot, and +20% [ICON_Production] Production when building Wonders.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SUNDICHORDRUNE_FLAVOR" Language="en_US">
+            <Text>A century of grudges — whence came it, and whither does it turn?</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_XIAODUYIQING_YING_NAME" Language="en_US">
+            <Text>A Small Gamble</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_XIAODUYIQING_YING_DESCRIPTION" Language="en_US">
+            <Text>Gain 350 Gold, or lose 200 Gold but gain a Builder.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_XIAODUYIQING_YING_FLAVOR" Language="en_US">
+            <Text>Try your luck, friend!</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_XIAODUYIQING_SHU_NAME" Language="en_US">
+            <Text>A Small Gamble</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_XIAODUYIQING_SHU_DESCRIPTION" Language="en_US">
+            <Text>Gain 350 Gold, or lose 200 Gold but gain a Builder.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_XIAODUYIQING_SHU_FLAVOR" Language="en_US">
+            <Text>Try your luck, friend!</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SUOHA_YING_NAME" Language="en_US">
+            <Text>All In, Friend!</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SUOHA_YING_DESCRIPTION" Language="en_US">
+            <Text>Gain 650 Gold, or lose 400 Gold but gain 2 Builders.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SUOHA_YING_FLAVOR" Language="en_US">
+            <Text>Win, and it's clubs and models; lose, and it's out to sea to work.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_HUIXINFANGYU_NAME" Language="en_US">
+            <Text>Critical Defense</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HUIXINFANGYU_DESCRIPTION" Language="en_US">
+            <Text>All your units gain +3 Combat Strength when defending.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_HUIXINFANGYU_FLAVOR" Language="en_US">
+            <Text>The best defense is buying a few more armor items — KING OF SOFT-SHELLED TURTLE.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SUOHA_SHU_NAME" Language="en_US">
+            <Text>All In, Friend!</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SUOHA_SHU_DESCRIPTION" Language="en_US">
+            <Text>Gain 650 Gold, or lose 400 Gold but gain 2 Builders.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SUOHA_SHU_FLAVOR" Language="en_US">
+            <Text>Win, and it's clubs and models; lose, and it's out to sea to work.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_MOSTUNIVERSALSCOPERUNE_NAME" Language="en_US">
+            <Text>The Most Universal Scope</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MOSTUNIVERSALSCOPERUNE_DESCRIPTION" Language="en_US">
+            <Text>Ranged units on Hills +1 Range.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_MOSTUNIVERSALSCOPERUNE_FLAVOR" Language="en_US">
+            <Text>The target in the scope draws the string before the archer looses.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_COMPOUNDINTERESTRUNE_NAME" Language="en_US">
+            <Text>Compound Interest</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COMPOUNDINTERESTRUNE_DESCRIPTION" Language="en_US">
+            <Text>Gain interest equal to 4% of your treasury in Gold each turn.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_COMPOUNDINTERESTRUNE_FLAVOR" Language="en_US">
+            <Text>Money begets money; interest upon interest.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_YINGYANLIANJI_NAME" Language="en_US">
+            <Text>Deftness</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_YINGYANLIANJI_DESCRIPTION" Language="en_US">
+            <Text>Your reconnaissance units may attack 1 additional time each turn (if Movement remains).</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_YINGYANLIANJI_FLAVOR" Language="en_US">
+            <Text>This usually takes a second-promotion dog to pull off.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NEARDEATHFEASTRUNE_NAME" Language="en_US">
+            <Text>Feast at the Abyss</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NEARDEATHFEASTRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NEARDEATHFEASTRUNE_FLAVOR" Language="en_US">
+            <Text>Death sits at the table's edge, and the lamp burns brighter for it.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NINEDRAGONPOWERRUNE_NAME" Language="en_US">
+            <Text>Nine Dragons' Guard</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NINEDRAGONPOWERRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NINEDRAGONPOWERRUNE_FLAVOR" Language="en_US">
+            <Text>One cup, one dragon; nine cups, and nine dragons rise together.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_OMINOUSPACTRUNE_NAME" Language="en_US">
+            <Text>Ominous Pact</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_OMINOUSPACTRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_OMINOUSPACTRUNE_FLAVOR" Language="en_US">
+            <Text>When calamity arrives, the contract adds a line of its own.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_OMNIDRAGONSOULRUNE_NAME" Language="en_US">
+            <Text>Omni Dragon Soul</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_OMNIDRAGONSOULRUNE_DESCRIPTION" Language="en_US">
+            <Text>All units heal an additional 2 HP, +1 [ICON_Strength] Combat Strength when defending, +1 [ICON_Movement] Movement. All cities +1 [ICON_Housing] Housing, +1 [ICON_AMENITIES] Amenity. Your civilization additionally gains +1 [ICON_Gold] Gold, +1 [ICON_Faith] Faith, +1 [ICON_Culture] Culture, +1 [ICON_Science] Science.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_OMNIDRAGONSOULRUNE_FLAVOR" Language="en_US">
+            <Text>Six dragons sing within the breast; one roar decides their home.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_CHUANZHENYINXIANRUNE_NAME" Language="en_US">
+            <Text>Threading the Needle</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CHUANZHENYINXIANRUNE_DESCRIPTION" Language="en_US">
+            <Text>All cities +2 [ICON_Production] Production.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CHUANZHENYINXIANRUNE_FLAVOR" Language="en_US">
+            <Text>Wide expansion, ecstatic?</Text>
+        </Replace>
+
+<!-- Zhenni's Loom -->
+<Replace Tag="LOC_HAIKESI_RELIC_ZHENNIWEAVER_NAME" Language="en_US">
+    <Text>Zhenni's Loom</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_ZHENNIWEAVER_DESCRIPTION" Language="en_US">
+    <Text>Your Industrial Zones' [ICON_Production] Production adjacency bonus additionally provides an equal amount of [ICON_Gold] Gold. All cities +2% [ICON_Gold] Gold output.</Text>
+</Replace>
+<Replace Tag="LOC_HAIKESI_RELIC_ZHENNIWEAVER_FLAVOR" Language="en_US">
+    <Text>What she weaves is not cloth, but threads of flowing gold.</Text>
+</Replace>
+
+        <!-- 信仰飞升·职业道德 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_ZHIEYEDAODE_NAME" Language="en_US">
+            <Text>Faith Ascension: Professional Ethics</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_ZHIEYEDAODE_DESCRIPTION" Language="en_US">
+            <Text>Your Holy Sites' Faith adjacency bonus additionally provides an equal amount of [ICON_Production] Production.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_ZHIEYEDAODE_FLAVOR" Language="en_US">
+            <Text>A miracle Hex with only a 1% appearance rate — lift your eyes, and there is a god.</Text>
+        </Replace>
+
+        <!-- 信仰飞升·科研准则 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_KEYANZHUNZE_NAME" Language="en_US">
+            <Text>Faith Ascension: Scientific Principles</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_KEYANZHUNZE_DESCRIPTION" Language="en_US">
+            <Text>Your Holy Sites' Faith adjacency bonus additionally provides an equal amount of [ICON_Science] Science.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_KEYANZHUNZE_FLAVOR" Language="en_US">
+            <Text>A miracle Hex with only a 1% appearance rate — the language of gods is also a kind of mathematics.</Text>
+        </Replace>
+
+        <!-- 信仰飞升·合唱圣歌 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_HECHANGSHENGGE_NAME" Language="en_US">
+            <Text>Faith Ascension: Choral Hymn</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_HECHANGSHENGGE_DESCRIPTION" Language="en_US">
+            <Text>Your Holy Sites' Faith adjacency bonus additionally provides an equal amount of [ICON_Culture] Culture.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_XINYANGFEISHENG_HECHANGSHENGGE_FLAVOR" Language="en_US">
+            <Text>A miracle Hex with only a 1% appearance rate — sing of our beloved deity.</Text>
+        </Replace>
+
+        <!-- 吸血习性 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_XIXUEXIXINGRUNE_NAME" Language="en_US">
+            <Text>Vampiric Nature</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_XIXUEXIXINGRUNE_DESCRIPTION" Language="en_US">
+            <Text>Your units restore 30 HP when they kill an enemy unit, but all units -1 Movement.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_XIXUEXIXINGRUNE_FLAVOR" Language="en_US">
+            <Text>Drain! Drain again! Keep draining! (Does not stack with Scythia's leader ability.)</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_LUNHUIJUEJINGRUNE_NAME" Language="en_US">
+            <Text>Reincarnation Despair</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_LUNHUIJUEJINGRUNE_DESCRIPTION" Language="en_US">
+            <Text>Destiny! Domination! Deception!</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_LUNHUIJUEJINGRUNE_FLAVOR" Language="en_US">
+            <Text>You are the Lord of Reincarnation!</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_LINGPOZHADANRUNE_NAME" Language="en_US">
+            <Text>Soul Bomb</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_LINGPOZHADANRUNE_DESCRIPTION" Language="en_US">
+            <Text>Gold cost to purchase tiles reduced by 20%.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_LINGPOZHADANRUNE_FLAVOR" Language="en_US">
+            <Text>Where the soul reaches, every inch of land submits.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHISHIZHERUNE_NAME" Language="en_US">
+            <Text>Emissary of Ran</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHISHIZHERUNE_DESCRIPTION" Language="en_US">
+            <Text>Immediately gain 3 Envoys, and +5 Influence points per turn.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_RANSHENZHISHIZHERUNE_FLAVOR" Language="en_US">
+            <Text>Sent by Ran, and all nations come to court. (A custom Hex for Ran.)</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_JIAYUDEYATELANDISIRUNE_NAME" Language="en_US">
+            <Text>Turtle's Atlantis</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_JIAYUDEYATELANDISIRUNE_DESCRIPTION" Language="en_US">
+            <Text>All cities +3 Housing (including cities founded later).</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_JIAYUDEYATELANDISIRUNE_FLAVOR" Language="en_US">
+            <Text>What sinks beneath the sea shall one day surface again. (A custom Hex for Turtle.)</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_JIJIXIAOZIRUNE_NAME" Language="en_US">
+            <Text>Hasty Kid</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_JIJIXIAOZIRUNE_DESCRIPTION" Language="en_US">
+            <Text>Immediately gain 300 [ICON_Gold] Gold, but each city -2 [ICON_Gold] Gold income per turn.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_JIJIXIAOZIRUNE_FLAVOR" Language="en_US">
+            <Text>Swift as a decree: money comes in haste and leaves in haste.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_ONELANEBRIDGERUNE_NAME" Language="en_US">
+            <Text>Single-Lane Bridge</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ONELANEBRIDGERUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ONELANEBRIDGERUNE_FLAVOR" Language="en_US">
+            <Text>The bridge holds one at a time; the rest hang over the abyss.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_ORBSYMBIOSISRUNE_NAME" Language="en_US">
+            <Text>Symbiosis</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ORBSYMBIOSISRUNE_DESCRIPTION" Language="en_US">
+            <Text>When recruiting a Great Person, refund 35% of the Great Person points spent.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ORBSYMBIOSISRUNE_FLAVOR" Language="en_US">
+            <Text>One fire lit, and other fuel warms of itself.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_OTTERANDFRIENDSRUNE_NAME" Language="en_US">
+            <Text>Otter's Offering</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_OTTERANDFRIENDSRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_OTTERANDFRIENDSRUNE_FLAVOR" Language="en_US">
+            <Text>At the otter's feast, fish are laid out like gifts, offered one by one at the steps.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_PANDORASBOXRUNE_NAME" Language="en_US">
+            <Text>Pandora's Box</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_PANDORASBOXRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_PANDORASBOXRUNE_FLAVOR" Language="en_US">
+            <Text>The box unsealed, old names and old orders all become smoke.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_PRECISIONCOGNITIONRUNE_NAME" Language="en_US">
+            <Text>Microanalysis</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_PRECISIONCOGNITIONRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_PRECISIONCOGNITIONRUNE_FLAVOR" Language="en_US">
+            <Text>Analyze the minutiae, and the world can be measured.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_PRIMITIVEMADNESSRUNE_NAME" Language="en_US">
+            <Text>Return to Simplicity</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_PRIMITIVEMADNESSRUNE_DESCRIPTION" Language="en_US">
+            <Text>All City Centers with a Monument +1 to all yields ([ICON_Food] Food, [ICON_Production] Production, [ICON_Gold] Gold, [ICON_Science] Science, [ICON_Culture] Culture, [ICON_Faith] Faith).</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_PRIMITIVEMADNESSRUNE_FLAVOR" Language="en_US">
+            <Text>Rites and music recede, and stubborn stone finds its own way.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_PROTEINSHAKERUNE_NAME" Language="en_US">
+            <Text>Protein Shake</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_PROTEINSHAKERUNE_DESCRIPTION" Language="en_US">
+            <Text>All units +100% experience gained.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_PROTEINSHAKERUNE_FLAVOR" Language="en_US">
+            <Text>Dust on the tongue, a fortress in the frame.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_QUANTUMCOMPUTINGRUNE_NAME" Language="en_US">
+            <Text>Quantum Computing</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_QUANTUMCOMPUTINGRUNE_DESCRIPTION" Language="en_US">
+            <Text>At the start of each turn, there is a 10% chance to gain a Hex selection opportunity.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_QUANTUMCOMPUTINGRUNE_FLAVOR" Language="en_US">
+            <Text>Hard to imagine how long fixing this thing took me! — Some mysterious mod author</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_QUEENRUNE_NAME" Language="en_US">
+            <Text>Queen's Decree</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_QUEENRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_QUEENRUNE_FLAVOR" Language="en_US">
+            <Text>The queen's command once issued, hesitation is treason.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_REFORGEDHELMETRUNE_NAME" Language="en_US">
+            <Text>Crown of Strife</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_REFORGEDHELMETRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_REFORGEDHELMETRUNE_FLAVOR" Language="en_US">
+            <Text>The old crown reforged, its battle cry gaining one more ring of steel.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_TRIBUTERUNE_NAME" Language="en_US">
+            <Text>Tribute</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TRIBUTERUNE_DESCRIPTION" Language="en_US">
+            <Text>Choose one of 15 City-States not in this game, and gain its Suzerain bonus.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TRIBUTERUNE_FLAVOR" Language="en_US">
+            <Text>Tribute from distant lands — though mountains and seas divide us, it still serves me.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SELLOFFRUNE_NAME" Language="en_US">
+            <Text>Hawk</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SELLOFFRUNE_DESCRIPTION" Language="en_US">
+            <Text>+4 [ICON_TradeRoute] Trade Route capacity. But purchasing Traders costs +80%, and training Traders -10% [ICON_Production] Production.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SELLOFFRUNE_FLAVOR" Language="en_US">
+            <Text>Before discarding a thing, squeeze all its worth; though trade is costly, the treasury swells.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SERPENTFORMUPGRADERUNE_NAME" Language="en_US">
+            <Text>Serpent's Shed</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SERPENTFORMUPGRADERUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SERPENTFORMUPGRADERUNE_FLAVOR" Language="en_US">
+            <Text>In the coiling, the serpent's shadow vanishes within.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SERPENTSFANGRUNE_NAME" Language="en_US">
+            <Text>Serpent's Fang</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SERPENTSFANGRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SERPENTSFANGRUNE_FLAVOR" Language="en_US">
+            <Text>Venom pierces the armor first; the fang then meets the bone.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SHOULDERVAKURUNE_NAME" Language="en_US">
+            <Text>Shoulder Owl</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SHOULDERVAKURUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SHOULDERVAKURUNE_FLAVOR" Language="en_US">
+            <Text>The owl perches on the shoulder, its words light, its command heavy.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SINGULARITYAIRUNE_NAME" Language="en_US">
+            <Text>Ghostly Axe</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SINGULARITYAIRUNE_DESCRIPTION" Language="en_US">
+            <Text>Gain the currently contested Great Engineer; all future cities -5% [ICON_Production] Production.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SINGULARITYAIRUNE_FLAVOR" Language="en_US">
+            <Text>The ghostly axe consults no turtle; it entrusts itself to the turtle's hand in days to come.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SLOWCOOKRUNE_NAME" Language="en_US">
+            <Text>Slow Simmer</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SLOWCOOKRUNE_DESCRIPTION" Language="en_US">
+            <Text>All Farms +1 [ICON_Food] Food; Granary construction speed +100%.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SLOWCOOKRUNE_FLAVOR" Language="en_US">
+            <Text>The slow fire does not rush; what lies in the cauldron has no other path.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SOLIDTIMERUNE_NAME" Language="en_US">
+            <Text>Time Solidified</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SOLIDTIMERUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SOLIDTIMERUNE_FLAVOR" Language="en_US">
+            <Text>The moment frozen, the old spell echoes through every battle.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_STARLIGHTSPLENDORRUNE_NAME" Language="en_US">
+            <Text>Starlight Splendor</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_STARLIGHTSPLENDORRUNE_DESCRIPTION" Language="en_US">
+            <Text>When recruiting any Great Person, immediately complete a random civic; but all cities -15% [ICON_Culture] Culture output.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_STARLIGHTSPLENDORRUNE_FLAVOR" Language="en_US">
+            <Text>The deeper the ages, the brighter the stars; next comes the flying soft-shelled turtle.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE_NAME" Language="en_US">
+            <Text>Stats on Stats on Stats!</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_STATSONSTATSONSTATSRUNE_FLAVOR" Language="en_US">
+            <Text>Hammer upon hammer, until the numbers vanish and only momentum remains.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_SYMPHONYOFWARRUNE_NAME" Language="en_US">
+            <Text>Symphony of War</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SYMPHONYOFWARRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_SYMPHONYOFWARRUNE_FLAVOR" Language="en_US">
+            <Text>The war drum strikes, and a hundred armies and ten thousand beasts sing as one.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_TAPDANCERUNE_NAME" Language="en_US">
+            <Text>Tap Dance</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TAPDANCERUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TAPDANCERUNE_FLAVOR" Language="en_US">
+            <Text>The footfalls match the drumbeat, and the enemy ranks fall out of step.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_TEZCATARASMERCYRUNE_NAME" Language="en_US">
+            <Text>Divine Tears</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TEZCATARASMERCYRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TEZCATARASMERCYRUNE_FLAVOR" Language="en_US">
+            <Text>The god takes pity, and even their tears sear the stone.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_THOUGHTOVERWRITERUNE_NAME" Language="en_US">
+            <Text>Override</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_THOUGHTOVERWRITERUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_THOUGHTOVERWRITERUNE_FLAVOR" Language="en_US">
+            <Text>One thought changed, and the echo acts in its stead.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_TRANSMUTECHAOSRUNE_NAME" Language="en_US">
+            <Text>Transmute: Chaos</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TRANSMUTECHAOSRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TRANSMUTECHAOSRUNE_FLAVOR" Language="en_US">
+            <Text>Gather chaos into the vessel, and only then may it be called order.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_TRIPRISMRUNE_NAME" Language="en_US">
+            <Text>Triple Prism</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TRIPRISMRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_TRIPRISMRUNE_FLAVOR" Language="en_US">
+            <Text>One light enters the prism, three emerge, and all serve me.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_ULTIMATEREFRESHRUNE_NAME" Language="en_US">
+            <Text>Ultimate Refresh</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ULTIMATEREFRESHRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_ULTIMATEREFRESHRUNE_FLAVOR" Language="en_US">
+            <Text>One more round is still too soon; one more round is called good.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_UNMOVABLEMOUNTAINRUNE_NAME" Language="en_US">
+            <Text>Immovable as a Mountain</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_UNMOVABLEMOUNTAINRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_UNMOVABLEMOUNTAINRUNE_FLAVOR" Language="en_US">
+            <Text>The mountain does not seek victory; the victor breaks his spear at its foot.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_UNSEALEDTHRONERUNE_NAME" Language="en_US">
+            <Text>Unsealed Throne</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_UNSEALEDTHRONERUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_UNSEALEDTHRONERUNE_FLAVOR" Language="en_US">
+            <Text>The throne unsealed, and the galaxy surges forth beneath it.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_UPGRADERUNE_NAME" Language="en_US">
+            <Text>Feather Ascension</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_UPGRADERUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_UPGRADERUNE_FLAVOR" Language="en_US">
+            <Text>The furnace chooses no fuel, and transformation waits for no hour.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_VENERATEUPGRADERUNE_NAME" Language="en_US">
+            <Text>Light Offering</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_VENERATEUPGRADERUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_VENERATEUPGRADERUNE_FLAVOR" Language="en_US">
+            <Text>Offer light to the god, and the light returns to the palm.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_WATCHOUTGRAPEFRUITRUNE_NAME" Language="en_US">
+            <Text>Beware the Grapefruit</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_WATCHOUTGRAPEFRUITRUNE_DESCRIPTION" Language="en_US">
+            <Text>Effect to be implemented.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_WATCHOUTGRAPEFRUITRUNE_FLAVOR" Language="en_US">
+            <Text>Sweetness is the bait; what hides at the bottom of the plate is the true edge.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_CANTTOUCHTHISRUNE_NAME" Language="en_US">
+            <Text>Upgrade: Bath</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CANTTOUCHTHISRUNE_DESCRIPTION" Language="en_US">
+            <Text>Bath +2 [ICON_Gold] Gold. At the start of each turn, units on the Bath's tile fully heal.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_CANTTOUCHTHISRUNE_FLAVOR" Language="en_US">
+            <Text>One soak in the spring, old wounds scatter like mist, and the enemy's edge finds no purchase.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_PANEL_TITLE" Language="en_US">
+            <Text>Hex Brawl</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_PANEL_CONFIRM" Language="en_US">
+            <Text>Confirm Selection</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_PANEL_HIDE" Language="en_US">
+            <Text>Hide</Text>
+        </Replace>
+
+        <!-- 无障碍(CAI)朗读用文本 -->
+        <Replace Tag="LOC_HAIKESI_CAI_SELECTED" Language="en_US">
+            <Text>Selected</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_CAI_REROLL_CARD" Language="en_US">
+            <Text>Reroll: {1_CardName}</Text>
+        </Replace>
+        <Row Tag="LOC_HAIKESI_TRACKER_TITLE" Language="en_US">
+            <Text>Hex Tracker</Text>
+        </Row>
+        <Row Tag="LOC_HAIKESI_TRACKER_TAB_SELECTED" Language="en_US">
+            <Text>Selected Hexes</Text>
+        </Row>
+        <Row Tag="LOC_HAIKESI_TRACKER_TAB_ENCYCLOPEDIA" Language="en_US">
+            <Text>Hex Encyclopedia</Text>
+        </Row>
+
+        <!-- ===== 海克斯模式 FE 配置文本 ===== -->
+        <Row Tag="LOC_NW_HAIKESI_MODE_NAME" Language="en_US">
+            <Text>Hex Brawl Mode</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_DESC" Language="en_US">
+            <Text>Choose the trigger mode for the Hex rune system</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_CLASSIC_NAME" Language="en_US">
+            <Text>Classic Three Strikes</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_CLASSIC_DESC" Language="en_US">
+            <Text>Choose a Hex on turns 3, 25, and 45</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_HAIKESI_NAME" Language="en_US">
+            <Text>Hex Brawl</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_HAIKESI_DESC" Language="en_US">
+            <Text>Unlock a Hex selection every 10 turns</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_PVE_NAME" Language="en_US">
+            <Text>PVE Classic</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_PVE_DESC" Language="en_US">
+            <Text>PVE Classic: choose a Hex once per era</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_DEV_NAME" Language="en_US">
+            <Text>Developer Mode</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_DEV_DESC" Language="en_US">
+            <Text>Unlock a Hex selection every turn (debug)</Text>
+        </Row>
+
+        <Row Tag="LOC_NW_HAIKESI_MODE_MP_NAME" Language="en_US">
+            <Text>Hex Brawl (Multiplayer)</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_MODE_MP_DESC" Language="en_US">
+            <Text>Choose a Hex every 5 turns</Text>
+        </Row>
+
+        <Row Tag="LOC_NW_HAIKESI_AI_RELIC_NAME" Language="en_US">
+            <Text>AI May Pick Hexes</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_AI_RELIC_DESC" Language="en_US">
+            <Text>When enabled, the AI gains an AI-exclusive Hex each time the player does</Text>
+        </Row>
+
+        <Row Tag="LOC_NW_HAIKESI_COSPLAY_MODE_NAME" Language="en_US">
+            <Text>Cosplay Mode</Text>
+        </Row>
+        <Row Tag="LOC_NW_HAIKESI_COSPLAY_MODE_DESC" Language="en_US">
+            <Text>Greatly increases the random weight of the Recommendation Hex and allows it to be chosen repeatedly</Text>
+        </Row>
+
+        <!-- ============================== -->
+        <!-- COSPLAY: 仿生战士 单位/能力/晋升 -->
+        <!-- ============================== -->
+        <Replace Tag="LOC_UNIT_NW_COSPLAY_MIMIC_NAME" Language="en_US">
+            <Text>Bionic Soldier</Text>
+        </Replace>
+        <Replace Tag="LOC_UNIT_NW_COSPLAY_MIMIC_DESCRIPTION" Language="en_US">
+            <Text>A counterfeit cosplaying the strongest melee soldier of ages past. The outfit is right, the soul is thin — weak on attack, brittle on defense.</Text>
+        </Replace>
+        <Replace Tag="LOC_ABILITY_NW_COSPLAY_MIMIC_DESCRIPTION" Language="en_US">
+            <Text>[ICON_Strength] Combat Strength equals the strongest melee unit this player has ever trained. -5 [ICON_Strength] Combat Strength when attacking, -10 [ICON_Strength] Combat Strength when defending.</Text>
+        </Replace>
+        <Replace Tag="LOC_PROMOTION_NW_COSPLAY_MIMIC_C1_NAME" Language="en_US">
+            <Text>Look-Alike</Text>
+        </Replace>
+        <Replace Tag="LOC_PROMOTION_NW_COSPLAY_MIMIC_C1_DESCRIPTION" Language="en_US">
+            <Text>Immediately gain 50 [ICON_Gold] Gold (at Standard speed). +5 [ICON_Strength] Combat Strength when defending.</Text>
+        </Replace>
+        <Replace Tag="LOC_PROMOTION_NW_COSPLAY_MIMIC_C2_NAME" Language="en_US">
+            <Text>Spirit-Alike</Text>
+        </Replace>
+        <Replace Tag="LOC_PROMOTION_NW_COSPLAY_MIMIC_C2_DESCRIPTION" Language="en_US">
+            <Text>Gain three more Bionic Soldiers in the nearest friendly city to this unit.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_LIFESPRINGRUNE_NAME" Language="en_US">
+            <Text>Vital Regeneration</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_LIFESPRINGRUNE_DESCRIPTION" Language="en_US">
+            <Text>All your units heal an additional 5 HP per turn in any territory.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_LIFESPRINGRUNE_FLAVOR" Language="en_US">
+            <Text>Dead wood blooms again; the old fish spawns anew.</Text>
+        </Replace>
+
+        <!-- ============================================================ -->
+        <!-- AI 专属海克斯（NW_AI_*）本地化                              -->
+        <!-- 与 Haikesi_AI_Relics.sql 的 RelicType 一一对应              -->
+        <!-- ============================================================ -->
+
+        <!-- 深渊之力 1/2/3 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_1_NAME" Language="en_US">
+            <Text>Abyssal Power I</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_1_DESCRIPTION" Language="en_US">
+            <Text>All your combat units +3 [ICON_Strength] Combat Strength.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_1_FLAVOR" Language="en_US">
+            <Text>Beneath the abyss, strength surges from the lightless deep.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_2_NAME" Language="en_US">
+            <Text>Abyssal Power II</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_2_DESCRIPTION" Language="en_US">
+            <Text>All your combat units +3 [ICON_Strength] Combat Strength.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_2_FLAVOR" Language="en_US">
+            <Text>Beneath the abyss, strength surges from the lightless deep.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_3_NAME" Language="en_US">
+            <Text>Abyssal Power III</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_3_DESCRIPTION" Language="en_US">
+            <Text>All your combat units +3 [ICON_Strength] Combat Strength.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POWER_3_FLAVOR" Language="en_US">
+            <Text>Beneath the abyss, strength surges from the lightless deep.</Text>
+        </Replace>
+
+        <!-- 深渊之力·迅捷 1/2/3 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_1_NAME" Language="en_US">
+            <Text>Abyssal Swiftness I</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_1_DESCRIPTION" Language="en_US">
+            <Text>All your units +1 [ICON_Movement] Movement.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_1_FLAVOR" Language="en_US">
+            <Text>The wind of the abyss arrives before the footstep.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_2_NAME" Language="en_US">
+            <Text>Abyssal Swiftness II</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_2_DESCRIPTION" Language="en_US">
+            <Text>All your units +1 [ICON_Movement] Movement.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_2_FLAVOR" Language="en_US">
+            <Text>The wind of the abyss arrives before the footstep.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_3_NAME" Language="en_US">
+            <Text>Abyssal Swiftness III</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_3_DESCRIPTION" Language="en_US">
+            <Text>All your units +1 [ICON_Movement] Movement.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_SPEED_3_FLAVOR" Language="en_US">
+            <Text>The wind of the abyss arrives before the footstep.</Text>
+        </Replace>
+
+        <!-- 深渊系列 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_GOLD_NAME" Language="en_US">
+            <Text>Abyssal Leftover Gold</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_GOLD_DESCRIPTION" Language="en_US">
+            <Text>Immediately gain 400 [ICON_Gold] Gold.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_GOLD_FLAVOR" Language="en_US">
+            <Text>At the bottom of the wreck, the gold still rings.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_FAITH_NAME" Language="en_US">
+            <Text>Abyssal Worship</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_FAITH_DESCRIPTION" Language="en_US">
+            <Text>Immediately gain 200 [ICON_Faith] Faith.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_FAITH_FLAVOR" Language="en_US">
+            <Text>Pray to the lightless deep, and the echo comes from the abyss.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_BUILDER_NAME" Language="en_US">
+            <Text>Abyssal Laborer</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_BUILDER_DESCRIPTION" Language="en_US">
+            <Text>Immediately gain 1 Builder.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_BUILDER_FLAVOR" Language="en_US">
+            <Text>Above the abyss, too, bricks await laying.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_TRADE_NAME" Language="en_US">
+            <Text>Abyssal Offering</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_TRADE_DESCRIPTION" Language="en_US">
+            <Text>+1 [ICON_TradeRoute] Trade Route capacity, and gain 1 Trader.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_TRADE_FLAVOR" Language="en_US">
+            <Text>The trade route pierces the abyss, and profit comes from the dark.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POP_NAME" Language="en_US">
+            <Text>Abyssal Folk</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POP_DESCRIPTION" Language="en_US">
+            <Text>All your cities +1 [ICON_Citizen] Population.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_POP_FLAVOR" Language="en_US">
+            <Text>Beneath the abyss, people too come like the tide.</Text>
+        </Replace>
+
+        <!-- 轮回绝境 1/2/3 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_1_NAME" Language="en_US">
+            <Text>Dark Abyss: Reincarnation I</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_1_DESCRIPTION" Language="en_US">
+            <Text>Immediately gain 1 Settler, 1 Builder, and 1 Man-At-Arms.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_1_FLAVOR" Language="en_US">
+            <Text>The cycle begins, and old shadows return.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_2_NAME" Language="en_US">
+            <Text>Dark Abyss: Reincarnation II</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_2_DESCRIPTION" Language="en_US">
+            <Text>+2 [ICON_TradeRoute] Trade Route capacity; gain 2 Traders and 2 Crossbowmen; all cities +2 [ICON_Citizen] Population, +2 [ICON_Housing] Housing.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_2_FLAVOR" Language="en_US">
+            <Text>The cycle deepens, and merchants return alongside soldiers.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_3_NAME" Language="en_US">
+            <Text>Dark Abyss: Reincarnation III</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_3_DESCRIPTION" Language="en_US">
+            <Text>Your Builders +2 [ICON_Movement] Movement, +3 charges; all your current and future cities permanently gain Walls.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ABYSS_REINCARNATION_3_FLAVOR" Language="en_US">
+            <Text>The final chapter of the cycle, and the city walls rise from the abyss.</Text>
+        </Replace>
+
+        <!-- 属性 1~6 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_1_NAME" Language="en_US">
+            <Text>Stats on Stats: Culture</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_1_DESCRIPTION" Language="en_US">
+            <Text>All your cities +18% [ICON_Culture] Culture output.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_1_FLAVOR" Language="en_US">
+            <Text>Stack upon stack, and form composes itself.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_2_NAME" Language="en_US">
+            <Text>Stats on Stats: Science</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_2_DESCRIPTION" Language="en_US">
+            <Text>All your cities +18% [ICON_Science] Science output.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_2_FLAVOR" Language="en_US">
+            <Text>Stack upon stack, and form composes itself.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_3_NAME" Language="en_US">
+            <Text>Stats on Stats: Gold</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_3_DESCRIPTION" Language="en_US">
+            <Text>All your cities +24% [ICON_Gold] Gold output.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_3_FLAVOR" Language="en_US">
+            <Text>Stack upon stack, and form composes itself.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_4_NAME" Language="en_US">
+            <Text>Stats on Stats: Faith</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_4_DESCRIPTION" Language="en_US">
+            <Text>All your cities +24% [ICON_Faith] Faith output.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_4_FLAVOR" Language="en_US">
+            <Text>Stack upon stack, and form composes itself.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_5_NAME" Language="en_US">
+            <Text>Stats on Stats: Food</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_5_DESCRIPTION" Language="en_US">
+            <Text>All your cities +12% [ICON_Food] Food output.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_5_FLAVOR" Language="en_US">
+            <Text>Stack upon stack, and form composes itself.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_6_NAME" Language="en_US">
+            <Text>Stats on Stats: Production</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_6_DESCRIPTION" Language="en_US">
+            <Text>All your cities +18% [ICON_Production] Production.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_STATS_6_FLAVOR" Language="en_US">
+            <Text>Stack upon stack, and form composes itself.</Text>
+        </Replace>
+
+        <!-- 回响施放 1~8 -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_SETTLER_NAME" Language="en_US">
+            <Text>Echo Cast: Settler</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_SETTLER_DESCRIPTION" Language="en_US">
+            <Text>Each Settler produced grants 1 additional copy of the same unit.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_SETTLER_FLAVOR" Language="en_US">
+            <Text>One call goes out, and the echo answers of itself.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_BUILDER_NAME" Language="en_US">
+            <Text>Echo Cast: Builder</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_BUILDER_DESCRIPTION" Language="en_US">
+            <Text>Each Builder produced grants 1 additional copy of the same unit.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_BUILDER_FLAVOR" Language="en_US">
+            <Text>One call goes out, and the echo answers of itself.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_MELEE_NAME" Language="en_US">
+            <Text>Echo Cast: Melee</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_MELEE_DESCRIPTION" Language="en_US">
+            <Text>Each melee unit produced grants 1 additional copy of the same unit.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_MELEE_FLAVOR" Language="en_US">
+            <Text>One call goes out, and the echo answers of itself.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_RANGED_NAME" Language="en_US">
+            <Text>Echo Cast: Ranged</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_RANGED_DESCRIPTION" Language="en_US">
+            <Text>Each ranged unit produced grants 1 additional copy of the same unit.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_RANGED_FLAVOR" Language="en_US">
+            <Text>One call goes out, and the echo answers of itself.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_LIGHT_CAVALRY_NAME" Language="en_US">
+            <Text>Echo Cast: Light Cavalry</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_LIGHT_CAVALRY_DESCRIPTION" Language="en_US">
+            <Text>Each light cavalry unit produced grants 1 additional copy of the same unit.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_LIGHT_CAVALRY_FLAVOR" Language="en_US">
+            <Text>One call goes out, and the echo answers of itself.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_HEAVY_CAVALRY_NAME" Language="en_US">
+            <Text>Echo Cast: Heavy Cavalry</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_HEAVY_CAVALRY_DESCRIPTION" Language="en_US">
+            <Text>Each heavy cavalry unit produced grants 1 additional copy of the same unit.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_HEAVY_CAVALRY_FLAVOR" Language="en_US">
+            <Text>One call goes out, and the echo answers of itself.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_ANTI_CAVALRY_NAME" Language="en_US">
+            <Text>Echo Cast: Anti-Cavalry</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_ANTI_CAVALRY_DESCRIPTION" Language="en_US">
+            <Text>Each anti-cavalry unit produced grants 1 additional copy of the same unit.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_ANTI_CAVALRY_FLAVOR" Language="en_US">
+            <Text>One call goes out, and the echo answers of itself.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_SIEGE_NAME" Language="en_US">
+            <Text>Echo Cast: Siege</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_SIEGE_DESCRIPTION" Language="en_US">
+            <Text>Each siege unit produced grants 1 additional copy of the same unit.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_SIEGE_FLAVOR" Language="en_US">
+            <Text>One call goes out, and the echo answers of itself.</Text>
+        </Replace>
+
+        <!-- 利刃华尔兹海克斯：敌方境内战斗力 Ability 文本（战斗预览面板会读 Description） -->
+        <Replace Tag="LOC_ABILITY_NW_BLADEWALTZ_ENEMY_COMBAT_NAME" Language="en_US">
+            <Text>Blade Waltz</Text>
+        </Replace>
+        <Replace Tag="LOC_ABILITY_NW_BLADEWALTZ_ENEMY_COMBAT_DESCRIPTION" Language="en_US">
+            <Text>+2 [ICON_Strength] Combat Strength while in enemy territory.</Text>
+        </Replace>
+    </LocalizedText>
+</GameData>

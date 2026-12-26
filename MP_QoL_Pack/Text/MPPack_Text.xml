@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameData>
+  <LocalizedText>
+    <Replace Tag="LOC_MPPACK_NAME" Language="en_US">
+      <Text>[COLOR:ResScienceLabelCS]Civ 6 Multiplayer QoL Pack[ENDCOLOR]</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_NAME" Language="zh_Hans_CN">
+      <Text>[COLOR:ResScienceLabelCS]文明6 联机优化功能整合包[ENDCOLOR]</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_TEASER" Language="en_US">
+      <Text>10-in-1 MP-hardened QoL pack: Quick Deals, Detailed Map Tacks, More Lenses, BRS, Extended Policy Cards, Builder Charges, Range &amp; District Displays, Harvestable Resources.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_TEASER" Language="zh_Hans_CN">
+      <Text>十合一联机防重载整合包：快捷交易、详细地图钉、更多滤镜、更好报告界面、扩展政策卡、工人劳动力、区域辐射范围、区域图标与可收获全资源。</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_DESCRIPTION" Language="en_US">
+      <Text>A unified, Multiplayer-hardened Civilization VI Quality-of-Life pack combining 10 essential mods into one workshop item with zero UI-side desync triggers.[NEWLINE][NEWLINE]Included modules (all rewritten for MP stability):[NEWLINE]- Quick Deals (Pure UI, top-bar badge indicator, hardened async diplomacy state machine)[NEWLINE]- Detailed Map Tacks (Pure local UI yield cache, zero PlayerConfigurations broadcast spam)[NEWLINE]- More Lenses (Zero DB writes, zero GameConfiguration/PlayerConfigurations writes, event-driven minimap coordination)[NEWLINE]- Better Report Screen &amp; Extended Policy Cards (Zero InGame DB writes, fixed MP Player 0 bug, direct RMA integration)[NEWLINE]- Better Builder Charges Tracking[NEWLINE]- Placement &amp; Built Regional Range Display (Shared cached range engine, zero idle polling)[NEWLINE]- Map District Icons Display[NEWLINE]- Removable Resources and Features (Deterministic SQL, optional lobby toggle)</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_DESCRIPTION" Language="zh_Hans_CN">
+      <Text>专为文明 6 多人联机深度重写的十合一功能整合包，统一解决联机中频繁触发“重新加载（Desync）”的底层隐患，并针对合并后的跨模块通信做了性能优化。[NEWLINE][NEWLINE]包含功能：[NEWLINE]- 快捷交易（纯 UI 架构、顶部红点角标提示、加固异步外交状态机） [NEWLINE]- 详细地图钉（纯本地内存产出计算，彻底移除高频 PlayerConfigurations 联机广播）[NEWLINE]- 更多滤镜（零数据库写入、零配置篡改、事件驱动小地图面板协同）[NEWLINE]- 更好报告界面 + 扩展政策卡（零局内改库、修复联机客机硬编码 0 号玩家 Bug、直连 RMA）[NEWLINE]- 工人劳动力查看助手[NEWLINE]- 建造与已建区域/奇观辐射范围显示（共享范围缓存引擎，零空闲轮询）[NEWLINE]- 大地图区域图标显示[NEWLINE]- 可收获全资源与移除泛滥平原/礁石（可在建房高级选项中一键开关，默认开启）</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_HARVESTABLE_NAME" Language="en_US">
+      <Text>Removable Resources &amp; Features</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_HARVESTABLE_NAME" Language="zh_Hans_CN">
+      <Text>可收获全资源与移除泛滥平原/礁石</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_HARVESTABLE_DESC" Language="en_US">
+      <Text>Allow harvesting all bonus, luxury, strategic, and artifact resources, and removing Floodplains and Reefs upon researching Engineering.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_HARVESTABLE_DESC" Language="zh_Hans_CN">
+      <Text>允许收获全部加成、奢侈、战略与文物资源，并在研发工程学后允许移除泛滥平原与礁石。</Text>
+    </Replace>
+  </LocalizedText>
+</GameData>
