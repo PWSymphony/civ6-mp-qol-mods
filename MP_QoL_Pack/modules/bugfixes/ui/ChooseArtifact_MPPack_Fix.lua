@@ -77,12 +77,12 @@ function OnOpen()
 end
 
 -- ===========================================================================
-local function MPPack_OnShutdown()
+function OnShutdown()
 	LuaEvents.NotificationPanel_OpenArtifactPanel.Remove(OnOpen);
 	if MPPack_BaseOnShutdown ~= nil then
 		MPPack_BaseOnShutdown();
 	end
 end
 
-ContextPtr:SetShutdown(MPPack_OnShutdown);
+ContextPtr:SetShutdown(OnShutdown);
 LuaEvents.NotificationPanel_OpenArtifactPanel.Add(OnOpen);

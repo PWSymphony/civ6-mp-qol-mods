@@ -7,7 +7,22 @@
 -- until the next turn.
 -- ===========================================================================
 
-include("CityBannerManager");
+local MPPack_CityBannerFiles = {};
+if (GameConfiguration ~= nil and GameConfiguration.GetValue("GAMEMODE_BARBARIAN_CLANS"))
+	or (GameCapabilities ~= nil and GameCapabilities.HasCapability("CAPABILITY_BARBARIAN_CLANS"))
+then
+	table.insert(MPPack_CityBannerFiles, "CityBannerManager_BarbarianClansMode.lua");
+end
+table.insert(MPPack_CityBannerFiles, "CityBannerManager_Expansion2.lua");
+table.insert(MPPack_CityBannerFiles, "CityBannerManager_Expansion1.lua");
+table.insert(MPPack_CityBannerFiles, "CityBannerManager.lua");
+
+for _, file in ipairs(MPPack_CityBannerFiles) do
+	include(file);
+	if Initialize ~= nil or GetCityBanner ~= nil or UpdateStats ~= nil then
+		break;
+	end
+end
 
 local MPPack_BaseCityBannerShutdown = OnShutdown;
 

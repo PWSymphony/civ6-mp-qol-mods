@@ -4,6 +4,18 @@
 
 ---
 
+## 2026-12-27 01:18 — 修复二轮独立复审发现的资料片 UI 回退链与生产面板延迟键名问题
+
+- **修改内容**：
+  - `MP_QoL_Pack/modules/bugfixes/ui/CityBannerManager_MPPack_Fix.lua`：改为按 `CityBannerManager_BarbarianClansMode.lua`（开启蛮族部落模式时）→ `_Expansion2` → `_Expansion1` → `CityBannerManager.lua` 顺序回退加载，防止跳过蛮族部落营地横幅逻辑。
+  - `MP_QoL_Pack/modules/bugfixes/ui/EspionageChooser_MPPack_Fix.lua`、`EspionageOverview_MPPack_Fix.lua`、`EspionagePopup_MPPack_Fix.lua`：统一改为 `_Expansion2` → `_Expansion1` → 基础脚本回退加载链，保留迭起兴衰/风云变幻扩展间谍界面功能。
+  - `MP_QoL_Pack/modules/perf/ProductionPanel_MPPack_Perf.lua`：修正 `LAZY_LIST_KEYS` 补齐原版 `GetData()` 真实键名（`DistrictItems`/`BuildingItems`/`UnitItems`/`ProjectItems`/`DistrictPurchases`/`BuildingPurchases`/`UnitPurchases`/`Buildings`），在 `ResolveStrayTokens` 中仅跳过条目 `ToolTip` 保持完整延迟求值；新增按 `listIM` 隔离的 `s_imGen` 代际校验防止复用实例时 `inst.Disabled` 串写旧 Tooltip；将 `OnShutdown` 提升为全局函数以支持更高 LoadOrder 的 Mod 链式调用。
+  - `MP_QoL_Pack/modules/perf/UnitPanel_MPPack_Perf.lua` 与 `MP_QoL_Pack/modules/bugfixes/ui/ChooseArtifact_MPPack_Fix.lua`：统一定义全局 `function OnShutdown()` 并注册至 `ContextPtr:SetShutdown(OnShutdown)`。
+  - `MP_QoL_Pack/modules/bugfixes/sql/MPPack_Bugfixes_Base.sql` 与 `Tokugawa.sql`：补充 `DynamicModifiers` 存在性守卫以兼容标准规则集。
+- **修改原因**：响应第二轮独立合并复审发现的 2 项严重问题（资料片/蛮族部落 UI 回退链）、2 项中等问题（生产面板延迟键名与实例代际串写）及 2 项防御性建议。
+- **联机影响**：无新增风险（纯 UI 兼容与 SQL 守卫加固，零联机红线触碰）。
+- **分支 / 提交**：`dev`
+
 ## 2026-12-27 00:55 — 修复 dev 分支独立审核发现的性能优化与 Bug 修复模块问题
 
 - **修改内容**：

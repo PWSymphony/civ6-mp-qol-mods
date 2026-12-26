@@ -4,7 +4,17 @@
 -- Fixes spy assignment chooser showing spies at level 5+ as "Recruit".
 -- ===========================================================================
 
-include("EspionageChooser");
+local MPPack_EspChooserFiles = {
+	"EspionageChooser_Expansion2.lua",
+	"EspionageChooser_Expansion1.lua",
+	"EspionageChooser.lua",
+};
+for _, file in ipairs(MPPack_EspChooserFiles) do
+	include(file);
+	if Initialize ~= nil then
+		break;
+	end
+end
 
 local MPPack_BaseGetSpyRankNameByLevel = GetSpyRankNameByLevel;
 

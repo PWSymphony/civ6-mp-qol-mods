@@ -49,6 +49,7 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
     local s_activeOwnerID:number = -1;
     local s_activeCityID:number = -1;
     local s_populatedItems:table = {};
+    local s_imGen:table = {};
 
     local function RegisterThunk(fn)
         s_nextThunkId = s_nextThunkId + 1;
@@ -178,30 +179,45 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
         return resolved;
     end
 
-    -- Lists whose entries are guaranteed to flow through PopulateList -> PopulateGenericItemData.
-    -- Any stray token outside these standard lists (e.g. CurrentProduction or custom fields)
-    -- is resolved eagerly before GetData() returns so raw \1MPTT:N\2 tokens can never leak.
+    -- Vanilla ProductionPanel.lua GetData() list keys whose item.ToolTip flows
+    -- through PopulateList -> PopulateGenericItemData. Inside these lists, we
+    -- keep item.ToolTip lazy (and recurse into nested item.Buildings) while
+    -- eagerly resolving any stray token on non-ToolTip fields or other keys.
     local LAZY_LIST_KEYS:table = {
-        Buildings = true,
-        Wonders   = true,
-        Districts = true,
-        Units     = true,
-        Projects  = true,
-        Purchases = true,
+        DistrictItems     = true,
+        BuildingItems     = true,
+        UnitItems         = true,
+        ProjectItems      = true,
+        DistrictPurchases = true,
+        BuildingPurchases = true,
+        UnitPurchases     = true,
+        Buildings         = true,
+        Wonders           = true,
+        Districts         = true,
+        Units             = true,
+        Projects          = true,
+        Purchases         = true,
     };
 
-    local function ResolveStrayTokens(tbl, visited)
+    local function ResolveStrayTokens(tbl, visited, inLazyItem)
         if type(tbl) ~= "table" then return; end
         visited = visited or {};
         if visited[tbl] then return; end
         visited[tbl] = true;
         for k, v in pairs(tbl) do
-            if not LAZY_LIST_KEYS[k] then
-                if type(v) == "string" and string.find(v, TOKEN_PREFIX, 1, true) ~= nil then
-                    tbl[k] = ResolveTokenString(v);
-                elseif type(v) == "table" then
-                    ResolveStrayTokens(v, visited);
+            if inLazyItem and k == "ToolTip" then
+                -- Keep item.ToolTip deferred for PopulateList hover resolution.
+            elseif LAZY_LIST_KEYS[k] and type(v) == "table" then
+                visited[v] = true;
+                for _, item in pairs(v) do
+                    if type(item) == "table" then
+                        ResolveStrayTokens(item, visited, true);
+                    end
                 end
+            elseif type(v) == "string" and string.find(v, TOKEN_PREFIX, 1, true) ~= nil then
+                tbl[k] = ResolveTokenString(v);
+            elseif type(v) == "table" then
+                ResolveStrayTokens(v, visited, false);
             end
         end
     end
@@ -271,6 +287,10 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
     -- RegisterMouseEnterCallback to both Button and Disabled container.
     -- =======================================================================
     function PopulateList(data, listMode, listIM)
+        local imKey = listIM or "__default";
+        local myImGen = (s_imGen[imKey] or 0) + 1;
+        s_imGen[imKey] = myImGen;
+
         s_populatedItems = {};
         s_inPopulateList = true;
         local ok, err = pcall(BASE_PopulateList, data, listMode, listIM);
@@ -291,7 +311,7 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
 
             local function onButtonHover()
                 UI.PlaySound("Main_Menu_Mouse_Over");
-                if myGen ~= s_dataGen then return; end
+                if myGen ~= s_dataGen or myImGen ~= s_imGen[imKey] then return; end
                 local tt = ResolveItemTooltip(item);
                 if tt ~= nil then
                     if inst.Button ~= nil then inst.Button:SetToolTipString(tt); end
@@ -300,7 +320,7 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
             end
 
             local function onDisabledHover()
-                if myGen ~= s_dataGen then return; end
+                if myGen ~= s_dataGen or myImGen ~= s_imGen[imKey] then return; end
                 local tt = ResolveItemTooltip(item);
                 if tt ~= nil then
                     if inst.Button ~= nil then inst.Button:SetToolTipString(tt); end
@@ -327,18 +347,20 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
         s_nextThunkId = 0;
         s_lazyThunks = {};
         s_populatedItems = {};
+        s_imGen = {};
         s_activeOwnerID = -1;
         s_activeCityID = -1;
     end
 
     Events.LocalPlayerChanged.Add(ResetLazyState);
 
-    ContextPtr:SetShutdown(function()
+    function OnShutdown()
         Events.LocalPlayerChanged.Remove(ResetLazyState);
         ResetLazyState();
         ToolTipHelper = RealToolTipHelper;
         if BASE_OnShutdown ~= nil then
             BASE_OnShutdown();
         end
-    end);
+    end
+    ContextPtr:SetShutdown(OnShutdown);
 end

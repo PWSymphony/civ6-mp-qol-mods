@@ -4,7 +4,17 @@
 -- Fixes promotion popup showing spies at level 5+ as "Recruit".
 -- ===========================================================================
 
-include("EspionagePopup");
+local MPPack_EspPopupFiles = {
+	"EspionagePopup_Expansion2.lua",
+	"EspionagePopup_Expansion1.lua",
+	"EspionagePopup.lua",
+};
+for _, file in ipairs(MPPack_EspPopupFiles) do
+	include(file);
+	if Initialize ~= nil then
+		break;
+	end
+end
 
 local MPPack_BaseGetSpyRankNameByLevel = GetSpyRankNameByLevel;
 

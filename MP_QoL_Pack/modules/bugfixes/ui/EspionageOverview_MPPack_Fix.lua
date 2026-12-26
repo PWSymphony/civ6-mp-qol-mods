@@ -5,7 +5,17 @@
 -- to LOC_ESPIONAGE_LEVEL_1_NAME ("Recruit") for spies at level 5+.
 -- ===========================================================================
 
-include("EspionageOverview");
+local MPPack_EspOverviewFiles = {
+	"EspionageOverview_Expansion2.lua",
+	"EspionageOverview_Expansion1.lua",
+	"EspionageOverview.lua",
+};
+for _, file in ipairs(MPPack_EspOverviewFiles) do
+	include(file);
+	if Initialize ~= nil then
+		break;
+	end
+end
 
 local MPPack_BaseGetSpyRankNameByLevel = GetSpyRankNameByLevel;
 

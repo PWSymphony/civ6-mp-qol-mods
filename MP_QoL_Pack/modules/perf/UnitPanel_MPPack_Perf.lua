@@ -261,7 +261,7 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
     Events.LocalPlayerChanged.Add(OnMPPackLocalPlayerChanged);
 
     local BASE_OnShutdown = OnShutdown;
-    ContextPtr:SetShutdown(function()
+    function OnShutdown()
         Events.LocalPlayerChanged.Remove(OnMPPackLocalPlayerChanged);
         s_viewGen = s_viewGen + 1;
         s_inGetUnitActions = false;
@@ -273,5 +273,6 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
         if BASE_OnShutdown ~= nil then
             BASE_OnShutdown();
         end
-    end);
+    end
+    ContextPtr:SetShutdown(OnShutdown);
 end
