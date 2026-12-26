@@ -4,6 +4,18 @@
 
 ---
 
+## 2026-12-26 23:28 — 新增跨平台性能优化模块（加载 SQL 索引、存读档缓存、工人/生产面板延迟提示）
+
+- **修改内容**：
+  - 新增 `MP_QoL_Pack/modules/perf/MPPack_Perf_CreateIndexes.sql`（`LoadOrder=-100000`）与 `MPPack_Perf_DropIndexes.sql`（`LoadOrder=100000000`）：参考 MIT 开源项目 `bingyang1132/civ6-performance`，在数据库内容更新事务前为 6 张核心表建立 8 个不改变行序的临时非唯一外键索引，内容更新完成后全部删除，减少多 Mod / 海克斯大乱斗开局与读档时的 SQLite 全表扫描耗时。
+  - 新增 `MP_QoL_Pack/modules/perf/LoadSaveMenu_Shared.lua`：改编自 `bingyang1132/civ6-performance`（基于 1.0.12.74 原版），缓存 `Modding.GetInstalledMods()` 名称表、`CheckRequirements` 与列表排序结果，消除点选存档卡顿并修复缺 Mod 存档点“加载”报 `lIsModCompatible` 空参异常无响应问题；默认静默日志并在 `ACP_OnHide()` 显式调用 `ContextPtr:ClearUpdate()`。
+  - 新增 `MP_QoL_Pack/modules/perf/UnitPanel_MPPack_Perf.lua`：纯增量 `ReplaceUIScript`（`UnitPanel`），在 `GetUnitActionsTable` 遍历改良时将 `UnitManager.CanStartOperation(..., true)` 降级为 `bResults=false` 的轻量判断，将产出预览与红色失败原因延迟到首次鼠标悬停按钮（含推荐按钮）时按需生成并缓存，消除中后期选定建造者/军事工程师卡顿。
+  - 新增 `MP_QoL_Pack/modules/perf/ProductionPanel_MPPack_Perf.lua`：纯增量 `ReplaceUIScript`（`ProductionPanel`），在 `GetData()` 阶段延迟标准单位/建筑/奇观/区域/项目的 `ToolTipHelper` 长文本拼装，在首次悬停按钮或 `Disabled` 遮罩层时按需解析并跨生产/队列页签共享缓存，消除打开城市生产面板卡顿。
+  - 更新 `MP_QoL_Pack/MP_QoL_Pack.modinfo`：注册上述 5 个文件及 `ActionCriteria` 兼容让出规则（检测到 `Civ6 Performance` / `Civ6 Optimization Max` 时自动让出索引与存读档页；检测到 `CQUI` / `和而不同` 时自动让出面板 Hook）。
+- **修改原因**：缓解中后期（尤其是开启海克斯大乱斗及多 Mod 联机时）开局/读档加载慢、点选存档卡顿、选中建造者/军事工程师掉帧以及打开城市生产面板卡顿等高频性能瓶颈。
+- **联机影响**：极低（不改动任何玩法规则与运行期数据库结构；临时索引在加载结束即删，最终数据库表结构与行序与不装完全一致；UI 侧纯本地缓存，零 `GameConfiguration` / `PlayerConfigurations` 写入，不改变存档兼容性；联机房间内仍建议全员更新至同一版本整合包）。
+- **分支 / 提交**：`feat/perf-optimization`
+
 ## 2026-12-26 23:10 — 新增 macOS Steam 创意工坊发布脚本
 
 - **修改内容**：
