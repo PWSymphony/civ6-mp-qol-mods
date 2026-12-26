@@ -9,6 +9,7 @@
 | 目录 / 文件 | 说明 |
 | :--- | :--- |
 | `MP_QoL_Pack/` | **整合包主体**：十一合一联机优化整合包（含海克斯大乱斗联机修复版 + 房主一键跳水，UUID `c8d4f2a1-9e3b-4c7d-a512-6f0e8b3c1d49`，`v1.2`，`AffectsSavedGames=1`） |
+| `assets/workshop_preview.jpg` | Steam 创意工坊 16:9 封面预览图（`1280×720`，`< 1 MB`，发布脚本自动读取） |
 | `scripts/publish_steam.ps1` | Windows Steam 创意工坊发布脚本（支持 `steamcmd` 自动检测/下载、`.modinfo` 完整性校验、离线 ZIP 打包与本地 Mods 目录安装） |
 | `scripts/publish_steam.bat` | `publish_steam.ps1` 的双击/CMD 快捷启动入口（自动绕过 PowerShell ExecutionPolicy） |
 | `Logs/`（已忽略） | 本地联机排障日志目录，已加入 `.gitignore`，不纳入 Git 追踪 |
@@ -160,6 +161,7 @@
      ```
    - **可选参数**：
      - `-PublishedFileId 0`：创建全新创意工坊条目（而非更新 `3863402268`）
-     - `-PreviewFile "C:\path\to\cover.png"`：同时更新封面图（须为 PNG/JPG/GIF 且 `< 1 MB`；不传则保留现有封面，避免 `LegacyCloud` 报错）
+     - `-PreviewFile "C:\path\to\cover.png"`：覆盖默认封面图（默认自动使用 `assets\workshop_preview.jpg`，须为 PNG/JPG/GIF 且 `< 1 MB`）
+     - `-NoPreview`：跳过封面图上传（保留创意工坊现有封面；若遇 `LegacyCloud` 报错可使用此开关，再在网页端手动上传 `assets\workshop_preview.jpg`）
      - `-SyncMetadata`：更新已有条目时，同步用 `MP_QoL_Pack.modinfo` 的中文标题与简介覆盖创意工坊页面文案
      - `-Visibility 0|1|2`：设置可见性（`0` 公开、`1` 仅好友、`2` 隐藏）

@@ -31,6 +31,7 @@ param(
     [string]$Visibility = "",
     [string]$SteamCmdPath = "",
     [switch]$SyncMetadata,
+    [switch]$NoPreview,
     [switch]$PackageZip,
     [switch]$InstallLocal,
     [switch]$SkipUpload,
@@ -53,6 +54,7 @@ $ModDirName = "MP_QoL_Pack"
 $ModSourceDir = Join-Path $RepoRoot $ModDirName
 $ModInfoPath = Join-Path $ModSourceDir "MP_QoL_Pack.modinfo"
 $PublishRoot = Join-Path $RepoRoot "steam_publish"
+$DefaultPreviewFile = Join-Path $RepoRoot "assets\workshop_preview.jpg"
 $StagingContentDir = Join-Path $PublishRoot "content"
 $VdfPath = Join-Path $PublishRoot "workshop.vdf"
 $ExcludedNames = @(".DS_Store", "Thumbs.db", "desktop.ini", ".git")
@@ -283,20 +285,26 @@ if ($SkipUpload -and -not $DryRun) {
 Write-Section "3. 生成 Steam Workshop VDF 配置"
 
 $resolvedPreview = ""
-if (-not [string]::IsNullOrWhiteSpace($PreviewFile)) {
-    if (-not (Test-Path -LiteralPath $PreviewFile)) {
-        throw "封面图文件不存在: $PreviewFile"
+if (-not $NoPreview) {
+    $previewCandidate = $PreviewFile
+    if ([string]::IsNullOrWhiteSpace($previewCandidate) -and (Test-Path -LiteralPath $DefaultPreviewFile)) {
+        $previewCandidate = $DefaultPreviewFile
     }
-    $previewItem = Get-Item -LiteralPath $PreviewFile
-    $ext = $previewItem.Extension.ToLowerInvariant()
-    if ($ext -notin @(".png", ".jpg", ".jpeg", ".gif")) {
-        throw "Steam 创意工坊封面图仅支持 .png / .jpg / .jpeg / .gif，当前为: $ext"
+    if (-not [string]::IsNullOrWhiteSpace($previewCandidate)) {
+        if (-not (Test-Path -LiteralPath $previewCandidate)) {
+            throw "封面图文件不存在: $previewCandidate"
+        }
+        $previewItem = Get-Item -LiteralPath $previewCandidate
+        $ext = $previewItem.Extension.ToLowerInvariant()
+        if ($ext -notin @(".png", ".jpg", ".jpeg", ".gif")) {
+            throw "Steam 创意工坊封面图仅支持 .png / .jpg / .jpeg / .gif，当前为: $ext"
+        }
+        if ($previewItem.Length -gt 1048576) {
+            $sizeMB = [Math]::Round($previewItem.Length / 1048576.0, 2)
+            throw "Steam 创意工坊封面图必须小于 1 MB（当前 ${sizeMB} MB），否则会触发 LegacyCloud/Limit Exceeded 报错。"
+        }
+        $resolvedPreview = $previewItem.FullName
     }
-    if ($previewItem.Length -gt 1048576) {
-        $sizeMB = [Math]::Round($previewItem.Length / 1048576.0, 2)
-        throw "Steam 创意工坊封面图必须小于 1 MB（当前 ${sizeMB} MB），否则会触发 LegacyCloud/Limit Exceeded 报错。"
-    }
-    $resolvedPreview = $previewItem.FullName
 }
 
 $isNewItem = ([string]::IsNullOrWhiteSpace($PublishedFileId) -or $PublishedFileId.Trim() -eq "0")
@@ -405,7 +413,7 @@ if ($exitCode -ne 0) {
     Write-Host "SteamCMD 返回非零退出码 ($exitCode)，上传可能失败。常见排查项：" -ForegroundColor Red
     Write-Host "  1. 首次发布或更新需先同意 Steam 创意工坊法律协议：" -ForegroundColor Yellow
     Write-Host "     https://steamcommunity.com/sharedfiles/workshoplegalagreement" -ForegroundColor Yellow
-    Write-Host "  2. 若报 LegacyCloud / Preview 错误：请勿传大于 1MB 的封面图，或不传 -PreviewFile 并在网页端手动上传封面。" -ForegroundColor Yellow
+    Write-Host "  2. 若报 LegacyCloud / Preview 错误：请加参数 -NoPreview 跳过封面上传，再在创意工坊网页端手动上传 assets\workshop_preview.jpg。" -ForegroundColor Yellow
     Write-Host "  3. 若报 Access Denied / Limit Exceeded：请确认当前 Steam 账号拥有《文明 6》且是 PublishedFileID ($effectivePublishedId) 的作者。" -ForegroundColor Yellow
     Write-Host "  4. 若需创建全新条目，请加参数：-PublishedFileId 0" -ForegroundColor Yellow
     exit $exitCode
