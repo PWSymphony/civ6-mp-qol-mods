@@ -95,6 +95,7 @@ end
 
 -- 刷新按钮可见性
 local function Refresh()
+    if Controls.HaikesiTeleportGrid == nil then return end
     local pUnit = UI.GetHeadSelectedUnit()
     if IsTeleportButtonActive(pUnit) then
         Controls.HaikesiTeleportGrid:SetHide(false)
@@ -167,12 +168,18 @@ local function CancelTeleportMode()
         isTeleportActive = false
         FixTeleUI()
     end
-    Controls.HaikesiTeleportGrid:SetHide(true)
+    if Controls.HaikesiTeleportGrid ~= nil then
+        Controls.HaikesiTeleportGrid:SetHide(true)
+    end
 end
 
+local m_Initialized = false
+
 local function Initialize()
+    if m_Initialized then return end
+    m_Initialized = true
     local pContext = ContextPtr:LookUpControl("/InGame/UnitPanel/StandardActionsStack")
-    if pContext ~= nil then
+    if pContext ~= nil and Controls.HaikesiTeleportGrid ~= nil then
         Controls.HaikesiTeleportGrid:ChangeParent(pContext)
         Controls.HaikesiTeleportButton:RegisterCallback(Mouse.eLClick, OnTeleportButtonClicked)
         Controls.HaikesiTeleportGrid:SetHide(true)
@@ -187,6 +194,7 @@ local function Initialize()
 end
 
 local function OnShutdown()
+    m_Initialized = false
     CancelTeleportMode()
     LuaEvents.WorldInput_WBSelectPlot.Remove(OnSelectPlot)
     Events.InterfaceModeChanged.Remove(OnUIModeChange)
@@ -201,6 +209,13 @@ local function OnShutdown()
     end
 end
 
+local function OnInit(isReload)
+    if isReload then
+        Initialize()
+    end
+end
+
+ContextPtr:SetInitHandler(OnInit)
 ContextPtr:SetShutdown(OnShutdown)
 Events.LoadGameViewStateDone.Add(Initialize)
 print('Haikesi_Teleport Loaded Success.')

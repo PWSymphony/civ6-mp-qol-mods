@@ -261,7 +261,14 @@ function OnShutdown()
     end
 end
 
+function OnInit(isReload)
+    if isReload then
+        AttachLaunchButton();
+    end
+end
+
 function QD_Initialize()
+    ContextPtr:SetInitHandler(OnInit);
     ContextPtr:SetShutdown(OnShutdown);
 
     Events.LoadGameViewStateDone.Add(OnLoadGameViewStateDone);

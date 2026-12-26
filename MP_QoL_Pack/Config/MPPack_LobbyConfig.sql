@@ -1,6 +1,11 @@
 -- ===========================================================================
 -- MP_QoL_Pack FrontEnd Lobby Configuration
--- Allows hosts to optionally toggle Removable Resources & Features (default ON)
+-- Independent host toggles in Advanced Options (all default ON):
+--   1. Harvestable Luxury Resources
+--   2. Harvestable Strategic & Artifact Resources
+--   3. Removable Special Features (Floodplains & Reefs)
 -- ===========================================================================
 INSERT OR IGNORE INTO Parameters(ParameterId, Name, Description, Domain, DefaultValue, ConfigurationGroup, ConfigurationId, GroupId, SortIndex) VALUES
-('MPPACK_ENABLE_HARVESTABLE_RESOURCES', 'LOC_MPPACK_HARVESTABLE_NAME', 'LOC_MPPACK_HARVESTABLE_DESC', 'bool', 1, 'Game', 'MPPACK_ENABLE_HARVESTABLE_RESOURCES', 'AdvancedOptions', 1800);
+('MPPACK_HARVEST_LUXURY',    'LOC_MPPACK_HARVEST_LUXURY_NAME',    'LOC_MPPACK_HARVEST_LUXURY_DESC',    'bool', 1, 'Game', 'MPPACK_HARVEST_LUXURY',    'AdvancedOptions', 1800),
+('MPPACK_HARVEST_STRATEGIC', 'LOC_MPPACK_HARVEST_STRATEGIC_NAME', 'LOC_MPPACK_HARVEST_STRATEGIC_DESC', 'bool', 1, 'Game', 'MPPACK_HARVEST_STRATEGIC', 'AdvancedOptions', 1801),
+('MPPACK_REMOVE_FEATURES',   'LOC_MPPACK_REMOVE_FEATURES_NAME',   'LOC_MPPACK_REMOVE_FEATURES_DESC',   'bool', 1, 'Game', 'MPPACK_REMOVE_FEATURES',   'AdvancedOptions', 1802);

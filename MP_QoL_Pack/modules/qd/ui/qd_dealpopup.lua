@@ -186,6 +186,9 @@ function OnLocalPlayerChanged()
 end
 
 function OnShutdown()
+    if UIManager:IsInPopupQueue(ContextPtr) then
+        UIManager:DequeuePopup(ContextPtr);
+    end
     m_TabButtonIM:ResetInstances();
     Events.InputActionTriggered.Remove(OnInputActionTriggered);
     Events.LocalPlayerTurnEnd.Remove(OnLocalPlayerTurnEnd);

@@ -19,17 +19,41 @@
     <Replace Tag="LOC_MPPACK_DESCRIPTION" Language="zh_Hans_CN">
       <Text>专为文明 6 多人联机深度重写的功能整合包，统一解决联机中频繁触发“重新加载（Desync）”的底层隐患，并针对合并后的跨模块通信做了性能优化。[NEWLINE][NEWLINE]包含功能：[NEWLINE]- 海克斯大乱斗 V1.0.3（修复开启 AI 海克斯时 pairs() 乱序挂载导致的 DynamicModifier 跨端失步与连环重载，补全传送与入口按钮重载清理）[NEWLINE]- 房主一键跳水（联机 Esc 菜单直接更换地图与游戏随机种子重开新图，保留房间全部设定，房主加载完成后自动同步所有客机，无需退房重建）[NEWLINE]- 快捷交易（纯 UI 架构、顶部红点角标提示、加固异步外交状态机）[NEWLINE]- 详细地图钉（纯本地内存产出计算，彻底移除高频 PlayerConfigurations 联机广播）[NEWLINE]- 更多滤镜（零数据库写入、零配置篡改、事件驱动小地图面板协同）[NEWLINE]- 更好报告界面 + 扩展政策卡（零局内改库、修复联机客机硬编码 0 号玩家 Bug、直连 RMA）[NEWLINE]- 工人劳动力查看助手[NEWLINE]- 建造与已建区域/奇观辐射范围显示（共享范围缓存引擎，零空闲轮询）[NEWLINE]- 大地图区域图标显示[NEWLINE]- 可收获全资源与移除泛滥平原/礁石（可在建房高级选项中一键开关，默认开启）</Text>
     </Replace>
-    <Replace Tag="LOC_MPPACK_HARVESTABLE_NAME" Language="en_US">
-      <Text>Removable Resources &amp; Features</Text>
+    <Replace Tag="LOC_MPPACK_HARVEST_LUXURY_NAME" Language="en_US">
+      <Text>Harvestable Luxury Resources</Text>
     </Replace>
-    <Replace Tag="LOC_MPPACK_HARVESTABLE_NAME" Language="zh_Hans_CN">
-      <Text>可收获全资源与移除泛滥平原/礁石</Text>
+    <Replace Tag="LOC_MPPACK_HARVEST_LUXURY_NAME" Language="zh_Hans_CN">
+      <Text>可收获奢侈品资源</Text>
     </Replace>
-    <Replace Tag="LOC_MPPACK_HARVESTABLE_DESC" Language="en_US">
-      <Text>Allow harvesting all bonus, luxury, strategic, and artifact resources, and removing Floodplains and Reefs upon researching Engineering.</Text>
+    <Replace Tag="LOC_MPPACK_HARVEST_LUXURY_DESC" Language="en_US">
+      <Text>Allow Builders to harvest Luxury resources after researching their improvement technology (Irrigation for Plantations, Mining for Mines/Quarries, Animal Husbandry for Camps, Sailing for Sea resources).</Text>
     </Replace>
-    <Replace Tag="LOC_MPPACK_HARVESTABLE_DESC" Language="zh_Hans_CN">
-      <Text>允许收获全部加成、奢侈、战略与文物资源，并在研发工程学后允许移除泛滥平原与礁石。</Text>
+    <Replace Tag="LOC_MPPACK_HARVEST_LUXURY_DESC" Language="zh_Hans_CN">
+      <Text>允许工人收获奢侈品资源（需先研发对应改良科技：种植园类需灌溉、矿山/采石场类需采矿、营地类需畜牧业、海上类需航海术，且地块未建造改良）。</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_HARVEST_STRATEGIC_NAME" Language="en_US">
+      <Text>Harvestable Strategic &amp; Artifact Resources</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_HARVEST_STRATEGIC_NAME" Language="zh_Hans_CN">
+      <Text>可收获战略资源与文物</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_HARVEST_STRATEGIC_DESC" Language="en_US">
+      <Text>Allow Builders to harvest revealed Strategic resources for Production (scaled by era) and Artifact sites for Culture after researching the corresponding improvement technology.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_HARVEST_STRATEGIC_DESC" Language="zh_Hans_CN">
+      <Text>允许工人收获已显示的战略资源（按时代提供生产力）以及古迹/沉船文物（提供文化值），需研发对应改良科技。</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMOVE_FEATURES_NAME" Language="en_US">
+      <Text>Removable Special Features (Floodplains &amp; Reefs)</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMOVE_FEATURES_NAME" Language="zh_Hans_CN">
+      <Text>可移除特殊地貌（泛滥平原、礁石）</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMOVE_FEATURES_DESC" Language="en_US">
+      <Text>Allow Builders to remove Floodplains (Desert, Grassland, Plains) and Reefs upon researching Engineering.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMOVE_FEATURES_DESC" Language="zh_Hans_CN">
+      <Text>允许工人在研发「工程学」后移除泛滥平原（沙漠、草原、平原）与礁石。</Text>
     </Replace>
 
     <!-- Multiplayer Quick Remap (Host Streamlined Edition) -->

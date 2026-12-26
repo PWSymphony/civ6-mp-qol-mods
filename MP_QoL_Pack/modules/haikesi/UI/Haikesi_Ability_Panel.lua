@@ -305,7 +305,10 @@ function OnLocalPlayerChanged()
     Close()
 end
 
+local m_Initialized = false
+
 function OnShutdown()
+    m_Initialized = false
     Events.LoadScreenClose.Remove(Haikesi_AbilityPanel_Initialize)
     Events.LocalPlayerChanged.Remove(OnLocalPlayerChanged)
     LuaEvents.Haikesi_OpenAbilityPanel.Remove(OnToggle_AbilityPanel)
@@ -318,17 +321,11 @@ function OnShutdown()
     end
 end
 
-function OnInit(isReload)
-    -- 严禁在热重载时无条件 Open()，避免未选择评荐的玩家在 UI 重载时越权弹窗
-    if isReload then
-        ContextPtr:SetHide(true)
-    end
-end
-
 function Haikesi_AbilityPanel_Initialize()
+    if m_Initialized then return end
+    m_Initialized = true
     print("[Haikesi AbilityPanel] Initialize 执行")
     ContextPtr:SetHide(true)
-    ContextPtr:SetInitHandler(OnInit)
     ContextPtr:SetInputHandler(OnInputHandler, true)
     ContextPtr:SetShowHandler(OnShow)
     ContextPtr:SetHideHandler(DestroyCAIDialog)
@@ -346,5 +343,15 @@ function Haikesi_AbilityPanel_Initialize()
     print("[Haikesi AbilityPanel] 已注册 LuaEvents.Haikesi_OpenAbilityPanel + SetShowHandler")
 end
 
+function OnInit(isReload)
+    -- 严禁在热重载时无条件 Open()，避免未选择评荐的玩家在 UI 重载时越权弹窗；
+    -- 但必须重新执行初始化以恢复事件监听，防止 UI 热重载后无法再打开能力窗。
+    if isReload then
+        Haikesi_AbilityPanel_Initialize()
+        ContextPtr:SetHide(true)
+    end
+end
+
+ContextPtr:SetInitHandler(OnInit)
 ContextPtr:SetShutdown(OnShutdown)
 Events.LoadScreenClose.Add(Haikesi_AbilityPanel_Initialize)

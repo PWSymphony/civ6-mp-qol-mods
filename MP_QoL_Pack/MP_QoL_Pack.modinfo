@@ -38,10 +38,24 @@
     <Criteria id="Expansion2">
       <GameCoreInUse>Expansion2</GameCoreInUse>
     </Criteria>
-    <Criteria id="EnableHarvestableResources">
+    <Criteria id="EnableHarvestLuxury">
       <ConfigurationValueMatches>
         <Group>Game</Group>
-        <ConfigurationId>MPPACK_ENABLE_HARVESTABLE_RESOURCES</ConfigurationId>
+        <ConfigurationId>MPPACK_HARVEST_LUXURY</ConfigurationId>
+        <Value>1</Value>
+      </ConfigurationValueMatches>
+    </Criteria>
+    <Criteria id="EnableHarvestStrategic">
+      <ConfigurationValueMatches>
+        <Group>Game</Group>
+        <ConfigurationId>MPPACK_HARVEST_STRATEGIC</ConfigurationId>
+        <Value>1</Value>
+      </ConfigurationValueMatches>
+    </Criteria>
+    <Criteria id="EnableRemoveFeatures">
+      <ConfigurationValueMatches>
+        <Group>Game</Group>
+        <ConfigurationId>MPPACK_REMOVE_FEATURES</ConfigurationId>
         <Value>1</Value>
       </ConfigurationValueMatches>
     </Criteria>
@@ -110,11 +124,25 @@
     <!-- ================================================================ -->
     <!-- Gameplay Database (Harvestable Resources & Haikesi)              -->
     <!-- ================================================================ -->
-    <UpdateDatabase id="MPPack_HarvestableResources" criteria="EnableHarvestableResources">
+    <UpdateDatabase id="MPPack_Harvest_Luxury" criteria="EnableHarvestLuxury">
       <Properties>
-        <LoadOrder>9000</LoadOrder>
+        <LoadOrder>9001</LoadOrder>
       </Properties>
-      <File>modules/harvestable/TCHarvestableResources.sql</File>
+      <File>modules/harvestable/MPPack_Harvest_Luxury.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Harvest_Strategic" criteria="EnableHarvestStrategic">
+      <Properties>
+        <LoadOrder>9002</LoadOrder>
+      </Properties>
+      <File>modules/harvestable/MPPack_Harvest_Strategic.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Remove_Features" criteria="EnableRemoveFeatures">
+      <Properties>
+        <LoadOrder>9003</LoadOrder>
+      </Properties>
+      <File>modules/harvestable/MPPack_Remove_Features.sql</File>
     </UpdateDatabase>
 
     <UpdateArt id="MPPack_Haikesi_Art">
@@ -686,8 +714,10 @@
     <!-- Extended Policy Cards -->
     <File>modules/epc/GovernmentScreen.xml</File>
     <File>modules/epc/GovernmentScreen_EPC.lua</File>
-    <!-- Harvestable Resources -->
-    <File>modules/harvestable/TCHarvestableResources.sql</File>
+    <!-- Harvestable Resources & Removable Features (3 independent lobby toggles) -->
+    <File>modules/harvestable/MPPack_Harvest_Luxury.sql</File>
+    <File>modules/harvestable/MPPack_Harvest_Strategic.sql</File>
+    <File>modules/harvestable/MPPack_Remove_Features.sql</File>
     <!-- More Lenses -->
     <File>modules/more_lenses/Base/Assets/UI/Panels/modallenspanel.lua</File>
     <File>modules/more_lenses/Base/Assets/UI/Panels/modallenspanel.xml</File>

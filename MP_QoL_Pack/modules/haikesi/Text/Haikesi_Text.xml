@@ -3876,5 +3876,92 @@
         <Replace Tag="LOC_ABILITY_NW_BLADEWALTZ_ENEMY_COMBAT_DESCRIPTION" Language="en_US">
             <Text>+2 [ICON_Strength] Combat Strength while in enemy territory.</Text>
         </Replace>
+
+        <!-- 补全原版海克斯缺失的 13 项本地化文案（中英文） -->
+        <!-- 区域相邻加成说明 -->
+        <Replace Tag="LOC_HAIKESI_OPPIDUM_HILLS_ADJACENCY" Language="zh_Hans_CN">
+            <Text>+{1_num} [ICON_Production] 生产力来自相邻丘陵（海克斯）。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_OPPIDUM_HILLS_ADJACENCY" Language="en_US">
+            <Text>+{1_num} [ICON_Production] Production from adjacent Hills (Hextech).</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RANSHEN_DISTRICT" Language="zh_Hans_CN">
+            <Text>+{1_num} [ICON_Science] 科技值来自相邻单元格（然神の智慧）。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RANSHEN_DISTRICT" Language="en_US">
+            <Text>+{1_num} [ICON_Science] Science from adjacent tiles (Ranshen's Wisdom).</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_SANCTUARY_DISTRICT" Language="zh_Hans_CN">
+            <Text>+{1_num} [ICON_Faith] 信仰值来自相邻单元格（海克斯）。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_SANCTUARY_DISTRICT" Language="en_US">
+            <Text>+{1_num} [ICON_Faith] Faith from adjacent tiles (Hextech).</Text>
+        </Replace>
+
+        <!-- 进贡面板空态提示 -->
+        <Replace Tag="LOC_HAIKESI_TRIBUTE_EMPTY" Language="zh_Hans_CN">
+            <Text>当前对局外已无可选的未登场城邦。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_TRIBUTE_EMPTY" Language="en_US">
+            <Text>No unused City-States are available outside the current match.</Text>
+        </Replace>
+
+        <!-- AI 专属海克斯：赠建筑（粮仓 / 纪念碑 / 水磨） -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_GRANARY_NAME" Language="zh_Hans_CN">
+            <Text>回响施放·粮仓</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_GRANARY_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>现有及之后建立的所有城市永久获得粮仓。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_GRANARY_FLAVOR" Language="zh_Hans_CN">
+            <Text>一呼既出，回声自应。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_GRANARY_NAME" Language="en_US">
+            <Text>Echo Cast: Granary</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_GRANARY_DESCRIPTION" Language="en_US">
+            <Text>All current and future cities permanently receive a Granary.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_GRANARY_FLAVOR" Language="en_US">
+            <Text>One call goes out, and the echo answers of itself.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_MONUMENT_NAME" Language="zh_Hans_CN">
+            <Text>回响施放·纪念碑</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_MONUMENT_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>现有及之后建立的所有城市永久获得纪念碑。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_MONUMENT_FLAVOR" Language="zh_Hans_CN">
+            <Text>一呼既出，回声自应。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_MONUMENT_NAME" Language="en_US">
+            <Text>Echo Cast: Monument</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_MONUMENT_DESCRIPTION" Language="en_US">
+            <Text>All current and future cities permanently receive a Monument.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_MONUMENT_FLAVOR" Language="en_US">
+            <Text>One call goes out, and the echo answers of itself.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_WATER_MILL_NAME" Language="zh_Hans_CN">
+            <Text>回响施放·水磨</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_WATER_MILL_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>现有及之后建立的所有城市永久获得水磨。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_WATER_MILL_FLAVOR" Language="zh_Hans_CN">
+            <Text>一呼既出，回声自应。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_WATER_MILL_NAME" Language="en_US">
+            <Text>Echo Cast: Water Mill</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_WATER_MILL_DESCRIPTION" Language="en_US">
+            <Text>All current and future cities permanently receive a Water Mill.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_AI_ECHO_WATER_MILL_FLAVOR" Language="en_US">
+            <Text>One call goes out, and the echo answers of itself.</Text>
+        </Replace>
     </LocalizedText>
 </GameData>

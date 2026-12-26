@@ -6,6 +6,7 @@
 -- ===========================================================================
 
 local files = {
+    "Expansion1_InGameTopOptionsMenu.lua",
     "InGameTopOptionsMenu_Expansion2.lua",
     "InGameTopOptionsMenu_Expansion1.lua",
     "InGameTopOptionsMenu.lua",
