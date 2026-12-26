@@ -9,6 +9,7 @@ include("qd_utils");
 local MAX_TT_LINES = 5;
 
 local m_LaunchButtonInstance = {};
+local m_LaunchPinInstance = {};
 local m_IsButtonAttached = false;
 local m_BadgeEnabled = true;
 
@@ -29,7 +30,7 @@ function AttachLaunchButton()
     m_LaunchButtonInstance.LaunchItemButton:RegisterCallback(Mouse.eLClick, ToggleDealPopup);
     m_LaunchButtonInstance.LaunchItemIcon:SetTexture(IconManager:FindIconAtlas("ICON_NOTIFICATION_QUICK_DEAL", 36));
 
-    ContextPtr:BuildInstanceForControl("LaunchBarPinInstance", {}, buttonStack);
+    ContextPtr:BuildInstanceForControl("LaunchBarPinInstance", m_LaunchPinInstance, buttonStack);
 
     buttonStack:CalculateSize();
 
@@ -243,6 +244,21 @@ function OnShutdown()
     Events.LocalPlayerChanged.Remove(OnLocalPlayerChanged);
     LuaEvents.QDDealPopup_Opened.Remove(OnDealPopupOpened);
     LuaEvents.QD_SetBadgeEnabled.Remove(OnSetBadgeEnabled);
+    if m_IsButtonAttached then
+        local buttonStack = ContextPtr:LookUpControl("/InGame/LaunchBar/ButtonStack");
+        if buttonStack ~= nil then
+            if m_LaunchButtonInstance and m_LaunchButtonInstance.LaunchItemButton then
+                buttonStack:DestroyChild(m_LaunchButtonInstance.LaunchItemButton);
+            end
+            if m_LaunchPinInstance and m_LaunchPinInstance.Pin then
+                buttonStack:DestroyChild(m_LaunchPinInstance.Pin);
+            end
+            buttonStack:CalculateSize();
+        end
+        m_LaunchButtonInstance = {};
+        m_LaunchPinInstance = {};
+        m_IsButtonAttached = false;
+    end
 end
 
 function QD_Initialize()

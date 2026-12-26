@@ -64,6 +64,16 @@ local AI_RELIC_TYPES = {
 }
 
 -- 为指定 AI 玩家随机选一个其未选过的 AI 专属海克斯（UI 端 math.random，房主决定后经 EXECUTE_SCRIPT 下发）
+local function GetAIRelicDispatcherPlayerID()
+    for id = 0, 63 do
+        local p = Players[id]
+        if p ~= nil and p:IsHuman() and p:IsAlive() then
+            return id
+        end
+    end
+    return -1
+end
+
 local function PickAIRandomRelic(pAI)
     local selected = {}
     local count = tonumber(pAI:GetProperty(HAIKESI_RELIC_COUNT_KEY) or 0) or 0
@@ -308,6 +318,7 @@ local m_CurrentAugments = {}      -- { [1]=augData, [2]=augData, [3]=augData }
 local m_RerollCount = {0, 0, 0}  -- 每张卡已重Roll次数
 local m_SkippedTypes = {}       -- 本轮内已略过（被刷新掉）的海克斯 Type → true
 local m_PendingResume = false   -- ESC 跳过后标记：重进时恢复本轮牌面与刷新配额（防洗牌 exploit）
+local m_CurrentPickIsQuantum = false -- 本轮选择是否由量子计算触发（确认时原子扣减，且不占常规次数/不发AI卡）
 local m_SuppressReopen = false
 local OnTogglePanel
 local Open
@@ -527,6 +538,9 @@ local function OnConfirm()
     local param = {}
     param['OnStart'] = 'HaikesiSelectRelic'
     param['RelicType'] = aug.Type
+    if m_CurrentPickIsQuantum then
+        param['IsQuantumPick'] = true
+    end
 
     -- DOUBLEEXISTENCERUNE 手快全拿：把另外两张卡的海克斯一并下发
     if aug.Type == 'DOUBLEEXISTENCERUNE' then
@@ -557,10 +571,12 @@ local function OnConfirm()
         end
     end
 
-    -- PVE + AI 海克斯开关开：仅房主(Player0)为所有 AI 各选 1 个 AI 专属海克斯
-    -- 房主 UI 端 math.random 决定后，经 param.AIChoices = { [aiID] = relicType } 下发
-    -- 服务端校验合法性 + 未选过；非房主玩家不携带 AIChoices（避免重复触发）
-    if Game.GetLocalPlayer() == 0 and (GameConfiguration.GetValue('NW_HAIKESI_AI_RELIC') or false) then
+    -- PVE + AI 海克斯开关开：仅由确定性首位存活人类玩家（通常为房主 Player0）在常规回合选牌时下发 AI 海克斯
+    -- 量子计算触发的个人额外选择不携带 AIChoices，避免额外送 AI 海克斯
+    local localPlayerIDForAI = Game.GetLocalPlayer()
+    if (not m_CurrentPickIsQuantum)
+        and localPlayerIDForAI == GetAIRelicDispatcherPlayerID()
+        and (GameConfiguration.GetValue('NW_HAIKESI_AI_RELIC') or false) then
         local aiChoices = {}
         for _, pAI in ipairs(PlayerManager.GetAliveMajors()) do
             if not pAI:IsHuman() and not pAI:IsBarbarian() then
@@ -572,11 +588,11 @@ local function OnConfirm()
         end
         if next(aiChoices) ~= nil then
             param['AIChoices'] = aiChoices
-            print("[Haikesi] 房主下发 AI 海克斯选择")
+            print("[Haikesi] 房主/调度玩家下发 AI 海克斯选择")
         end
     end
 
-    UI.RequestPlayerOperation(Game.GetLocalPlayer(), PlayerOperations.EXECUTE_SCRIPT, param)
+    UI.RequestPlayerOperation(localPlayerIDForAI, PlayerOperations.EXECUTE_SCRIPT, param)
 
     LuaEvents.Haikesi_ClearPendingSelection()
     UI.PlaySound("Confirm_Dedication")
@@ -611,6 +627,7 @@ local function OnConfirm()
     m_RerollCount = {0, 0, 0}
     m_SkippedTypes = {}
     m_PendingResume = false
+    m_CurrentPickIsQuantum = false
 
     -- 海克斯面板关闭后再弹能力窗（避免同帧双弹窗冲突）
     if shouldOpenAbilityPanel then
@@ -969,20 +986,39 @@ function OnPlayerTurnActivated(playerID, isFirst)
     if not regularTrigger and not quantumTrigger then return end
 
     if ContextPtr:IsHidden() then
-        if quantumTrigger and not regularTrigger then
-            -- UI 端不可直接 SetProperty（代理对象无写方法），改走服务端 EXECUTE_SCRIPT
-            local param = {}
-            param['OnStart'] = 'HaikesiConsumeQuantum'
-            param['PlayerID'] = playerID
-            UI.RequestPlayerOperation(Game.GetLocalPlayer(), PlayerOperations.EXECUTE_SCRIPT, param)
-            print("[Haikesi] ★ 量子计算触发 — 请求消费一次海克斯选择机会 (剩余 " .. (quantumPending - 1) .. ")")
+        -- 仅在开启新一轮（非恢复 ESC 挂起牌面）时标记本轮是否属于量子计算额外机会；
+        -- 不在此处提前扣减 PROP_NW_HAIKESI_QUANTUM，改为确认选牌时由服务端原子扣减，防重载丢失机会。
+        if not m_PendingResume then
+            m_CurrentPickIsQuantum = (quantumTrigger and not regularTrigger)
         end
         m_SuppressReopen = false
-        print("[Haikesi] ★ 回合触发 → OnTogglePanel (模式=" .. mode .. ", 回合=" .. turn .. ")")
+        print("[Haikesi] ★ 回合触发 → OnTogglePanel (模式=" .. mode .. ", 回合=" .. turn .. ", 量子=" .. tostring(m_CurrentPickIsQuantum) .. ")")
         OnTogglePanel()
     else
         print("[Haikesi] 回合触发跳过 — 面板已打开")
     end
+end
+
+local function OnLocalPlayerChanged()
+    if not ContextPtr:IsHidden() then
+        Close()
+    end
+    m_SelectedIndex = -1
+    m_CurrentAugments = {}
+    m_RerollCount = {0, 0, 0}
+    m_SkippedTypes = {}
+    m_PendingResume = false
+    m_CurrentPickIsQuantum = false
+    m_SuppressReopen = false
+    m_IsOpening = false
+    DestroyCAIDialog()
+end
+
+local function OnShutdown()
+    LuaEvents.Haikesi_TogglePanel.Remove(OnTogglePanel)
+    Events.PlayerTurnActivated.Remove(OnPlayerTurnActivated)
+    Events.LocalPlayerChanged.Remove(OnLocalPlayerChanged)
+    DestroyCAIDialog()
 end
 -- ===========================================================================
 -- 初始化
@@ -992,6 +1028,7 @@ local function Initialize()
 
     ContextPtr:SetInputHandler(OnInputHandler, true)
     ContextPtr:SetHideHandler(DestroyCAIDialog)
+    ContextPtr:SetShutdown(OnShutdown)
 
     -- 三卡点击 → 选中
     for i = 1, 3 do
@@ -1013,8 +1050,9 @@ local function Initialize()
     -- 对外暴露面板开关
     LuaEvents.Haikesi_TogglePanel.Add(OnTogglePanel)
 
-    -- DEBUG: 开局触发
+    -- 回合与玩家切换监听
     Events.PlayerTurnActivated.Add(OnPlayerTurnActivated)
+    Events.LocalPlayerChanged.Add(OnLocalPlayerChanged)
 
     -- 预构建棱彩池并打印统计
     local pool = BuildAugmentPool()
@@ -1023,8 +1061,7 @@ end
 
 function OnInit(isReload)
     if isReload then
-        LuaEvents.Haikesi_TogglePanel.Remove(OnTogglePanel)
-        Events.PlayerTurnActivated.Remove(OnPlayerTurnActivated)
+        OnShutdown()
     end
     Initialize()
 end

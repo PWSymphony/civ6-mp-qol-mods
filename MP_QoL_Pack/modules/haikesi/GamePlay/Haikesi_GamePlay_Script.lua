@@ -278,6 +278,18 @@ local AI_RELIC_TYPES = {
 local AI_RELIC_TYPE_SET = {}
 for _, t in ipairs(AI_RELIC_TYPES) do AI_RELIC_TYPE_SET[t] = true end
 
+-- 确定性选取负责下发 AI 海克斯的人类玩家 ID（0..63 中首位存活人类，与 UI 端算法 100% 一致）
+-- 避免硬编码 iPlayer == 0（房主不在 0 号位或 0 号玩家阵亡/断线时 AI 停止获益）
+local function GetAIRelicDispatcherPlayerID()
+    for id = 0, 63 do
+        local p = Players[id]
+        if p ~= nil and p:IsHuman() and p:IsAlive() then
+            return id
+        end
+    end
+    return -1
+end
+
 function HaikesiSelectRelic(iPlayer, param)
     if param == nil or param.RelicType == nil then
         print("[Haikesi GamePlay] invalid HaikesiSelectRelic param")
@@ -289,6 +301,15 @@ function HaikesiSelectRelic(iPlayer, param)
         return
     end
     local relicType = param.RelicType
+
+    -- 量子计算额外选择：确认选牌时才原子扣减 PROP_NW_HAIKESI_QUANTUM（防止未确认前重载丢失机会）
+    if param.IsQuantumPick == true then
+        local qCount = tonumber(pPlayer:GetProperty(QUANTUM_PROP_KEY) or 0) or 0
+        if qCount > 0 then
+            pPlayer:SetProperty(QUANTUM_PROP_KEY, qCount - 1)
+            print("[Haikesi GamePlay] 量子计算 玩家" .. iPlayer .. " 确认消费一次机会（剩余 " .. (qCount - 1) .. "）")
+        end
+    end
 
     if not ApplyRelicToPlayer(iPlayer, relicType, true) then
         return
@@ -321,13 +342,11 @@ function HaikesiSelectRelic(iPlayer, param)
         end
     end
 
-    -- PVE + AI 海克斯开关开：仅房主(Player0)请求时，处理其下发的 AI 海克斯选择
-    -- 房主 UI 端为每个 AI 随机选一个未选过的 AI 专属海克斯，经 param.AIChoices = { [aiID] = relicType } 下发
-    -- 服务端仅做校验：relicType 必须属于 AI 池 + 该 AI 未选过，拒绝非法/重复
-    -- 【联机确定性修复】严禁使用 pairs(param.AIChoices)！不同客户端 Lua 哈希表遍历顺序不同，
-    -- 会导致 AttachModifierByID 生成的 DynamicModifier 自增 ID 跨端错位并引发连续重载(Desync)。
-    -- 改为严格按 aiID = 0..63 升序遍历，确保房主与所有客机挂载顺序 100% 一致。
-    if iPlayer == 0 and pPlayer:IsHuman()
+    -- PVE + AI 海克斯开关开：仅由确定性首位存活人类玩家（通常为房主 Player0）在常规回合选牌时下发 AI 海克斯
+    -- 量子计算触发的个人额外选择不向 AI 重复发卡；严格按 aiID = 0..63 升序遍历确保 DynamicModifier ID 跨端一致
+    local aiDispatcherID = GetAIRelicDispatcherPlayerID()
+    if iPlayer == aiDispatcherID and pPlayer:IsHuman()
+        and param.IsQuantumPick ~= true
         and (GameConfiguration.GetValue('NW_HAIKESI_AI_RELIC') or false)
         and param.AIChoices ~= nil then
         for aiID = 0, 63 do
@@ -422,7 +441,7 @@ function Haikesi_ApplyLuaEffect(iPlayer, relicType)
 
     -- ==============================
     -- CIRCLEOFDEATH 死亡之环
-    -- 删除首都7环内全部非己方单位；删除首都9环外全部己方单位
+    -- 删除首都10环及以内全部非己方单位；删除首都15环以外全部己方单位（与中英文文案一致）
     -- ==============================
     if relicType == 'CIRCLEOFDEATHRUNE' then
         local pCapital = pPlayer:GetCities():GetCapitalCity()
@@ -433,7 +452,7 @@ function Haikesi_ApplyLuaEffect(iPlayer, relicType)
         local capX, capY = pCapital:GetX(), pCapital:GetY()
         local unitsToKill = {}
 
-        -- 非己方单位（含蛮族、城邦、其他文明）：首都 7 环以内
+        -- 非己方单位（含蛮族、城邦、其他文明）：首都 10 环以内
         for iOtherID = 0, 63 do
             if iOtherID ~= iPlayer then
                 local pOther = Players[iOtherID]
@@ -441,7 +460,7 @@ function Haikesi_ApplyLuaEffect(iPlayer, relicType)
                     local units = pOther:GetUnits()
                     if units ~= nil then
                         for _, unit in units:Members() do
-                            if unit and Map.GetPlotDistance(capX, capY, unit:GetX(), unit:GetY()) <= 7 then
+                            if unit and Map.GetPlotDistance(capX, capY, unit:GetX(), unit:GetY()) <= 10 then
                                 table.insert(unitsToKill, unit)
                             end
                         end
@@ -450,11 +469,11 @@ function Haikesi_ApplyLuaEffect(iPlayer, relicType)
             end
         end
 
-        -- 己方单位：首都 9 环以外
+        -- 己方单位：首都 15 环以外
         local myUnits = pPlayer:GetUnits()
         if myUnits ~= nil then
             for _, unit in myUnits:Members() do
-                if unit and Map.GetPlotDistance(capX, capY, unit:GetX(), unit:GetY()) > 9 then
+                if unit and Map.GetPlotDistance(capX, capY, unit:GetX(), unit:GetY()) > 15 then
                     table.insert(unitsToKill, unit)
                 end
             end
@@ -535,10 +554,19 @@ function Haikesi_ApplyLuaEffect(iPlayer, relicType)
     end
 
     -- ==============================
-    -- QUANTUMCOMPUTINGRUNE 量子计算：每回合 3% 选择机会由 Haikesi_OnPlayerTurnStarted 处理
+    -- QUANTUMCOMPUTINGRUNE 量子计算：每回合 10% 选择机会由 Haikesi_OnPlayerTurnStarted 处理
     -- ==============================
     if relicType == 'QUANTUMCOMPUTINGRUNE' then
-        print("[Haikesi GamePlay] QUANTUM 玩家" .. iPlayer .. " 量子计算已启用（每回合 3% 选择机会）")
+        print("[Haikesi GamePlay] QUANTUM 玩家" .. iPlayer .. " 量子计算已启用（每回合 10% 选择机会）")
+        return
+    end
+
+    -- ==============================
+    -- TELEPORTATIONRUNE 海克斯传送阵：市中心传送由 Haikesi_Teleport UI + NW_Haikesi_Teleport 处理
+    -- 显式 return 避免落入下方占位补偿分支误发 100 金币
+    -- ==============================
+    if relicType == 'TELEPORTATIONRUNE' then
+        print("[Haikesi GamePlay] TELEPORTATION 玩家" .. iPlayer .. " 海克斯传送阵已启用")
         return
     end
 
@@ -610,8 +638,15 @@ function Haikesi_SelectTribute(iPlayer, param)
         return
     end
 
-    -- 泛型取该城邦的专属 trait（CivilizationLeaders → LeaderTraits）
-    -- 拆成两趟顺序遍历：只读本行字段、不嵌套迭代，避免行字段读取受迭代状态影响
+    -- 泛型取该城邦的专属 trait（跳过 6 个城邦类型通用 trait，缺失时按命名约定兜底）
+    local GENERIC_MINOR_TRAITS = {
+        MINOR_CIV_SCIENTIFIC_TRAIT = true,
+        MINOR_CIV_RELIGIOUS_TRAIT = true,
+        MINOR_CIV_TRADE_TRAIT = true,
+        MINOR_CIV_CULTURAL_TRAIT = true,
+        MINOR_CIV_MILITARISTIC_TRAIT = true,
+        MINOR_CIV_INDUSTRIAL_TRAIT = true,
+    }
     local leaderType = nil
     for row in GameInfo.CivilizationLeaders() do
         local rowLeaderType, rowCivType = row.LeaderType, row.CivilizationType
@@ -624,9 +659,18 @@ function Haikesi_SelectTribute(iPlayer, param)
     if leaderType ~= nil then
         for row in GameInfo.LeaderTraits() do
             local lt, tt = row.LeaderType, row.TraitType
-            if lt == leaderType then
+            if lt == leaderType and tt ~= nil and not GENERIC_MINOR_TRAITS[tt] then
                 traitType = tt
                 break
+            end
+        end
+    end
+    if traitType == nil then
+        local suffix = string.match(civType, '^CIVILIZATION_(.+)$')
+        if suffix ~= nil then
+            local candidate = 'MINOR_CIV_' .. suffix .. '_TRAIT'
+            if GameInfo.Traits[candidate] ~= nil then
+                traitType = candidate
             end
         end
     end
@@ -638,13 +682,17 @@ function Haikesi_SelectTribute(iPlayer, param)
     -- Attach 该 trait 的内层"真正效果"副本（SQL 预生成映射 NW_HAIKESI_TRIBUTE_EFFECTS，
     -- 参照 Team PVP 亚历山大：只挂真正效果、不挂 ALL_PLAYERS_ATTACH 顶层包装）
     local attached = 0
-    for row in GameInfo.NW_HAIKESI_TRIBUTE_EFFECTS() do
-        if row.TraitType == traitType then
-            if GameInfo.Modifiers[row.ModifierId] ~= nil then
-                pPlayer:AttachModifierByID(row.ModifierId)
-                attached = attached + 1
+    if GameInfo.NW_HAIKESI_TRIBUTE_EFFECTS ~= nil then
+        for row in GameInfo.NW_HAIKESI_TRIBUTE_EFFECTS() do
+            if row.TraitType == traitType then
+                if GameInfo.Modifiers[row.ModifierId] ~= nil then
+                    pPlayer:AttachModifierByID(row.ModifierId)
+                    attached = attached + 1
+                end
             end
         end
+    else
+        print("[Haikesi GamePlay] 警告: NW_HAIKESI_TRIBUTE_EFFECTS 表未定义")
     end
     print("[Haikesi GamePlay] TRIBUTE 玩家" .. iPlayer .. " 进贡城邦 " .. civType .. "（attached " .. attached .. " modifiers）")
 
@@ -674,8 +722,13 @@ end
 -- UI 端选定合法目标地块后经 EXECUTE_SCRIPT 下发；服务端 PlaceUnit 后清空移动力（传送全消耗）
 -- （参考 Amphoreus 缇宝 NW_Teleport 写法）
 function NW_Haikesi_Teleport(iPlayerID, params)
-    local pUnit = Players[iPlayerID]:GetUnits():FindID(params.iUnit)
-    local pPlot = Map.GetPlotByIndex(params.iPlot)
+    if params == nil or Players[iPlayerID] == nil then
+        print("[Haikesi GamePlay] NW_Haikesi_Teleport 非法参数")
+        return
+    end
+    local pUnits = Players[iPlayerID]:GetUnits()
+    local pUnit = pUnits ~= nil and pUnits:FindID(params.iUnit) or nil
+    local pPlot = params.iPlot ~= nil and Map.GetPlotByIndex(params.iPlot) or nil
     if pUnit == nil or pPlot == nil then
         print("[Haikesi GamePlay] NW_Haikesi_Teleport 非法参数")
         return
@@ -685,7 +738,11 @@ function NW_Haikesi_Teleport(iPlayerID, params)
 end
 
 --||======================= INIT ========================||--
+local g_Initialized = false
 function Initialize()
+    if g_Initialized then return end
+    g_Initialized = true
+
     -- 构建 RelicType → ModifierId[] 内存 Map（一次性，替代运行时全表遍历）
     EnsureRelicModifierMap()
 
@@ -693,10 +750,13 @@ function Initialize()
     GameEvents.HaikesiSelectAbility.Add(HaikesiSelectAbility)
     GameEvents.NW_Haikesi_Teleport.Add(NW_Haikesi_Teleport)
     GameEvents.HaikesiSelectTribute.Add(Haikesi_SelectTribute)
-GameEvents.PlayerTurnStarted.Add(Haikesi_OnPlayerTurnStarted)
-GameEvents.HaikesiConsumeQuantum.Add(HaikesiConsumeQuantum)
+    GameEvents.PlayerTurnStarted.Add(Haikesi_OnPlayerTurnStarted)
+    GameEvents.HaikesiConsumeQuantum.Add(HaikesiConsumeQuantum)
 
     print("[Haikesi GamePlay] Script 初始化完成")
 end
 
-Events.LoadScreenClose.Add(Initialize)
+-- 【联机防重载】GameplayScript 必须在脚本加载时立即注册 GameEvents，
+-- 严禁延迟到客户端本地 UI 事件 Events.LoadScreenClose，否则先进入游戏的玩家发出
+-- EXECUTE_SCRIPT 或首回合 PlayerTurnStarted 触发时，尚在加载页的客机会漏接事件导致 Desync。
+Initialize()

@@ -58,13 +58,14 @@ function SetupButtons()
         BASE_SetupButtons();
     end
 
-    if Controls.RestartButton ~= nil and IsMPPackRemapAllowed() then
-        Controls.RestartButton:SetHide(false);
-        Controls.RestartButton:SetDisabled(false);
-        Controls.RestartButton:SetText(Locale.Lookup("LOC_MPPACK_REMAP_MENU_BUTTON"));
-        Controls.RestartButton:SetToolTipString(Locale.Lookup("LOC_MPPACK_REMAP_MENU_TOOLTIP"));
-        Controls.RestartButton:ClearCallback(Mouse.eLClick);
-        Controls.RestartButton:RegisterCallback(Mouse.eLClick, OnMPPackRemapButtonClicked);
+    local restartBtn = Controls.RestartButton or Controls.RestartGameButton;
+    if restartBtn ~= nil and IsMPPackRemapAllowed() then
+        restartBtn:SetHide(false);
+        restartBtn:SetDisabled(false);
+        restartBtn:SetText(Locale.Lookup("LOC_MPPACK_REMAP_MENU_BUTTON"));
+        restartBtn:SetToolTipString(Locale.Lookup("LOC_MPPACK_REMAP_MENU_TOOLTIP"));
+        restartBtn:ClearCallback(Mouse.eLClick);
+        restartBtn:RegisterCallback(Mouse.eLClick, OnMPPackRemapButtonClicked);
 
         if Controls.MainStack ~= nil then
             Controls.MainStack:CalculateSize();

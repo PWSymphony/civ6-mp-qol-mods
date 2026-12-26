@@ -461,10 +461,18 @@ local function Initialize()
     print("[Haikesi Tracker] 面板初始化完成")
 end
 
+local function OnShutdown()
+    LuaEvents.Haikesi_ToggleTracker.Remove(OnToggle)
+    if UIManager:IsInPopupQueue(ContextPtr) then
+        UIManager:DequeuePopup(ContextPtr)
+    end
+end
+
 function OnInit(isReload)
     if isReload then
-        LuaEvents.Haikesi_ToggleTracker.Remove(OnToggle)
+        OnShutdown()
     end
     Initialize()
 end
 ContextPtr:SetInitHandler(OnInit)
+ContextPtr:SetShutdown(OnShutdown)

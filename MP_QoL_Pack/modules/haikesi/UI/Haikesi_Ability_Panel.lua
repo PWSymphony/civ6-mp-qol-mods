@@ -259,7 +259,7 @@ function Open()
         local kParameters = {}
         kParameters.RenderAtCurrentParent = true
         kParameters.InputAtCurrentParent = true
-        kParameters.AlwaysVisibleInQueue = true
+        kParameters.AlwaysVisibleInQueue = false
         UIManager:QueuePopup(ContextPtr, PopupPriority.Low, kParameters)
     end
     UI.PlaySound("CityStates_Panel_Open")
@@ -299,9 +299,29 @@ function OnInputHandler(pInputStruct)
     return false
 end
 
+function OnLocalPlayerChanged()
+    m_PendingChoices = nil
+    m_SelectedInst = nil
+    Close()
+end
+
+function OnShutdown()
+    Events.LoadScreenClose.Remove(Haikesi_AbilityPanel_Initialize)
+    Events.LocalPlayerChanged.Remove(OnLocalPlayerChanged)
+    LuaEvents.Haikesi_OpenAbilityPanel.Remove(OnToggle_AbilityPanel)
+    DestroyCAIDialog()
+    m_AbilityIM:DestroyInstances()
+    m_PendingChoices = nil
+    m_SelectedInst = nil
+    if UIManager:IsInPopupQueue(ContextPtr) then
+        UIManager:DequeuePopup(ContextPtr)
+    end
+end
+
 function OnInit(isReload)
+    -- 严禁在热重载时无条件 Open()，避免未选择评荐的玩家在 UI 重载时越权弹窗
     if isReload then
-        Open()
+        ContextPtr:SetHide(true)
     end
 end
 
@@ -321,8 +341,10 @@ function Haikesi_AbilityPanel_Initialize()
     else
         print("[Haikesi AbilityPanel] 警告: Controls.ModalScreenClose 不存在")
     end
+    Events.LocalPlayerChanged.Add(OnLocalPlayerChanged)
     LuaEvents.Haikesi_OpenAbilityPanel.Add(OnToggle_AbilityPanel)
     print("[Haikesi AbilityPanel] 已注册 LuaEvents.Haikesi_OpenAbilityPanel + SetShowHandler")
 end
 
+ContextPtr:SetShutdown(OnShutdown)
 Events.LoadScreenClose.Add(Haikesi_AbilityPanel_Initialize)

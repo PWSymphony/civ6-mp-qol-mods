@@ -263,12 +263,7 @@
       <File>modules/dmt/config/dmt_options_translations_text.xml</File>
       <File Priority="1">modules/dmt/text/en_us/dmt_text.xml</File>
       <File>modules/dmt/text/dmt_translations_text.xml</File>
-      <!-- Multiplayer Quick Remap -->
-    <File>modules/mp_remap/ChatPanel_MPPack.lua</File>
-    <File>modules/mp_remap/InGameTopOptionsMenu_MPPack.lua</File>
-    <File>modules/mp_remap/MPPack_RemapPanel.lua</File>
-    <File>modules/mp_remap/MPPack_RemapPanel.xml</File>
-    <!-- Quick Deals -->
+      <!-- Quick Deals -->
       <File Priority="1">modules/qd/config/en_us/qd_options_text.xml</File>
       <File Priority="1">modules/qd/text/qd_text.xml</File>
       <File>modules/qd/text/qd_translations_text.xml</File>
@@ -398,11 +393,6 @@
       </Items>
     </ImportFiles>
 
-    <!-- Multiplayer Quick Remap -->
-    <File>modules/mp_remap/ChatPanel_MPPack.lua</File>
-    <File>modules/mp_remap/InGameTopOptionsMenu_MPPack.lua</File>
-    <File>modules/mp_remap/MPPack_RemapPanel.lua</File>
-    <File>modules/mp_remap/MPPack_RemapPanel.xml</File>
     <!-- Quick Deals -->
     <ImportFiles id="MPPack_QD_Import">
       <Properties><LoadOrder>12400</LoadOrder></Properties>

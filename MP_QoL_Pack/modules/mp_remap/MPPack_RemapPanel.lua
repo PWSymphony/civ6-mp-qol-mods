@@ -26,9 +26,26 @@ local m_PendingSnapshotBroadcast = false;
 local m_LoadEventsRegistered     = false;
 local m_SnapDelayToken           = 0;
 local m_SnapFallbackToken        = 0;
-local m_LastSnapshotRequestTime  = -1000;
+local m_LastSnapshotRequestTime  = nil;
 local m_SaltCounter              = 0;
 local OnHostLoadReady;
+
+-- Civ 6 Lua sandbox omits standard `os`; prefer Automation.GetTime() when available.
+local function GetMonotonicTime()
+    if Automation ~= nil and Automation.GetTime ~= nil then
+        local t = Automation.GetTime();
+        if type(t) == "number" then
+            return t;
+        end
+    end
+    if os ~= nil and os.clock ~= nil then
+        local c = os.clock();
+        if type(c) == "number" then
+            return c;
+        end
+    end
+    return nil;
+end
 
 -- ===========================================================================
 --  Environment & Permission Checks
@@ -87,11 +104,16 @@ local function GenerateFreshSeed(oldSeed, avoidSeed, salt)
     local oldNum   = tonumber(oldSeed) or 0;
     local avoidNum = tonumber(avoidSeed) or 0;
 
-    local t = (os and os.time and os.time()) or 0;
-    local c = (os and os.clock and math.floor(os.clock() * 1000000)) or 0;
-    local entropy = (t % 1000000007) * 1664525
-                  + (c % 1000000007) * 1013904223
-                  + ((salt or 1) + m_SaltCounter * 31) * 2654435761
+    local mono = GetMonotonicTime();
+    local monoMicro = mono and math.floor(mono * 1000000) or 0;
+    local wallTime  = (os and os.time and os.time()) or 0;
+    local turn      = (Game and Game.GetCurrentGameTurn and Game.GetCurrentGameTurn()) or 0;
+    local cursorId  = (UI and UI.GetCursorPlotID and UI.GetCursorPlotID()) or 0;
+    local plotCount = (Map and Map.GetPlotCount and Map.GetPlotCount()) or 0;
+
+    local entropy = (monoMicro % 1000000007) * 1664525
+                  + (wallTime % 1000000007) * 1013904223
+                  + ((salt or 1) + m_SaltCounter * 31 + turn * 131 + math.abs(cursorId) * 17 + plotCount) * 2654435761
                   + math.abs(oldNum);
     local candidate = math.floor(math.abs(entropy) % (INT32_MAX - 1)) + 1;
 
@@ -130,6 +152,7 @@ local function StartSnapDelayTimer(callback)
         return;
     end
     local token = m_SnapDelayToken;
+    Controls.SnapDelayTimer:SetHide(false);
     Controls.SnapDelayTimer:SetToBeginning();
     Controls.SnapDelayTimer:RegisterEndCallback(function()
         if token ~= m_SnapDelayToken then
@@ -158,6 +181,7 @@ local function StartSnapFallbackTimer(callback)
         return;
     end
     local token = m_SnapFallbackToken;
+    Controls.SnapFallbackTimer:SetHide(false);
     Controls.SnapFallbackTimer:SetToBeginning();
     Controls.SnapFallbackTimer:RegisterEndCallback(function()
         if token ~= m_SnapFallbackToken then
@@ -396,8 +420,8 @@ local function OnMultiplayerChat(fromPlayer, toPlayer, text, eTargetType)
         return;
     end
 
-    local now = (os and os.clock and os.clock()) or 0;
-    if now - m_LastSnapshotRequestTime < SNAPSHOT_COOLDOWN_SEC then
+    local now = GetMonotonicTime();
+    if now ~= nil and m_LastSnapshotRequestTime ~= nil and (now - m_LastSnapshotRequestTime) < SNAPSHOT_COOLDOWN_SEC then
         return;
     end
     m_LastSnapshotRequestTime = now;

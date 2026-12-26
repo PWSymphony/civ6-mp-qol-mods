@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Context Name="MPPack_RemapPanel" ColorSet="Beige_Black" FontStyle="Shadow">
-  <!-- One-shot hidden timers at root Context (kept visible so animations always tick) -->
+  <!-- One-shot zero-size timers at root Context (Hidden="0" ensures ForgeUI always ticks animations) -->
   <!-- SnapDelayTimer: Speed=0.67 ~= 1.5s delay after host load completes so Turn 1 snapshot settles -->
-  <SlideAnim ID="SnapDelayTimer" Start="0,0" End="0,0" Speed="0.67" Function="Root" Cycle="Once" Hidden="1" Stopped="1"/>
+  <SlideAnim ID="SnapDelayTimer" Size="0,0" Start="0,0" End="0,0" Speed="0.67" Function="Root" Cycle="Once" Hidden="0" Stopped="1"/>
   <!-- SnapFallbackTimer: Speed=0.25 ~= 4.0s safety fallback if load events already fired before init -->
-  <SlideAnim ID="SnapFallbackTimer" Start="0,0" End="0,0" Speed="0.25" Function="Root" Cycle="Once" Hidden="1" Stopped="1"/>
+  <SlideAnim ID="SnapFallbackTimer" Size="0,0" Start="0,0" End="0,0" Speed="0.25" Function="Root" Cycle="Once" Hidden="0" Stopped="1"/>
 
   <!-- Modal Popup Container (hidden when closed; consumes zero input while hidden) -->
   <Container ID="PopupRoot" Size="parent,parent" Hidden="1">

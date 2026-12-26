@@ -10,6 +10,11 @@ function OnRelicSelected(playerID, param)
         print("[Haikesi Trigger] 错误: OnRelicSelected — 无效玩家ID: " .. tostring(playerID))
         return
     end
+    -- 量子计算触发的额外选择不计入常规选择次数，也不推进 PVE 时代计数，避免吃掉下一次常规回合海克斯
+    if param ~= nil and param.IsQuantumPick == true then
+        print("[Haikesi Trigger] 玩家" .. playerID .. " 完成量子计算额外选择（常规计数不变）")
+        return
+    end
     local count = pPlayer:GetProperty('PROP_NW_HAIKESI_SELECT_COUNT') or 0
     pPlayer:SetProperty('PROP_NW_HAIKESI_SELECT_COUNT', count + 1)
     -- PVE模式：记录本次选择时的时代，供下次触发判断是否进入新时代
@@ -19,9 +24,13 @@ function OnRelicSelected(playerID, param)
 end
 
 --||======================= INIT ========================||--
+local g_Initialized = false
 function Initialize()
+    if g_Initialized then return end
+    g_Initialized = true
     GameEvents.HaikesiSelectRelic.Add(OnRelicSelected)
     print("[Haikesi Trigger] 选择次数追踪初始化完成")
 end
 
-Events.LoadScreenClose.Add(Initialize)
+-- 【联机防重载】必须在 GameplayScript 加载期立即注册，禁止延迟到客户端本地 Events.LoadScreenClose
+Initialize()

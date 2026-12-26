@@ -77,6 +77,7 @@ function StartRequestTimer(onTimeout)
     CancelRequestTimer();
     if Controls.RequestTimer == nil then return; end
     local token = m_RequestToken;
+    Controls.RequestTimer:SetHide(false);
     Controls.RequestTimer:SetToBeginning();
     Controls.RequestTimer:RegisterEndCallback(function()
         if token ~= m_RequestToken then
