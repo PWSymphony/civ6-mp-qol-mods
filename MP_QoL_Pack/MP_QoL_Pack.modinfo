@@ -59,6 +59,60 @@
         <Value>1</Value>
       </ConfigurationValueMatches>
     </Criteria>
+    <Criteria id="EnableVanillaBugfixes">
+      <ConfigurationValueMatches>
+        <Group>Game</Group>
+        <ConfigurationId>MPPACK_VANILLA_BUGFIXES</ConfigurationId>
+        <Value>1</Value>
+      </ConfigurationValueMatches>
+    </Criteria>
+    <Criteria id="EnableVanillaBugfixes_Gameplay">
+      <ConfigurationValueMatches>
+        <Group>Game</Group>
+        <ConfigurationId>MPPACK_VANILLA_BUGFIXES</ConfigurationId>
+        <Value>1</Value>
+      </ConfigurationValueMatches>
+      <ModInUse inverse="1">cb84075d-5007-4207-b662-c35a5f7be260</ModInUse>
+    </Criteria>
+    <Criteria id="EnableVanillaBugfixes_XP1">
+      <ConfigurationValueMatches>
+        <Group>Game</Group>
+        <ConfigurationId>MPPACK_VANILLA_BUGFIXES</ConfigurationId>
+        <Value>1</Value>
+      </ConfigurationValueMatches>
+      <GameCoreInUse>Expansion1</GameCoreInUse>
+      <ModInUse inverse="1">cb84075d-5007-4207-b662-c35a5f7be260</ModInUse>
+    </Criteria>
+    <Criteria id="EnableVanillaBugfixes_XP2">
+      <ConfigurationValueMatches>
+        <Group>Game</Group>
+        <ConfigurationId>MPPACK_VANILLA_BUGFIXES</ConfigurationId>
+        <Value>1</Value>
+      </ConfigurationValueMatches>
+      <GameCoreInUse>Expansion2</GameCoreInUse>
+      <ModInUse inverse="1">cb84075d-5007-4207-b662-c35a5f7be260</ModInUse>
+    </Criteria>
+    <Criteria id="EnableVanillaBugfixes_Tokugawa">
+      <ConfigurationValueMatches>
+        <Group>Game</Group>
+        <ConfigurationId>MPPACK_VANILLA_BUGFIXES</ConfigurationId>
+        <Value>1</Value>
+      </ConfigurationValueMatches>
+      <LeaderPlayable>Players:StandardPlayers::LEADER_TOKUGAWA,Players:Expansion1_Players::LEADER_TOKUGAWA,Players:Expansion2_Players::LEADER_TOKUGAWA</LeaderPlayable>
+      <ModInUse inverse="1">cb84075d-5007-4207-b662-c35a5f7be260</ModInUse>
+    </Criteria>
+    <Criteria id="EnableVanillaBugfixes_SecretSocieties">
+      <ConfigurationValueMatches>
+        <Group>Game</Group>
+        <ConfigurationId>MPPACK_VANILLA_BUGFIXES</ConfigurationId>
+        <Value>1</Value>
+      </ConfigurationValueMatches>
+      <ConfigurationValueMatches>
+        <Group>Game</Group>
+        <ConfigurationId>GAMEMODE_SECRETSOCIETIES</ConfigurationId>
+        <Value>1</Value>
+      </ConfigurationValueMatches>
+    </Criteria>
     <Criteria id="NW_HAIKESI_AI_RELIC">
       <ConfigurationValueMatches>
         <Group>Game</Group>
@@ -143,6 +197,33 @@
         <LoadOrder>9003</LoadOrder>
       </Properties>
       <File>modules/harvestable/MPPack_Remove_Features.sql</File>
+    </UpdateDatabase>
+
+    <!-- Vanilla Bug Fixes (P0-P1 non-controversial; lobby toggle default ON; yields to BBG) -->
+    <UpdateDatabase id="MPPack_Bugfixes_Base" criteria="EnableVanillaBugfixes_Gameplay">
+      <Properties><LoadOrder>9010</LoadOrder></Properties>
+      <File>modules/bugfixes/sql/MPPack_Bugfixes_Base.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Bugfixes_XP1" criteria="EnableVanillaBugfixes_XP1">
+      <Properties><LoadOrder>9011</LoadOrder></Properties>
+      <File>modules/bugfixes/sql/MPPack_Bugfixes_XP1.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Bugfixes_XP2" criteria="EnableVanillaBugfixes_XP2">
+      <Properties><LoadOrder>9012</LoadOrder></Properties>
+      <File Priority="1">modules/bugfixes/sql/MPPack_Bugfixes_XP1.sql</File>
+      <File>modules/bugfixes/sql/MPPack_Bugfixes_XP2.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Bugfixes_Tokugawa" criteria="EnableVanillaBugfixes_Tokugawa">
+      <Properties><LoadOrder>9013</LoadOrder></Properties>
+      <File>modules/bugfixes/sql/MPPack_Bugfixes_Tokugawa.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Bugfixes_Saladin" criteria="EnableVanillaBugfixes_Gameplay">
+      <Properties><LoadOrder>9014</LoadOrder></Properties>
+      <File>modules/bugfixes/sql/MPPack_Bugfixes_Saladin.sql</File>
     </UpdateDatabase>
 
     <UpdateArt id="MPPack_Haikesi_Art">
@@ -268,6 +349,11 @@
     <UpdateText id="MPPack_Haikesi_Text">
       <Properties><LoadOrder>16796</LoadOrder></Properties>
       <File>modules/haikesi/Text/Haikesi_Text.xml</File>
+    </UpdateText>
+
+    <UpdateText id="MPPack_Bugfixes_Text" criteria="EnableVanillaBugfixes">
+      <Properties><LoadOrder>9010</LoadOrder></Properties>
+      <File>modules/bugfixes/text/MPPack_Bugfixes_Text.xml</File>
     </UpdateText>
 
     <UpdateText id="MPPack_Text">
@@ -455,6 +541,22 @@
       </Items>
     </ImportFiles>
 
+    <!-- Vanilla Bug Fixes UI -->
+    <ImportFiles id="MPPack_Bugfixes_UI_Import" criteria="EnableVanillaBugfixes">
+      <Properties><LoadOrder>12550</LoadOrder></Properties>
+      <Items>
+        <File>modules/bugfixes/ui/CityBannerManager_MPPack_Fix.lua</File>
+        <File>modules/bugfixes/ui/ChooseArtifact_MPPack_Fix.lua</File>
+        <File>modules/bugfixes/ui/EspionageOverview_MPPack_Fix.lua</File>
+        <File>modules/bugfixes/ui/EspionagePopup_MPPack_Fix.lua</File>
+      </Items>
+    </ImportFiles>
+
+    <ImportFiles id="MPPack_Bugfixes_SecretSocieties_UI" criteria="EnableVanillaBugfixes_SecretSocieties">
+      <Properties><LoadOrder>12555</LoadOrder></Properties>
+      <File>modules/bugfixes/ui/diplomacyactionview_secretsocietyrow.lua</File>
+    </ImportFiles>
+
     <!-- ================================================================ -->
     <!-- Standalone UI Contexts (AddUserInterfaces)                       -->
     <!-- ================================================================ -->
@@ -618,6 +720,38 @@
         <LuaReplace>modules/mp_remap/ChatPanel_MPPack.lua</LuaReplace>
       </Properties>
     </ReplaceUIScript>
+
+    <ReplaceUIScript id="MPPack_ReplaceUI_CityBannerManager_Fix" criteria="EnableVanillaBugfixes">
+      <Properties>
+        <LoadOrder>50010</LoadOrder>
+        <LuaContext>CityBannerManager</LuaContext>
+        <LuaReplace>modules/bugfixes/ui/CityBannerManager_MPPack_Fix.lua</LuaReplace>
+      </Properties>
+    </ReplaceUIScript>
+
+    <ReplaceUIScript id="MPPack_ReplaceUI_ChooseArtifact_Fix" criteria="EnableVanillaBugfixes">
+      <Properties>
+        <LoadOrder>50010</LoadOrder>
+        <LuaContext>ChooseArtifact</LuaContext>
+        <LuaReplace>modules/bugfixes/ui/ChooseArtifact_MPPack_Fix.lua</LuaReplace>
+      </Properties>
+    </ReplaceUIScript>
+
+    <ReplaceUIScript id="MPPack_ReplaceUI_EspionageOverview_Fix" criteria="EnableVanillaBugfixes">
+      <Properties>
+        <LoadOrder>50010</LoadOrder>
+        <LuaContext>EspionageOverview</LuaContext>
+        <LuaReplace>modules/bugfixes/ui/EspionageOverview_MPPack_Fix.lua</LuaReplace>
+      </Properties>
+    </ReplaceUIScript>
+
+    <ReplaceUIScript id="MPPack_ReplaceUI_EspionagePopup_Fix" criteria="EnableVanillaBugfixes">
+      <Properties>
+        <LoadOrder>50010</LoadOrder>
+        <LuaContext>EspionagePopup</LuaContext>
+        <LuaReplace>modules/bugfixes/ui/EspionagePopup_MPPack_Fix.lua</LuaReplace>
+      </Properties>
+    </ReplaceUIScript>
   </InGameActions>
 
   <Files>
@@ -693,6 +827,18 @@
     <File>modules/brs/reportscreen.xml</File>
     <!-- Builder Charges -->
     <File>modules/builder_charges/UnitFlagManager_BuilderCharges.lua</File>
+    <!-- Vanilla Bug Fixes -->
+    <File>modules/bugfixes/sql/MPPack_Bugfixes_Base.sql</File>
+    <File>modules/bugfixes/sql/MPPack_Bugfixes_Saladin.sql</File>
+    <File>modules/bugfixes/sql/MPPack_Bugfixes_Tokugawa.sql</File>
+    <File>modules/bugfixes/sql/MPPack_Bugfixes_XP1.sql</File>
+    <File>modules/bugfixes/sql/MPPack_Bugfixes_XP2.sql</File>
+    <File>modules/bugfixes/text/MPPack_Bugfixes_Text.xml</File>
+    <File>modules/bugfixes/ui/ChooseArtifact_MPPack_Fix.lua</File>
+    <File>modules/bugfixes/ui/CityBannerManager_MPPack_Fix.lua</File>
+    <File>modules/bugfixes/ui/EspionageOverview_MPPack_Fix.lua</File>
+    <File>modules/bugfixes/ui/EspionagePopup_MPPack_Fix.lua</File>
+    <File>modules/bugfixes/ui/diplomacyactionview_secretsocietyrow.lua</File>
     <!-- District Icons -->
     <File>modules/district_icons/AWASE0912_SHOWDISTRICTICONS.lua</File>
     <File>modules/district_icons/AWASE0912_SHOWDISTRICTICONS.xml</File>
