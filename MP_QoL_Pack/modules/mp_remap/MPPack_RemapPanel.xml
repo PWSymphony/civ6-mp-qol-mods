@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Context Name="MPPack_RemapPanel" ColorSet="Beige_Black" FontStyle="Shadow">
+  <!-- One-shot hidden timers at root Context (kept visible so animations always tick) -->
+  <!-- SnapDelayTimer: Speed=0.67 ~= 1.5s delay after host load completes so Turn 1 snapshot settles -->
+  <SlideAnim ID="SnapDelayTimer" Start="0,0" End="0,0" Speed="0.67" Function="Root" Cycle="Once" Hidden="1" Stopped="1"/>
+  <!-- SnapFallbackTimer: Speed=0.25 ~= 4.0s safety fallback if load events already fired before init -->
+  <SlideAnim ID="SnapFallbackTimer" Start="0,0" End="0,0" Speed="0.25" Function="Root" Cycle="Once" Hidden="1" Stopped="1"/>
+
+  <!-- Modal Popup Container (hidden when closed; consumes zero input while hidden) -->
+  <Container ID="PopupRoot" Size="parent,parent" Hidden="1">
+    <Container ID="Vignette" Style="FullScreenVignetteConsumer"/>
+
+    <Grid ID="RemapWindow" Size="auto,auto" Anchor="C,C" Offset="0,0" Style="DropShadow2" Color="255,255,255,220" AutoSizePadding="24,24" ConsumeMouse="1">
+      <Box Color="21,46,75,240" Size="520,auto" Anchor="C,C" AutoSizePadding="10,-4">
+        <Grid Size="532,auto" Anchor="C,C" Style="WindowFrameAlpha" AutoSizePadding="0,58">
+          <!-- Header -->
+          <Container Anchor="C,T" Size="parent,50">
+            <Label ID="WindowTitle" Style="ShellHeader" Anchor="C,C" Offset="0,1" String="LOC_MPPACK_REMAP_TITLE"/>
+            <Grid Style="Divider3Grid" Size="parent-9,8" Anchor="C,B" Offset="-2,0"/>
+          </Container>
+
+          <!-- Body -->
+          <Grid Style="SubContainer4" Size="parent-20,auto" Offset="-1,55" Anchor="C,T" Color="41,74,108,255" AutoSizePadding="0,18">
+            <Stack ID="ContentStack" Size="parent-36,auto" Anchor="C,T" Offset="0,16" StackGrowth="Bottom" Padding="12">
+              <Label ID="DescriptionLabel" Anchor="L,T" Style="WhiteSemiBold14" Align="Left" WrapWidth="468" String="LOC_MPPACK_REMAP_DESC"/>
+
+              <Grid Style="Divider6Grid" Size="parent,2" Color="64,110,156,220"/>
+
+              <Label ID="CurrentSeedsLabel" Anchor="L,T" Style="FontNormal14" ColorSet="BodyTextCool" Align="Left" WrapWidth="468" String=""/>
+
+              <!-- Optional Map Seed Input -->
+              <Container Size="parent,32">
+                <Label ID="MapSeedLabel" Anchor="L,C" Style="WhiteSemiBold14" String="LOC_MPPACK_REMAP_MAP_SEED_LABEL"/>
+                <Grid Style="EditTextArea" Size="230,30" Anchor="R,C" InnerPadding="6,6">
+                  <EditBox ID="MapSeedEdit" Anchor="L,C" Offset="2,0" Size="214,22" EditMode="0" Style="FontNormal14" ColorSet="BodyTextCool" FontStyle="Stroke" MaxLength="12"/>
+                </Grid>
+              </Container>
+
+              <!-- Optional Game Seed Input -->
+              <Container Size="parent,32">
+                <Label ID="GameSeedLabel" Anchor="L,C" Style="WhiteSemiBold14" String="LOC_MPPACK_REMAP_GAME_SEED_LABEL"/>
+                <Grid Style="EditTextArea" Size="230,30" Anchor="R,C" InnerPadding="6,6">
+                  <EditBox ID="GameSeedEdit" Anchor="L,C" Offset="2,0" Size="214,22" EditMode="0" Style="FontNormal14" ColorSet="BodyTextCool" FontStyle="Stroke" MaxLength="12"/>
+                </Grid>
+              </Container>
+
+              <!-- Pause After Remap Option -->
+              <CheckBox ID="PauseAfterRemapCheck" Anchor="L,T" Offset="0,4" IsChecked="1" TextOffset="6,0" String="LOC_MPPACK_REMAP_PAUSE_AFTER" ToolTip="LOC_MPPACK_REMAP_PAUSE_AFTER_TOOLTIP" Style="WhiteSemiBold14" ButtonTexture="Controls_Checkbox.dds" ButtonSize="17,17" CheckTexture="Controls_Checkbox.dds" CheckSize="17,17" CheckTextureOffset="0,17"/>
+
+              <!-- Inline Validation Error -->
+              <Label ID="ErrorLabel" Anchor="L,T" Style="FontNormal14" Color="255,110,110,255" Align="Left" WrapWidth="468" String="" Hidden="1"/>
+
+              <Container Size="parent,6"/>
+
+              <!-- Action Buttons -->
+              <Container Size="parent,44">
+                <GridButton ID="CancelButton" Style="ButtonConfirm" Anchor="L,C" Offset="18,0" Size="190,41" String="LOC_MPPACK_REMAP_CANCEL"/>
+                <GridButton ID="ConfirmRemapButton" Style="ButtonRed" Anchor="R,C" Offset="18,0" Size="190,41" String="LOC_MPPACK_REMAP_CONFIRM"/>
+              </Container>
+
+              <Container Size="parent,8"/>
+            </Stack>
+          </Grid>
+        </Grid>
+      </Box>
+    </Grid>
+  </Container>
+</Context>

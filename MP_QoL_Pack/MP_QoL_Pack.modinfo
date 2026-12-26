@@ -1,28 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Mod id="c8d4f2a1-9e3b-4c7d-a512-6f0e8b3c1d49" version="1.0">
+<Mod id="c8d4f2a1-9e3b-4c7d-a512-6f0e8b3c1d49" version="1.2">
   <Properties>
     <Name>LOC_MPPACK_NAME</Name>
     <Teaser>LOC_MPPACK_TEASER</Teaser>
     <Description>LOC_MPPACK_DESCRIPTION</Description>
     <Authors>Community Authors (Unified &amp; MP Optimized)</Authors>
-    <SpecialThanks>Infixo, Aristos, wltk, DeepLogic, JamieNyanchi, astog, Awase, TC, Greg Miller</SpecialThanks>
+    <SpecialThanks>千川白浪, Infixo, Aristos, wltk, DeepLogic, JamieNyanchi, astog, Awase, TC, Greg Miller</SpecialThanks>
     <Stability>Final</Stability>
     <AffectsSavedGames>1</AffectsSavedGames>
     <CompatibleVersions>1.2,2.0</CompatibleVersions>
   </Properties>
 
+  <References>
+    <Mod id="1B28771A-C749-434B-9053-D1380C553DE9" title="Expansion: Rise and Fall" />
+    <Mod id="4873eb62-8ccc-4574-b784-dda455e74e68" title="Expansion: Gathering Storm" />
+  </References>
+
   <LocalizedText>
     <Text id="LOC_MPPACK_NAME">
       <en_US>[COLOR:ResScienceLabelCS]Civ 6 Multiplayer QoL Pack[ENDCOLOR]</en_US>
-      <zh_Hans_CN>[COLOR:ResScienceLabelCS]文明6 联机优化功能整合包[ENDCOLOR]</zh_Hans_CN>
+      <zh_Hans_CN>[COLOR:ResScienceLabelCS]文明6 联机优化功能整合包（含海克斯大乱斗）[ENDCOLOR]</zh_Hans_CN>
     </Text>
     <Text id="LOC_MPPACK_TEASER">
-      <en_US>10-in-1 MP-hardened QoL pack: Quick Deals, Detailed Map Tacks, More Lenses, BRS, Extended Policy Cards, Builder Charges, Range &amp; District Displays, Harvestable Resources.</en_US>
-      <zh_Hans_CN>十合一联机防重载整合包：快捷交易、详细地图钉、更多滤镜、更好报告界面、扩展政策卡、工人劳动力、区域辐射范围、区域图标与可收获全资源。</zh_Hans_CN>
+      <en_US>MP-hardened all-in-one pack: Hextech Mayhem (AI relic desync fixed), Quick Deals, Detailed Map Tacks, More Lenses, BRS, Extended Policy Cards, Builder Charges, Range &amp; District Displays, Harvestable Resources, and Host Quick Remap.</en_US>
+      <zh_Hans_CN>联机防重载整合包：海克斯大乱斗（修复AI海克斯联机重载）、快捷交易、详细地图钉、更多滤镜、更好报告界面、扩展政策卡、工人劳动力、区域辐射范围、区域图标、可收获全资源与房主一键跳水。</zh_Hans_CN>
     </Text>
     <Text id="LOC_MPPACK_DESCRIPTION">
-      <en_US>Unified Multiplayer-hardened Civilization VI pack combining 10 essential mods into one workshop item with zero UI-side desync triggers.[NEWLINE][NEWLINE]Includes: Quick Deals (pure UI + badge + hardened MP diplomacy state machine), Detailed Map Tacks (zero network broadcast yield cache), More Lenses (zero DB/config writes + event-driven flyout sync), Better Report Screen + Extended Policy Cards (zero InGame DB writes + fixed MP Player 0 bug), Builder Charges Tracking, Shared Regional Range Display (placement + built), District Icons Display, and optional Removable Resources &amp; Features (toggleable in lobby setup).</en_US>
-      <zh_Hans_CN>专为文明 6 多人联机深度重写的十合一功能整合包，解决联机频繁“重新加载（Desync）”问题，并完成跨模块性能优化。[NEWLINE][NEWLINE]包含：快捷交易（纯 UI + 顶部红点角标 + 加固联机外交状态机）、详细地图钉（纯本地内存缓存，零联机广播）、更多滤镜（零数据库与配置修改 + 事件驱动小地图协同）、更好报告界面 + 扩展政策卡（零局内改库 + 修复客机 0 号玩家 Bug + 直连 RMA）、工人劳动力查看、区域/奇观辐射范围显示（共享缓存引擎）、大地图区域图标、以及可在房间高级选项开关的可收获全资源与移除泛滥平原/礁石。</zh_Hans_CN>
+      <en_US>Unified Multiplayer-hardened Civilization VI pack with zero desync triggers.[NEWLINE][NEWLINE]Includes: Hextech Mayhem V1.0.3 (fixed deterministic AI relic modifier ordering + reload UI cleanup), Host Quick Remap (restart MP match on fresh random or custom seeds without leaving the room, auto-syncs all clients), Quick Deals (pure UI + badge + hardened MP diplomacy state machine), Detailed Map Tacks (zero network broadcast yield cache), More Lenses (zero DB/config writes + event-driven flyout sync), Better Report Screen + Extended Policy Cards (zero InGame DB writes + fixed MP Player 0 bug + direct RMA), Builder Charges Tracking, Shared Regional Range Display (placement + built), District Icons Display, and optional Removable Resources &amp; Features (toggleable in lobby setup).</en_US>
+      <zh_Hans_CN>专为文明 6 多人联机深度重写的功能整合包，解决联机频繁“重新加载（Desync）”问题，并完成跨模块性能优化。[NEWLINE][NEWLINE]包含：海克斯大乱斗 V1.0.3（修复开启 AI 海克斯时 pairs() 乱序挂载导致的 DynamicModifier 跨端失步连环重载 + 传送/入口按钮重载清理）、房主一键跳水（Esc 菜单更换随机种子原地重开新图并自动同步全员，无需退房重建）、快捷交易（纯 UI + 顶部红点角标 + 加固联机外交状态机）、详细地图钉（纯本地内存缓存，零联机广播）、更多滤镜（零数据库与配置修改 + 事件驱动小地图协同）、更好报告界面 + 扩展政策卡（零局内改库 + 修复客机 0 号玩家 Bug + 直连 RMA）、工人劳动力查看、区域/奇观辐射范围显示（共享缓存引擎）、大地图区域图标、以及可在房间高级选项开关的可收获全资源与移除泛滥平原/礁石。</zh_Hans_CN>
     </Text>
   </LocalizedText>
 
@@ -40,15 +45,58 @@
         <Value>1</Value>
       </ConfigurationValueMatches>
     </Criteria>
+    <Criteria id="NW_HAIKESI_AI_RELIC">
+      <ConfigurationValueMatches>
+        <Group>Game</Group>
+        <ConfigurationId>NW_HAIKESI_AI_RELIC</ConfigurationId>
+        <Value>1</Value>
+      </ConfigurationValueMatches>
+    </Criteria>
+    <Criteria id="NW_HAIKESI_COSPLAY_MODE">
+      <ConfigurationValueMatches>
+        <Group>Game</Group>
+        <ConfigurationId>NW_HAIKESI_COSPLAY_MODE</ConfigurationId>
+        <Value>1</Value>
+      </ConfigurationValueMatches>
+    </Criteria>
+    <Criteria id="NW_HAIKESI_DLC_BYZANTIUM_GAUL">
+      <ModInUse>A1100FC4-70F2-4129-AC27-2A65A685ED08</ModInUse>
+    </Criteria>
+    <Criteria id="NW_HAIKESI_DLC_KUBLAIKHAN_VIETNAM">
+      <ModInUse>A3F42CD4-6C3E-4F5A-BC81-BE29E0C0B87C</ModInUse>
+    </Criteria>
+    <Criteria id="NW_HAIKESI_DLC_BABYLON">
+      <ModInUse>8424840C-92EF-4426-A9B4-B4E0CB818049</ModInUse>
+    </Criteria>
+    <Criteria id="NW_HAIKESI_DLC_ETHIOPIA">
+      <ModInUse>1B394FE9-23DC-4868-8F0A-5220CB8FB427</ModInUse>
+    </Criteria>
+    <Criteria id="NW_HAIKESI_DLC_GREAT_NEGOTIATORS">
+      <ModInUse>7A66DB58-B354-4061-8C80-95B638DD6F6C</ModInUse>
+    </Criteria>
+    <Criteria id="NW_HAIKESI_DLC_PORTUGAL">
+      <ModInUse>FFDF4E79-DEE2-47BB-919B-F5739106627A</ModInUse>
+    </Criteria>
+    <Criteria id="NW_HAIKESI_DLC_GRAN_COLOMBIA_MAYA">
+      <ModInUse>9DE86512-DE1A-400D-8C0A-AB46EBBF76B9</ModInUse>
+    </Criteria>
   </ActionCriteria>
 
   <FrontEndActions>
     <UpdateDatabase id="MPPack_FrontEnd_Database">
       <File>Config/MPPack_InputConfig.xml</File>
       <File>Config/MPPack_LobbyConfig.sql</File>
+      <File>modules/haikesi/Data/Haikesi_Config_FE.sql</File>
     </UpdateDatabase>
+    <UpdateArt id="MPPack_FrontEnd_Art">
+      <File>MP_QoL_Pack.dep</File>
+    </UpdateArt>
+    <UpdateIcons id="MPPack_FrontEnd_Icons">
+      <File>modules/haikesi/Data/Haikesi_Icons.xml</File>
+    </UpdateIcons>
     <UpdateText id="MPPack_FrontEnd_Text">
       <File>Text/MPPack_Text.xml</File>
+      <File>modules/haikesi/Text/Haikesi_Text.xml</File>
       <File>modules/brs/Config/BRS_Config_Text.xml</File>
       <File Priority="1">modules/dmt/config/en_us/dmt_options_text.xml</File>
       <File>modules/dmt/config/dmt_options_translations_text.xml</File>
@@ -60,7 +108,7 @@
 
   <InGameActions>
     <!-- ================================================================ -->
-    <!-- Gameplay Database (Only Harvestable Resources, lobby-toggleable) -->
+    <!-- Gameplay Database (Harvestable Resources & Haikesi)              -->
     <!-- ================================================================ -->
     <UpdateDatabase id="MPPack_HarvestableResources" criteria="EnableHarvestableResources">
       <Properties>
@@ -68,6 +116,112 @@
       </Properties>
       <File>modules/harvestable/TCHarvestableResources.sql</File>
     </UpdateDatabase>
+
+    <UpdateArt id="MPPack_Haikesi_Art">
+      <Properties>
+        <LoadOrder>16796</LoadOrder>
+      </Properties>
+      <File>MP_QoL_Pack.dep</File>
+    </UpdateArt>
+
+    <UpdateDatabase id="MPPack_Haikesi_Gameplay">
+      <Properties>
+        <LoadOrder>16796</LoadOrder>
+      </Properties>
+      <File>modules/haikesi/Data/Haikesi_Relics.sql</File>
+      <File>modules/haikesi/Data/ModCore.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Haikesi_RelicPrerequisites">
+      <Properties>
+        <LoadOrder>16797</LoadOrder>
+      </Properties>
+      <File>modules/haikesi/Data/Haikesi_Relic_Prerequisites.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Haikesi_RelicModifiers">
+      <Properties>
+        <LoadOrder>16798</LoadOrder>
+      </Properties>
+      <File>modules/haikesi/Data/Haikesi_Modifier.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Haikesi_AIRelics" criteria="NW_HAIKESI_AI_RELIC">
+      <Properties>
+        <LoadOrder>16799</LoadOrder>
+      </Properties>
+      <File>modules/haikesi/Data/Haikesi_AI_Relics.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Haikesi_DLC_ByzantiumGaul" criteria="NW_HAIKESI_DLC_BYZANTIUM_GAUL">
+      <Properties>
+        <LoadOrder>16801</LoadOrder>
+      </Properties>
+      <File>modules/haikesi/Data/DLC_Compat/Haikesi_Byzantium_Gaul.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Haikesi_DLC_KublaiKhanVietnam" criteria="NW_HAIKESI_DLC_KUBLAIKHAN_VIETNAM">
+      <Properties>
+        <LoadOrder>16802</LoadOrder>
+      </Properties>
+      <File>modules/haikesi/Data/DLC_Compat/Haikesi_KublaiKhan_Vietnam.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Haikesi_DLC_Babylon" criteria="NW_HAIKESI_DLC_BABYLON">
+      <Properties>
+        <LoadOrder>16803</LoadOrder>
+      </Properties>
+      <File>modules/haikesi/Data/DLC_Compat/Haikesi_Babylon.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Haikesi_DLC_Ethiopia" criteria="NW_HAIKESI_DLC_ETHIOPIA">
+      <Properties>
+        <LoadOrder>16804</LoadOrder>
+      </Properties>
+      <File>modules/haikesi/Data/DLC_Compat/Haikesi_Ethiopia.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Haikesi_DLC_GreatNegotiators" criteria="NW_HAIKESI_DLC_GREAT_NEGOTIATORS">
+      <Properties>
+        <LoadOrder>16805</LoadOrder>
+      </Properties>
+      <File>modules/haikesi/Data/DLC_Compat/Haikesi_GreatNegotiators.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Haikesi_DLC_Portugal" criteria="NW_HAIKESI_DLC_PORTUGAL">
+      <Properties>
+        <LoadOrder>16806</LoadOrder>
+      </Properties>
+      <File>modules/haikesi/Data/DLC_Compat/Haikesi_Portugal.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Haikesi_CosplayMode" criteria="NW_HAIKESI_COSPLAY_MODE">
+      <Properties>
+        <LoadOrder>16807</LoadOrder>
+      </Properties>
+      <File>modules/haikesi/Data/Haikesi_Cosplay_Mode.sql</File>
+    </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Haikesi_DLC_GranColombiaMaya" criteria="NW_HAIKESI_DLC_GRAN_COLOMBIA_MAYA">
+      <Properties>
+        <LoadOrder>16808</LoadOrder>
+      </Properties>
+      <File>modules/haikesi/Data/DLC_Compat/Haikesi_GranColombia_Maya.sql</File>
+    </UpdateDatabase>
+
+    <AddGameplayScripts id="MPPack_Haikesi_GamePlay">
+      <Properties>
+        <LoadOrder>16796</LoadOrder>
+      </Properties>
+      <File>modules/haikesi/GamePlay/Haikesi_GamePlay_Script.lua</File>
+    </AddGameplayScripts>
+
+    <AddGameplayScripts id="MPPack_Haikesi_Trigger">
+      <Properties>
+        <LoadOrder>16797</LoadOrder>
+      </Properties>
+      <File>modules/haikesi/GamePlay/Haikesi_Trigger.lua</File>
+    </AddGameplayScripts>
 
     <!-- ================================================================ -->
     <!-- Icons & Localization                                             -->
@@ -77,6 +231,16 @@
       <File>modules/brs/Icons/FontIconsRMI.xml</File>
       <File>modules/qd/data/qd_icons.sql</File>
     </UpdateIcons>
+
+    <UpdateIcons id="MPPack_Haikesi_Icons">
+      <Properties><LoadOrder>16796</LoadOrder></Properties>
+      <File>modules/haikesi/Data/Haikesi_Icons.xml</File>
+    </UpdateIcons>
+
+    <UpdateText id="MPPack_Haikesi_Text">
+      <Properties><LoadOrder>16796</LoadOrder></Properties>
+      <File>modules/haikesi/Text/Haikesi_Text.xml</File>
+    </UpdateText>
 
     <UpdateText id="MPPack_Text">
       <File>Text/MPPack_Text.xml</File>
@@ -99,7 +263,12 @@
       <File>modules/dmt/config/dmt_options_translations_text.xml</File>
       <File Priority="1">modules/dmt/text/en_us/dmt_text.xml</File>
       <File>modules/dmt/text/dmt_translations_text.xml</File>
-      <!-- Quick Deals -->
+      <!-- Multiplayer Quick Remap -->
+    <File>modules/mp_remap/ChatPanel_MPPack.lua</File>
+    <File>modules/mp_remap/InGameTopOptionsMenu_MPPack.lua</File>
+    <File>modules/mp_remap/MPPack_RemapPanel.lua</File>
+    <File>modules/mp_remap/MPPack_RemapPanel.xml</File>
+    <!-- Quick Deals -->
       <File Priority="1">modules/qd/config/en_us/qd_options_text.xml</File>
       <File Priority="1">modules/qd/text/qd_text.xml</File>
       <File>modules/qd/text/qd_translations_text.xml</File>
@@ -229,6 +398,11 @@
       </Items>
     </ImportFiles>
 
+    <!-- Multiplayer Quick Remap -->
+    <File>modules/mp_remap/ChatPanel_MPPack.lua</File>
+    <File>modules/mp_remap/InGameTopOptionsMenu_MPPack.lua</File>
+    <File>modules/mp_remap/MPPack_RemapPanel.lua</File>
+    <File>modules/mp_remap/MPPack_RemapPanel.xml</File>
     <!-- Quick Deals -->
     <ImportFiles id="MPPack_QD_Import">
       <Properties><LoadOrder>12400</LoadOrder></Properties>
@@ -252,9 +426,35 @@
       </Items>
     </ImportFiles>
 
+    <!-- Multiplayer Quick Remap -->
+    <ImportFiles id="MPPack_Remap_Import">
+      <Properties><LoadOrder>12500</LoadOrder></Properties>
+      <Items>
+        <File>modules/mp_remap/MPPack_RemapPanel.lua</File>
+        <File>modules/mp_remap/MPPack_RemapPanel.xml</File>
+        <File>modules/mp_remap/InGameTopOptionsMenu_MPPack.lua</File>
+        <File>modules/mp_remap/ChatPanel_MPPack.lua</File>
+      </Items>
+    </ImportFiles>
+
     <!-- ================================================================ -->
     <!-- Standalone UI Contexts (AddUserInterfaces)                       -->
     <!-- ================================================================ -->
+    <AddUserInterfaces id="MPPack_Haikesi_UI">
+      <Properties>
+        <Context>InGame</Context>
+        <LoadOrder>10</LoadOrder>
+      </Properties>
+      <Items>
+        <File>modules/haikesi/UI/Haikesi_Panel.xml</File>
+        <File>modules/haikesi/UI/Haikesi_Tracker_EntryButton.xml</File>
+        <File>modules/haikesi/UI/Haikesi_Tracker_Panel.xml</File>
+        <File>modules/haikesi/UI/Haikesi_Ability_Panel.xml</File>
+        <File>modules/haikesi/UI/Haikesi_Teleport.xml</File>
+        <File>modules/haikesi/UI/Haikesi_Tribute_Panel.xml</File>
+      </Items>
+    </AddUserInterfaces>
+
     <AddUserInterfaces id="MPPack_RMA_UI">
       <Properties>
         <Context>InGame</Context>
@@ -308,6 +508,14 @@
         <File>modules/range_display/AWASE0728_RANGE_DISPLAY2.xml</File>
         <File>modules/district_icons/AWASE0912_SHOWDISTRICTICONS.xml</File>
       </Items>
+    </AddUserInterfaces>
+
+    <AddUserInterfaces id="MPPack_Remap_UI">
+      <Properties>
+        <Context>InGame</Context>
+        <LoadOrder>12550</LoadOrder>
+      </Properties>
+      <File>modules/mp_remap/MPPack_RemapPanel.xml</File>
     </AddUserInterfaces>
 
     <!-- ================================================================ -->
@@ -376,12 +584,65 @@
         <LuaReplace>modules/qd/ui/diplomacyactionview_qd.lua</LuaReplace>
       </Properties>
     </ReplaceUIScript>
+
+    <ReplaceUIScript id="MPPack_ReplaceUI_InGameTopOptionsMenu">
+      <Properties>
+        <LoadOrder>50000</LoadOrder>
+        <LuaContext>InGameTopOptionsMenu</LuaContext>
+        <LuaReplace>modules/mp_remap/InGameTopOptionsMenu_MPPack.lua</LuaReplace>
+      </Properties>
+    </ReplaceUIScript>
+
+    <ReplaceUIScript id="MPPack_ReplaceUI_ChatPanel">
+      <Properties>
+        <LoadOrder>50000</LoadOrder>
+        <LuaContext>ChatPanel</LuaContext>
+        <LuaReplace>modules/mp_remap/ChatPanel_MPPack.lua</LuaReplace>
+      </Properties>
+    </ReplaceUIScript>
   </InGameActions>
 
   <Files>
+    <File>MP_QoL_Pack.dep</File>
+    <File>ArtDefs/Buildings.artdef</File>
+    <File>ArtDefs/Districts.artdef</File>
+    <File>ArtDefs/Improvements.artdef</File>
+    <File>ArtDefs/Units.artdef</File>
+    <File>Platforms/Windows/BLPs/UI/Icons.blp</File>
     <File>Config/MPPack_InputConfig.xml</File>
     <File>Config/MPPack_LobbyConfig.sql</File>
     <File>Text/MPPack_Text.xml</File>
+    <!-- Haikesi (海克斯大乱斗 V1.0.3 MP Fixed) -->
+    <File>modules/haikesi/Data/DLC_Compat/Haikesi_Babylon.sql</File>
+    <File>modules/haikesi/Data/DLC_Compat/Haikesi_Byzantium_Gaul.sql</File>
+    <File>modules/haikesi/Data/DLC_Compat/Haikesi_Ethiopia.sql</File>
+    <File>modules/haikesi/Data/DLC_Compat/Haikesi_GranColombia_Maya.sql</File>
+    <File>modules/haikesi/Data/DLC_Compat/Haikesi_GreatNegotiators.sql</File>
+    <File>modules/haikesi/Data/DLC_Compat/Haikesi_KublaiKhan_Vietnam.sql</File>
+    <File>modules/haikesi/Data/DLC_Compat/Haikesi_Portugal.sql</File>
+    <File>modules/haikesi/Data/Haikesi_AI_Relics.sql</File>
+    <File>modules/haikesi/Data/Haikesi_Config_FE.sql</File>
+    <File>modules/haikesi/Data/Haikesi_Cosplay_Mode.sql</File>
+    <File>modules/haikesi/Data/Haikesi_Icons.xml</File>
+    <File>modules/haikesi/Data/Haikesi_Modifier.sql</File>
+    <File>modules/haikesi/Data/Haikesi_Relics.sql</File>
+    <File>modules/haikesi/Data/Haikesi_Relic_Prerequisites.sql</File>
+    <File>modules/haikesi/Data/ModCore.sql</File>
+    <File>modules/haikesi/GamePlay/Haikesi_GamePlay_Script.lua</File>
+    <File>modules/haikesi/GamePlay/Haikesi_Trigger.lua</File>
+    <File>modules/haikesi/Text/Haikesi_Text.xml</File>
+    <File>modules/haikesi/UI/Haikesi_Ability_Panel.lua</File>
+    <File>modules/haikesi/UI/Haikesi_Ability_Panel.xml</File>
+    <File>modules/haikesi/UI/Haikesi_Panel.lua</File>
+    <File>modules/haikesi/UI/Haikesi_Panel.xml</File>
+    <File>modules/haikesi/UI/Haikesi_Teleport.lua</File>
+    <File>modules/haikesi/UI/Haikesi_Teleport.xml</File>
+    <File>modules/haikesi/UI/Haikesi_Tracker_EntryButton.lua</File>
+    <File>modules/haikesi/UI/Haikesi_Tracker_EntryButton.xml</File>
+    <File>modules/haikesi/UI/Haikesi_Tracker_Panel.lua</File>
+    <File>modules/haikesi/UI/Haikesi_Tracker_Panel.xml</File>
+    <File>modules/haikesi/UI/Haikesi_Tribute_Panel.lua</File>
+    <File>modules/haikesi/UI/Haikesi_Tribute_Panel.xml</File>
     <!-- BRS -->
     <File>modules/brs/BRSPage_Cities2.lua</File>
     <File>modules/brs/BRSPage_CityStatus.lua</File>
@@ -471,6 +732,11 @@
     <File>modules/more_lenses/Text/MoreLenses_Text_pt_br.xml</File>
     <File>modules/more_lenses/Text/MoreLenses_Text_ru.xml</File>
     <File>modules/more_lenses/Text/MoreLenses_Text_zh.xml</File>
+    <!-- Multiplayer Quick Remap -->
+    <File>modules/mp_remap/ChatPanel_MPPack.lua</File>
+    <File>modules/mp_remap/InGameTopOptionsMenu_MPPack.lua</File>
+    <File>modules/mp_remap/MPPack_RemapPanel.lua</File>
+    <File>modules/mp_remap/MPPack_RemapPanel.xml</File>
     <!-- Quick Deals -->
     <File>modules/qd/config/en_us/qd_options_text.xml</File>
     <File>modules/qd/controls_arrowbuttondown_corrected.dds</File>

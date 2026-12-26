@@ -5,19 +5,19 @@
       <Text>[COLOR:ResScienceLabelCS]Civ 6 Multiplayer QoL Pack[ENDCOLOR]</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_NAME" Language="zh_Hans_CN">
-      <Text>[COLOR:ResScienceLabelCS]文明6 联机优化功能整合包[ENDCOLOR]</Text>
+      <Text>[COLOR:ResScienceLabelCS]文明6 联机优化功能整合包（含海克斯大乱斗）[ENDCOLOR]</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_TEASER" Language="en_US">
-      <Text>10-in-1 MP-hardened QoL pack: Quick Deals, Detailed Map Tacks, More Lenses, BRS, Extended Policy Cards, Builder Charges, Range &amp; District Displays, Harvestable Resources.</Text>
+      <Text>MP-hardened all-in-one pack: Hextech Mayhem (AI relic desync fixed), Quick Deals, Detailed Map Tacks, More Lenses, BRS, Extended Policy Cards, Builder Charges, Range &amp; District Displays, Harvestable Resources, and Host Quick Remap.</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_TEASER" Language="zh_Hans_CN">
-      <Text>十合一联机防重载整合包：快捷交易、详细地图钉、更多滤镜、更好报告界面、扩展政策卡、工人劳动力、区域辐射范围、区域图标与可收获全资源。</Text>
+      <Text>联机防重载整合包：海克斯大乱斗（修复AI海克斯联机重载）、快捷交易、详细地图钉、更多滤镜、更好报告界面、扩展政策卡、工人劳动力、区域辐射范围、区域图标、可收获全资源与房主一键跳水。</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_DESCRIPTION" Language="en_US">
-      <Text>A unified, Multiplayer-hardened Civilization VI Quality-of-Life pack combining 10 essential mods into one workshop item with zero UI-side desync triggers.[NEWLINE][NEWLINE]Included modules (all rewritten for MP stability):[NEWLINE]- Quick Deals (Pure UI, top-bar badge indicator, hardened async diplomacy state machine)[NEWLINE]- Detailed Map Tacks (Pure local UI yield cache, zero PlayerConfigurations broadcast spam)[NEWLINE]- More Lenses (Zero DB writes, zero GameConfiguration/PlayerConfigurations writes, event-driven minimap coordination)[NEWLINE]- Better Report Screen &amp; Extended Policy Cards (Zero InGame DB writes, fixed MP Player 0 bug, direct RMA integration)[NEWLINE]- Better Builder Charges Tracking[NEWLINE]- Placement &amp; Built Regional Range Display (Shared cached range engine, zero idle polling)[NEWLINE]- Map District Icons Display[NEWLINE]- Removable Resources and Features (Deterministic SQL, optional lobby toggle)</Text>
+      <Text>A unified, Multiplayer-hardened Civilization VI pack with zero desync triggers.[NEWLINE][NEWLINE]Included modules (all hardened for MP stability):[NEWLINE]- Hextech Mayhem V1.0.3 (Fixed deterministic AI relic modifier ordering + reload UI cleanup)[NEWLINE]- Host Quick Remap (Restart MP match with new random or custom seeds without leaving the room; auto-syncs all clients via snapshot)[NEWLINE]- Quick Deals (Pure UI, top-bar badge indicator, hardened async diplomacy state machine)[NEWLINE]- Detailed Map Tacks (Pure local UI yield cache, zero PlayerConfigurations broadcast spam)[NEWLINE]- More Lenses (Zero DB writes, zero GameConfiguration/PlayerConfigurations writes, event-driven minimap coordination)[NEWLINE]- Better Report Screen &amp; Extended Policy Cards (Zero InGame DB writes, fixed MP Player 0 bug, direct RMA integration)[NEWLINE]- Better Builder Charges Tracking[NEWLINE]- Placement &amp; Built Regional Range Display (Shared cached range engine, zero idle polling)[NEWLINE]- Map District Icons Display[NEWLINE]- Removable Resources and Features (Deterministic SQL, optional lobby toggle)</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_DESCRIPTION" Language="zh_Hans_CN">
-      <Text>专为文明 6 多人联机深度重写的十合一功能整合包，统一解决联机中频繁触发“重新加载（Desync）”的底层隐患，并针对合并后的跨模块通信做了性能优化。[NEWLINE][NEWLINE]包含功能：[NEWLINE]- 快捷交易（纯 UI 架构、顶部红点角标提示、加固异步外交状态机） [NEWLINE]- 详细地图钉（纯本地内存产出计算，彻底移除高频 PlayerConfigurations 联机广播）[NEWLINE]- 更多滤镜（零数据库写入、零配置篡改、事件驱动小地图面板协同）[NEWLINE]- 更好报告界面 + 扩展政策卡（零局内改库、修复联机客机硬编码 0 号玩家 Bug、直连 RMA）[NEWLINE]- 工人劳动力查看助手[NEWLINE]- 建造与已建区域/奇观辐射范围显示（共享范围缓存引擎，零空闲轮询）[NEWLINE]- 大地图区域图标显示[NEWLINE]- 可收获全资源与移除泛滥平原/礁石（可在建房高级选项中一键开关，默认开启）</Text>
+      <Text>专为文明 6 多人联机深度重写的功能整合包，统一解决联机中频繁触发“重新加载（Desync）”的底层隐患，并针对合并后的跨模块通信做了性能优化。[NEWLINE][NEWLINE]包含功能：[NEWLINE]- 海克斯大乱斗 V1.0.3（修复开启 AI 海克斯时 pairs() 乱序挂载导致的 DynamicModifier 跨端失步与连环重载，补全传送与入口按钮重载清理）[NEWLINE]- 房主一键跳水（联机 Esc 菜单直接更换地图与游戏随机种子重开新图，保留房间全部设定，房主加载完成后自动同步所有客机，无需退房重建）[NEWLINE]- 快捷交易（纯 UI 架构、顶部红点角标提示、加固异步外交状态机）[NEWLINE]- 详细地图钉（纯本地内存产出计算，彻底移除高频 PlayerConfigurations 联机广播）[NEWLINE]- 更多滤镜（零数据库写入、零配置篡改、事件驱动小地图面板协同）[NEWLINE]- 更好报告界面 + 扩展政策卡（零局内改库、修复联机客机硬编码 0 号玩家 Bug、直连 RMA）[NEWLINE]- 工人劳动力查看助手[NEWLINE]- 建造与已建区域/奇观辐射范围显示（共享范围缓存引擎，零空闲轮询）[NEWLINE]- 大地图区域图标显示[NEWLINE]- 可收获全资源与移除泛滥平原/礁石（可在建房高级选项中一键开关，默认开启）</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_HARVESTABLE_NAME" Language="en_US">
       <Text>Removable Resources &amp; Features</Text>
@@ -30,6 +30,92 @@
     </Replace>
     <Replace Tag="LOC_MPPACK_HARVESTABLE_DESC" Language="zh_Hans_CN">
       <Text>允许收获全部加成、奢侈、战略与文物资源，并在研发工程学后允许移除泛滥平原与礁石。</Text>
+    </Replace>
+
+    <!-- Multiplayer Quick Remap (Host Streamlined Edition) -->
+    <Replace Tag="LOC_MPPACK_REMAP_MENU_BUTTON" Language="en_US">
+      <Text>QUICK REMAP (NEW SEEDS)</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_MENU_BUTTON" Language="zh_Hans_CN">
+      <Text>一键跳水（重开新图）</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_MENU_TOOLTIP" Language="en_US">
+      <Text>Host only: Restart this multiplayer match with fresh random seeds without leaving the room. Keeps all room settings, mods, and assigned civilizations.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_MENU_TOOLTIP" Language="zh_Hans_CN">
+      <Text>仅房主可用：无需退出重建房间，保留当前全部游戏设定、Mod 选项与已分配文明，直接修改随机种子原地重开新图并自动同步全员。</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_TITLE" Language="en_US">
+      <Text>MULTIPLAYER QUICK REMAP</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_TITLE" Language="zh_Hans_CN">
+      <Text>联机一键跳水（重开新图）</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_DESC" Language="en_US">
+      <Text>Keeps all current room settings, mods, teams, and assigned civilizations, and restarts on Turn 1 with new seeds.[NEWLINE]Leave seed inputs blank to generate brand-new random seeds automatically. Once the host finishes loading, all clients will automatically resync to the new map.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_DESC" Language="zh_Hans_CN">
+      <Text>保留当前全部房间设置、Mod 选项、队伍与已分配文明，更换随机种子直接重开第 1 回合。[NEWLINE]种子输入框留空将自动生成全新随机种子；房主加载完新图后，其余玩家将自动触发一次快照重载并同步进入新地图。</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_CURRENT_SEEDS" Language="en_US">
+      <Text>Current Seeds — Map: {1_MapSeed}  |  Game: {2_GameSeed}</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_CURRENT_SEEDS" Language="zh_Hans_CN">
+      <Text>当前种子 — 地图种子：{1_MapSeed}  |  游戏种子：{2_GameSeed}</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_MAP_SEED_LABEL" Language="en_US">
+      <Text>New Map Seed (blank = random):</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_MAP_SEED_LABEL" Language="zh_Hans_CN">
+      <Text>新地图种子（留空随机）：</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_GAME_SEED_LABEL" Language="en_US">
+      <Text>New Game Seed (blank = random):</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_GAME_SEED_LABEL" Language="zh_Hans_CN">
+      <Text>新游戏种子（留空随机）：</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_PAUSE_AFTER" Language="en_US">
+      <Text>Keep game paused after remap (wait for clients to sync)</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_PAUSE_AFTER" Language="zh_Hans_CN">
+      <Text>重开后保持暂停（等待全员快照同步完成）</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_PAUSE_AFTER_TOOLTIP" Language="en_US">
+      <Text>Recommended: Prevents turn timers or actions from advancing while other players pull the new Turn 1 snapshot.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_PAUSE_AFTER_TOOLTIP" Language="zh_Hans_CN">
+      <Text>推荐开启：防止客机正在拉取新图快照期间回合计时器提前走动，全员进入后房主取消暂停即可开玩。</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_ERR_INVALID_SEED" Language="en_US">
+      <Text>Invalid seed: please enter a 32-bit integer (-2147483648 to 2147483647) or leave blank for random.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_ERR_INVALID_SEED" Language="zh_Hans_CN">
+      <Text>种子格式无效：请输入 32 位整数（-2147483648 至 2147483647），或留空自动随机生成。</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_CANCEL" Language="en_US">
+      <Text>CANCEL</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_CANCEL" Language="zh_Hans_CN">
+      <Text>取消</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_CONFIRM" Language="en_US">
+      <Text>REMAP NOW</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_CONFIRM" Language="zh_Hans_CN">
+      <Text>确认跳水</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_CHAT_STARTING" Language="en_US">
+      <Text>[Quick Remap] Host initiated a remap. Please wait—you will automatically reload once the host finishes generating the new map.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_CHAT_STARTING" Language="zh_Hans_CN">
+      <Text>[一键跳水] 房主已发起重开新图，请稍候——待房主生成完新地图后将自动为您同步重载，无需退出房间。</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_CHAT_SYNCING" Language="en_US">
+      <Text>[Quick Remap] New map ready (Map Seed: {1_MapSeed} / Game Seed: {2_GameSeed}). Syncing all players now...</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_REMAP_CHAT_SYNCING" Language="zh_Hans_CN">
+      <Text>[一键跳水] 房主新图已就绪（地图种子：{1_MapSeed} / 游戏种子：{2_GameSeed}），正在自动同步全部玩家…</Text>
     </Replace>
   </LocalizedText>
 </GameData>

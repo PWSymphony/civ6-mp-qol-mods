@@ -11,6 +11,13 @@
 *.swo
 *~
 
+# Windows system files
+Thumbs.db
+desktop.ini
+
+# Runtime / multiplayer debug logs
+Logs/
+
 # Temporary & publish artifacts
 *.tmp
 *.log

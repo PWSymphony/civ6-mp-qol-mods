@@ -1,17 +1,17 @@
 # 文明 6 联机优化 Mod 整合项目（Civ 6 Multiplayer QoL Pack）
 
-本仓库用于管理《文明 6（Civilization VI）》多人联机常用功能 Mod 的**防重载（防 Desync / OOS）分析、单 Mod 重写版本**以及**十合一联机加固整合包**。
+本仓库用于管理《文明 6（Civilization VI）》多人联机优化整合包 **`MP_QoL_Pack`**（含《海克斯大乱斗》联机失步修复版、房主一键跳水及 10 个常用体验增强 Mod 的防 Desync/OOS 重写版本）及其 Windows 发布脚本。
 
 ---
 
 ## 目录结构
 
-| 目录 | 说明 |
+| 目录 / 文件 | 说明 |
 | :--- | :--- |
-| `MP_QoL_Pack/` | **最终交付物**：十合一联机优化整合包（全新 UUID `c8d4f2a1-9e3b-4c7d-a512-6f0e8b3c1d49`，`AffectsSavedGames=1`） |
-| `optimized_mods/` | 除海克斯大乱斗外全部 **10 个 Mod 各自独立重写优化**后的版本（保留原 UUID，便于单 Mod 对照或独立分发） |
-| `3751996207/` | **海克斯大乱斗 V1.0.3**（原版保留，未改动，仅作为联机兼容与审查参考） |
-| 其余数字目录（共 10 个） | Steam 创意工坊原始 Mod 备份，用于与优化版本对照回溯 |
+| `MP_QoL_Pack/` | **整合包主体**：十一合一联机优化整合包（含海克斯大乱斗联机修复版 + 房主一键跳水，UUID `c8d4f2a1-9e3b-4c7d-a512-6f0e8b3c1d49`，`v1.2`，`AffectsSavedGames=1`） |
+| `scripts/publish_steam.ps1` | Windows Steam 创意工坊发布脚本（支持 `steamcmd` 自动检测/下载、`.modinfo` 完整性校验、离线 ZIP 打包与本地 Mods 目录安装） |
+| `scripts/publish_steam.bat` | `publish_steam.ps1` 的双击/CMD 快捷启动入口（自动绕过 PowerShell ExecutionPolicy） |
+| `Logs/`（已忽略） | 本地联机排障日志目录，已加入 `.gitignore`，不纳入 Git 追踪 |
 
 ---
 
@@ -51,15 +51,13 @@
 
 - [x] **阶段 1：全量源码审计与风险分级**
   - 完成全部 11 个 Mod（含《海克斯大乱斗》）的代码排查、联机红线定位与重写方案确认。
-- [x] **阶段 2：10 个单 Mod 联机优化重写（`optimized_mods/`）**
-  - 按确认方案完成除《海克斯大乱斗》外全部 10 个 Mod 的独立重写，原目录保持只读备份。
-  - 通过全部 **77 个 XML/modinfo 语法校验、48 个 Lua 语法与联机红线扫描、以及 SQLite 实库执行测试（0 错误）**。
-- [x] **阶段 3：十合一整合包合并与跨模块深度加固（`MP_QoL_Pack/`）**
-  - 合并 10 个优化后的 Mod 为统一整合包，分配全新唯一 UUID，完成共享缓存引擎、事件驱动小地图联动、统一防冲突快捷键及建房规则开关。
-  - 通过全量 **116 个文件、60 个 XML/modinfo、48 个 Lua 脚本、3 个 SQL 文件**的自动化静态与实库校验（0 错误）。
+- [x] **阶段 2：10 个单 Mod 联机优化重写（已完成并归档至整合包）**
+  - 完成除《海克斯大乱斗》外全部 10 个 Mod 的独立重写与静态/实库校验（77 个 XML/modinfo、48 个 Lua、SQLite 实库测试均为 0 错误），现已全部整合进 `MP_QoL_Pack/` 并清理旧参考目录。
+- [x] **阶段 3：十一合一整合包合并与跨模块深度加固（`MP_QoL_Pack/`）**
+  - 合并 10 个优化后的 Mod、房主一键跳水与修复联机失步的《海克斯大乱斗》为统一整合包，分配全新唯一 UUID，完成共享缓存引擎、事件驱动小地图联动、统一防冲突快捷键及建房规则开关。
 - [ ] **阶段 4：Steam 创意工坊正式发布与多人联机实测**
-  - 已在 Steam 创意工坊创建条目（`PublishedFileID = 3863402268`），此前上传因首次发布协议/LegacyCloud 封面图报错中止，且本地 `steamcmd` 已卸载清理。
-  - **待办**：完成 Steam 创意工坊法律协议确认并重新上传整合包（或直接打包 `MP_QoL_Pack/` 离线分发给联机队友），在多人对局中实测验证长回合稳定性。
+  - 已在 Steam 创意工坊创建条目（`PublishedFileID = 3863402268`），并补充了 Windows 一键发布脚本 `scripts/publish_steam.ps1` / `scripts/publish_steam.bat`。
+  - **待办**：在 Windows 上确认 Steam 创意工坊法律协议后运行发布脚本更新条目（或使用 `-SkipUpload -PackageZip` 打包离线分发给联机队友），并在多人对局中实测验证长回合稳定性。
 
 ---
 
@@ -79,9 +77,9 @@
 | 🟢 **低** | `3776752523` | **AWASE0728_RANGE_DISPLAY2（已建辐射范围）** | `OnShutdown` 漏反注册事件且未回收挂到小地图的控件（重载会叠影/双倍触发）、未监听 `LocalPlayerChanged` | 重写并并入整合包 |
 | 🟢 **低** | `3799786043` | **AWASE0912_SHOWDISTRICTICONS（区域图标显示）** | `OnShutdown` 漏反注册事件且未回收控件、`OnInit(isReload)` 时序隐患、未监听 `LocalPlayerChanged` | 重写并并入整合包 |
 | 🟢 **极低** | `2849470540` | **Better Builder Charges Tracking（工人劳动力助手）** | 纯 UI Hook 结构健康，仅缺少边界空值保护与 0 劳动力隐藏 | 轻量加固并并入整合包 |
-| ℹ️ **参考** | `3751996207` | **海克斯大乱斗 V1.0.3** | 整体联机规范良好；仅开启 AI 海克斯时 `Haikesi_GamePlay_Script.lua` 存在 1 处 `pairs()` 遍历顺序潜在隐患 | **保留原版不改动** |
+| 🔴 **高（联机实测确认）** | `3751996207` | **海克斯大乱斗 V1.0.3** | 开启 AI 海克斯时 `Haikesi_GamePlay_Script.lua` 第 312 行使用 `pairs(param.AIChoices)` 按非确定性哈希顺序挂载 Modifier，导致 `DynamicModifier` 自增 ID 跨端错位并触发第 10 回合起每回合连环重载；传送与入口按钮缺少 `OnShutdown` 清理 | **已修复并并入整合包（v1.2）** |
 
-### 3.2 各 Mod 详细重写方案（`optimized_mods/`）
+### 3.2 各模块核心重写摘要
 
 1. **`2460661464` — Quick Deals（快捷交易）**
    - 移除 `AddGameplayScripts`（`qd_cachemanager.lua`）与 `UpdateDatabase`（`qd_notifications.xml`），彻底改造为 **100% 纯 UI Mod**。
@@ -129,11 +127,39 @@
 5. **统一防冲突快捷键与房间高级选项开关**
    - 统一为单一 `Config/MPPack_InputConfig.xml`（全部 7 个快捷键无冲突：`F8`、`D`、`H`、`J`、`Shift+A/D/S`）。
    - 新增 `Config/MPPack_LobbyConfig.sql`：在创建联机房间的高级设置中提供**可收获全资源与移除泛滥平原/礁石**开关（默认开启，房主可按需关闭）。
+6. **新增：联机房主一键跳水（`modules/mp_remap/`，v1.1）**
+   - **纯 UI 架构（零 Gameplay 脚本、零数据库修改、零空闲轮询）**：
+     - `InGameTopOptionsMenu_MPPack.lua`：增量 Hook 原版 Esc 菜单，仅在网络联机（非云端联机）中向**房主**解锁原版 `RestartButton` 为「一键跳水（重开新图）」，单机/热座/客机保持原版不变，无需覆盖 `InGameTopOptionsMenu.xml`。
+     - `MPPack_RemapPanel.xml` / `.lua`：提供简洁确认弹窗（展示当前地图/游戏种子，留空自动生成全新 32 位随机种子或手动填入自定义种子，默认勾选“重开后保持暂停”）。采用两段式同步协议：房主写入新种子与一次性跨重开标记并调用 `Network.RestartGame()`；新局第 1 回合加载完成后清除标记并通过隐藏聊天协议 `.mppack_remap_snap` 通知客机自动调用 `Network.RequestSnapshot()` 拉取新图，无需退房重建。
+     - `ChatPanel_MPPack.lua`：增量 Hook `ChatPanel`，自动屏蔽 `.mppack_` 内部信令消息的聊天显示与提示音。
+7. **合并并修复：《海克斯大乱斗 V1.0.3》（`modules/haikesi/` + 根目录 `ArtDefs/` / `Platforms/` / `MP_QoL_Pack.dep`，v1.2）**
+   - **根治开启 AI 海克斯时的连环重载（Desync）**：根据实测联机日志定位，原版 `Haikesi_GamePlay_Script.lua` 第 312 行 `for aiIDStr, aiRelic in pairs(param.AIChoices)` 在房主与客机端遍历顺序不同，导致第 10 回合批量创建的 18 个 `DynamicModifier` 自增 ID 全部跨端错位，进而在第 11～14 回合触发连环全量重载。已改为严格按 `aiID = 0..63` 升序遍历，并补充 `EnsureRelicModifierMap()` 懒加载保护。
+   - **UI 安全与重载生命周期加固**：修复 `Haikesi_Panel.lua` 在 `Open()` 提前返回时未重置 `m_IsOpening` 及先查 `PlayerConfigurations` 再判 `PlayerTypes.NONE` 的顺序隐患；为 `Haikesi_Teleport.lua` 补充切回合/切换玩家自动退出传送模式与 `OnShutdown` 清理；为 `Haikesi_Tracker_EntryButton.lua` 补充 `OnShutdown` 回收 LaunchBar 按钮防重影。
+   - **美术与 DLC 条件完整迁移**：将 `ArtDefs/`、`Platforms/Windows/BLPs/UI/Icons.blp` 与绑定整合包 UUID 的 `MP_QoL_Pack.dep` 置于整合包根目录，并完整保留全部 7 项 DLC 兼容 `Criteria` 与 3 项房间模式配置（`NW_HAIKESI_MODE`、`NW_HAIKESI_AI_RELIC`、`NW_HAIKESI_COSPLAY_MODE`）。
 
 ---
 
-## 四、联机安装与使用注意事项
+## 四、安装、发布与使用注意事项
 
-1. **切勿与旧版重复启用**：使用 `MP_QoL_Pack` 整合包时，请确保所有联机玩家**取消勾选或取消订阅原先的 10 个单独 Mod**，房间内仅勾选 **「文明6 联机优化功能整合包」+「海克斯大乱斗」** 即可。
+1. **切勿与旧版或原版《海克斯大乱斗》重复启用**：使用 `MP_QoL_Pack` v1.2 整合包时，请确保所有联机玩家**取消勾选或取消订阅原先的 10 个单独 Mod 以及原版《海克斯大乱斗》V1.0.3**，房间内**仅勾选「文明6 联机优化功能整合包（含海克斯大乱斗）」这一个 Mod** 即可。
 2. **本地手动安装路径**：将 `MP_QoL_Pack` 文件夹完整复制到文明 6 本地 `Mods` 目录（macOS 常见路径为 `~/Library/Application Support/Sid Meier's Civilization VI/Mods/`，Windows 为 `Documents\My Games\Sid Meier's Civilization VI\Mods\`），保证所有联机玩家目录内容完全一致。
-3. **关于《海克斯大乱斗》的联机排查参考**：本仓库未修改 `3751996207`；如果在开启 **AI 海克斯** 时仍偶发重载，可留意其 `GamePlay/Haikesi_GamePlay_Script.lua` 第 312 行使用 `pairs(param.AIChoices)` 给 AI 挂载 Modifier 处（不开启 AI 海克斯时不会进入该分支）。
+3. **Windows 发布到 Steam 创意工坊（`scripts/publish_steam.ps1` / `publish_steam.bat`）**：
+   - 首次发布前请先用发布账号在浏览器确认 Steam 创意工坊法律协议：`https://steamcommunity.com/sharedfiles/workshoplegalagreement`。
+   - **交互式直接发布**（默认更新 `PublishedFileID = 3863402268`，若本机无 `steamcmd.exe` 会提示自动下载到 `steam_publish\steamcmd\`）：
+     - 直接双击 `scripts\publish_steam.bat`，或在 PowerShell 中运行：
+       ```powershell
+       .\scripts\publish_steam.ps1 -SteamUser "你的Steam登录账号" -ChangeNote "v1.2: 合并海克斯大乱斗并修复AI海克斯联机重载"
+       ```
+   - **仅校验文件与预览 VDF（不上传）**：
+     ```powershell
+     .\scripts\publish_steam.ps1 -DryRun
+     ```
+   - **不上传 Steam，仅生成离线分发 ZIP 并安装到本地文明 6 Mods 目录**：
+     ```powershell
+     .\scripts\publish_steam.ps1 -SkipUpload -PackageZip -InstallLocal
+     ```
+   - **可选参数**：
+     - `-PublishedFileId 0`：创建全新创意工坊条目（而非更新 `3863402268`）
+     - `-PreviewFile "C:\path\to\cover.png"`：同时更新封面图（须为 PNG/JPG/GIF 且 `< 1 MB`；不传则保留现有封面，避免 `LegacyCloud` 报错）
+     - `-SyncMetadata`：更新已有条目时，同步用 `MP_QoL_Pack.modinfo` 的中文标题与简介覆盖创意工坊页面文案
+     - `-Visibility 0|1|2`：设置可见性（`0` 公开、`1` 仅好友、`2` 隐藏）
