@@ -57,7 +57,7 @@ g_DontUpdateFileName = false;
 -- Output (list, sort, red mod names, disabled Load button) is unchanged.
 -- ===========================================================================
 local ACP_LOG             = false;  -- set true to print [AutoCivPerf_LoadScreen] timings to Lua.log
-local ACP_VERIFY_TITLES   = true;   -- once per session: recheck fast-path names with the original calls, one mod per frame
+local ACP_VERIFY_TITLES   = false;  -- disabled in release to avoid per-frame background SetUpdate verification
 local ACP_FAST_TITLES     = true;   -- false = original per-mod GetModHandle/GetModInfo (caching still applies)
 local ACP_SESSION_MAP     = true;   -- keep the GetInstalledMods() name map for the whole session
 local ACP_PREFIX          = "[AutoCivPerf_LoadScreen] ";
@@ -108,22 +108,9 @@ local function ACP_CallsStr()
 		ACP_Calls.GetModHandle, ACP_Calls.GetModInfo, ACP_Calls.GetInstalledMods, ACP_Calls.CheckRequirements);
 end
 
--- Session flags shared by every load/save menu context of this UI state.
-local ACP_Session = nil;
+-- Context-local session cache (avoids writing to ExposedMembers across UI contexts).
+local ACP_Session = { verified = false, fastDisabled = false };
 local function ACP_GetSession()
-	if ACP_Session == nil then
-		local ok = pcall(function()
-			if ExposedMembers ~= nil then
-				if ExposedMembers.AutoCivPerf_LoadScreen == nil then
-					ExposedMembers.AutoCivPerf_LoadScreen = { verified = false, fastDisabled = false };
-				end
-				ACP_Session = ExposedMembers.AutoCivPerf_LoadScreen;
-			end
-		end);
-		if not ok or ACP_Session == nil then
-			ACP_Session = { verified = false, fastDisabled = false };
-		end
-	end
 	return ACP_Session;
 end
 
@@ -986,7 +973,7 @@ local function ACP_SetSelectedImpl( index )	-- AutoCivPerf: original SetSelected
 			
 			-- Determine if game is associated with a challenge, if so we can overlook relevant 
 			-- unowned mods as ownership will be granted 
-			if(not Challenges.IsNullChallengeUuid(kSelectedFile.GameChallengeUuid)) then
+			if(Challenges ~= nil and Challenges.IsNullChallengeUuid ~= nil and not Challenges.IsNullChallengeUuid(kSelectedFile.GameChallengeUuid)) then
 				for i,v in ipairs(mods) do
 					if(mod_errors and mod_errors[v.Id]) then
 						if(mod_errors[v.Id] == "NotAllowed") then 

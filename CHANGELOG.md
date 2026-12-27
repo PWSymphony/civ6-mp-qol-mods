@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-12-27 09:58 — 修复性能模块合并审核发现的 5 项边界与生命周期问题
+
+- **修改内容**：
+  - `MP_QoL_Pack/modules/perf/ProductionPanel_MPPack_Perf.lua`：全部 `ToolTipHelper` 包装改用可变参数 `...` 透传防止截断扩展参数；为 `PopulateList` 增加 `s_inPopulateList` 与 `pcall` 异常保护，在 `PopulateGenericItemData` 非列表路径即时同步解析；在 `GetData()` 返回前递归清理非白名单字段（如英雄模式、当前生产等）中的延迟 Token，彻底杜绝 `\1MPTT:` 泄露；仅在 `BASE_OnShutdown` 可见时才注册 `ContextPtr:SetShutdown` 与 `LocalPlayerChanged`。
+  - `MP_QoL_Pack/modules/perf/UnitPanel_MPPack_Perf.lua`：在 `CanStartOperation` 拦截处直接浅拷贝 `tParameters` 标量键值，移除对全局 `GetBuildImprovementParameters` 的强依赖；为 `IsBuildingImprovement` 增加兜底判断；`AddActionToTable` 校验 `#catTable > prevLen` 避免错挂元数据；对 `pPlayer:GetUnits()` 判空；`RecommendedActionButton` 增加可见性与当前提示匹配校验；同样避免在 `BASE_OnShutdown == nil` 时覆盖原版 `local` 关闭回调。
+  - `MP_QoL_Pack/modules/perf/LoadSaveMenu_Shared.lua`：移除 `ExposedMembers.AutoCivPerf_LoadScreen` 跨 Context 写入，改为纯 Context 本地会话缓存；关闭默认首开逐帧核验（`ACP_VERIFY_TITLES = false`）；对 `Challenges.IsNullChallengeUuid` 增加跨平台判空保护。
+- **修改原因**：根据独立合并审核 Agent 报告修复功能边界、潜在乱码泄露、跨平台判空与热重载清理缺陷。
+- **联机影响**：无（进一步加固纯 UI 生命周期安全与跨平台兼容性，零同步状态写入）。
+- **分支 / 提交**：`feat/perf-optimization`
+
 ## 2026-12-26 23:28 — 新增跨平台性能优化模块（加载 SQL 索引、存读档缓存、工人/生产面板延迟提示）
 
 - **修改内容**：
