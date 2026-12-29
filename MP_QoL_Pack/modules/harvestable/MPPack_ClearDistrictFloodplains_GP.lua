@@ -10,21 +10,26 @@
 --   })
 --
 -- Requirements verified server-side on all clients deterministically:
---   1) Player has researched TECH_IRRIGATION
+--   1) Player is alive, has an active turn, and has researched TECH_IRRIGATION
 --   2) Unit belongs to player, is UNIT_BUILDER (or replaces UNIT_BUILDER),
 --      has BuildCharges > 0 and MovesRemaining > 0, and stands on iPlot
 --   3) Plot belongs to player, has a Floodplains feature, and has a District
---   4) District (and Wonder, if DISTRICT_WONDER) does NOT require that
---      Floodplains feature (protects Dam, Great Bath, and modded equivalents)
+--   4) District / Wonder does NOT require or specifically whitelist that
+--      Floodplains feature (protects Dam, Great Bath, Etemenanki, and modded
+--      equivalents via both *_RequiredFeatures and Building_ValidFeatures)
+--   5) Charge deduction is executed and VERIFIED BEFORE removing Floodplains
+--      (for charges > 1), guaranteeing zero free-clear exploit.
 -- ===========================================================================
 
-local TECH_IRRIGATION_INFO = GameInfo and GameInfo.Technologies and GameInfo.Technologies["TECH_IRRIGATION"] or nil
+local TECH_IRRIGATION_INFO  = GameInfo and GameInfo.Technologies and GameInfo.Technologies["TECH_IRRIGATION"] or nil
 local TECH_IRRIGATION_INDEX = TECH_IRRIGATION_INFO and TECH_IRRIGATION_INFO.Index or nil
 
-local ABILITY_SPEND_TARGET = "ABILITY_MPPACK_BUILDER_SPEND_CHARGE_TARGET"
-local MODIFIER_SPEND_CHARGE = "MODIFIER_MPPACK_BUILDER_SPEND_CHARGE"
+local PROP_SPEND_SLOT       = "PROP_MPPACK_BUILDER_SPEND_SLOT"
+local ABILITY_PREFIX        = "ABILITY_MPPACK_BUILDER_SPEND_"
+local MAX_SPEND_SLOTS       = 16
 
 local FLOODPLAIN_FEATURES = {}
+local FLOODPLAIN_INDEX_LIST = {}
 local function BuildFloodplainSet()
     local names = {
         "FEATURE_FLOODPLAINS",
@@ -35,6 +40,7 @@ local function BuildFloodplainSet()
         local row = GameInfo and GameInfo.Features and GameInfo.Features[name] or nil
         if row ~= nil then
             FLOODPLAIN_FEATURES[row.Index] = name
+            FLOODPLAIN_INDEX_LIST[#FLOODPLAIN_INDEX_LIST + 1] = row.Index
         end
     end
 end
@@ -57,8 +63,8 @@ local function BuildBuilderUnitSet()
     end
 end
 
-local DISTRICT_REQUIRES_FEATURE = {}
-local WONDER_REQUIRES_FEATURE = {}
+local DISTRICT_PROTECTED_FEATURE = {}
+local WONDER_PROTECTED_FEATURE = {}
 local DISTRICT_WONDER_INDEX = nil
 local function BuildProtectedRequirements()
     local wonderDist = GameInfo and GameInfo.Districts and GameInfo.Districts["DISTRICT_WONDER"] or nil
@@ -69,7 +75,7 @@ local function BuildProtectedRequirements()
             local d = GameInfo.Districts[row.DistrictType]
             local f = GameInfo.Features[row.FeatureType]
             if d ~= nil and f ~= nil then
-                DISTRICT_REQUIRES_FEATURE[d.Index .. ":" .. f.Index] = true
+                DISTRICT_PROTECTED_FEATURE[d.Index .. ":" .. f.Index] = true
             end
         end
     end
@@ -78,31 +84,61 @@ local function BuildProtectedRequirements()
             local b = GameInfo.Buildings[row.BuildingType]
             local f = GameInfo.Features[row.FeatureType]
             if b ~= nil and f ~= nil then
-                WONDER_REQUIRES_FEATURE[b.Index .. ":" .. f.Index] = true
+                WONDER_PROTECTED_FEATURE[b.Index .. ":" .. f.Index] = true
+            end
+        end
+    end
+    -- Great Bath & Etemenanki use Building_ValidFeatures (OR whitelist) in XP2/DLC
+    if GameInfo and GameInfo.Building_ValidFeatures then
+        for row in GameInfo.Building_ValidFeatures() do
+            local b = GameInfo.Buildings[row.BuildingType]
+            local f = GameInfo.Features[row.FeatureType]
+            if b ~= nil and f ~= nil and FLOODPLAIN_FEATURES[f.Index] then
+                WONDER_PROTECTED_FEATURE[b.Index .. ":" .. f.Index] = true
+            end
+        end
+    end
+    -- Explicit fallback protection for Floodplains-dependent wonders
+    local explicitWonders = { "BUILDING_GREAT_BATH", "BUILDING_ETEMENANKI" }
+    for _, bType in ipairs(explicitWonders) do
+        local b = GameInfo and GameInfo.Buildings and GameInfo.Buildings[bType] or nil
+        if b ~= nil then
+            for _, fIdx in ipairs(FLOODPLAIN_INDEX_LIST) do
+                WONDER_PROTECTED_FEATURE[b.Index .. ":" .. fIdx] = true
             end
         end
     end
 end
 
-local function ClearBuilderSpendMarkers(pPlayer)
-    local pUnits = pPlayer and pPlayer:GetUnits() or nil
-    if pUnits == nil then return end
-    local builders = {}
-    for _, pUnit in pUnits:Members() do
-        if pUnit ~= nil and BUILDER_UNIT_INDICES[pUnit:GetUnitType()] then
-            builders[#builders + 1] = pUnit
-        end
+local function SpendOneBuildChargeVerified(pUnit, chargesBefore)
+    local pAbility = pUnit:GetAbility()
+    if pAbility == nil then return false, chargesBefore end
+
+    local nextSlot = (tonumber(pUnit:GetProperty(PROP_SPEND_SLOT)) or 0) + 1
+    if nextSlot > MAX_SPEND_SLOTS then
+        return false, chargesBefore
     end
-    table.sort(builders, function(a, b) return a:GetID() < b:GetID() end)
-    for _, pUnit in ipairs(builders) do
-        local ab = pUnit:GetAbility()
-        if ab ~= nil then
-            local cnt = ab:GetAbilityCount(ABILITY_SPEND_TARGET)
-            if cnt ~= nil and cnt > 0 then
-                ab:ChangeAbilityCount(ABILITY_SPEND_TARGET, -cnt)
-            end
-        end
+
+    local abilityType = ABILITY_PREFIX .. string.format("%02d", nextSlot)
+    local prevCount = pAbility:GetAbilityCount(abilityType) or 0
+    if prevCount > 0 then
+        pAbility:ChangeAbilityCount(abilityType, -prevCount)
     end
+    pAbility:ChangeAbilityCount(abilityType, 1)
+
+    local chargesAfter = tonumber(pUnit:GetBuildCharges()) or 0
+    if chargesAfter < chargesBefore then
+        pUnit:SetProperty(PROP_SPEND_SLOT, nextSlot)
+        return true, chargesAfter
+    end
+
+    -- Deduction did not take effect: revert cleanly and refuse to clear for free.
+    local curCount = pAbility:GetAbilityCount(abilityType) or 0
+    if curCount > 0 then
+        pAbility:ChangeAbilityCount(abilityType, -curCount)
+    end
+    print("[MPPack ClearDistrictFloodplains] Warning: -1 build charge modifier did not decrement charges (before=" .. tostring(chargesBefore) .. ", after=" .. tostring(chargesAfter) .. "); aborting clear.")
+    return false, chargesAfter
 end
 
 local function OnClearDistrictFloodplains(playerID, params)
@@ -110,7 +146,7 @@ local function OnClearDistrictFloodplains(playerID, params)
     if playerID == nil or playerID < 0 or type(params) ~= "table" then return end
 
     local pPlayer = Players[playerID]
-    if pPlayer == nil or not pPlayer:IsAlive() then return end
+    if pPlayer == nil or not pPlayer:IsAlive() or not pPlayer:IsTurnActive() then return end
 
     local pTechs = pPlayer:GetTechs()
     if pTechs == nil or not pTechs:HasTech(TECH_IRRIGATION_INDEX) then return end
@@ -139,39 +175,33 @@ local function OnClearDistrictFloodplains(playerID, params)
     if districtIndex == nil or districtIndex == -1 then return end
 
     -- Protect Dam and any district requiring this Floodplains feature.
-    if DISTRICT_REQUIRES_FEATURE[districtIndex .. ":" .. featureIndex] then
+    if DISTRICT_PROTECTED_FEATURE[districtIndex .. ":" .. featureIndex] then
         return
     end
 
-    -- Protect Wonders requiring this Floodplains feature (e.g., Great Bath).
+    -- Protect Great Bath, Etemenanki, and any wonder requiring/whitelisting Floodplains.
     if DISTRICT_WONDER_INDEX ~= nil and districtIndex == DISTRICT_WONDER_INDEX then
         local wonderIndex = pPlot:GetWonderType()
-        if wonderIndex ~= nil and wonderIndex ~= -1 and WONDER_REQUIRES_FEATURE[wonderIndex .. ":" .. featureIndex] then
+        if wonderIndex ~= nil and wonderIndex ~= -1 and WONDER_PROTECTED_FEATURE[wonderIndex .. ":" .. featureIndex] then
             return
         end
     end
 
-    -- Execute feature removal deterministically across all clients.
-    TerrainBuilder.SetFeatureType(pPlot, -1)
-
-    -- Consume 1 build charge (kill on last charge; otherwise apply -1 modifier).
+    -- Last charge: remove feature and consume Builder directly (100% guaranteed).
     if chargesBefore <= 1 then
+        TerrainBuilder.SetFeatureType(pPlot, -1)
         UnitManager.Kill(pUnit)
         return
     end
 
-    ClearBuilderSpendMarkers(pPlayer)
-    local pAbility = pUnit:GetAbility()
-    if pAbility ~= nil then
-        pAbility:ChangeAbilityCount(ABILITY_SPEND_TARGET, 1)
-        pPlayer:AttachModifierByID(MODIFIER_SPEND_CHARGE)
-        local cnt = pAbility:GetAbilityCount(ABILITY_SPEND_TARGET)
-        if cnt ~= nil and cnt > 0 then
-            pAbility:ChangeAbilityCount(ABILITY_SPEND_TARGET, -cnt)
-        end
+    -- Multi-charge Builder: deduct and VERIFY 1 charge BEFORE clearing feature.
+    local spent, chargesAfter = SpendOneBuildChargeVerified(pUnit, chargesBefore)
+    if not spent then
+        return
     end
 
-    local chargesAfter = tonumber(pUnit:GetBuildCharges()) or 0
+    TerrainBuilder.SetFeatureType(pPlot, -1)
+
     if chargesAfter <= 0 then
         UnitManager.Kill(pUnit)
     else

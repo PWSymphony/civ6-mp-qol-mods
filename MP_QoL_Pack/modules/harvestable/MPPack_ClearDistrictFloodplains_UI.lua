@@ -4,24 +4,27 @@
 --
 -- Mounts a native-styled UnitPanel action button into StandardActionsStack
 -- whenever a local Builder stands on an owned Floodplains tile containing a
--- non-Dam (and non-Floodplains-required Wonder) district.
+-- non-Dam (and non-Floodplains-dependent Wonder) district.
+--   - Protects Dam, Great Bath, Etemenanki, and any modded feature-dependent
+--     districts/wonders (checking both RequiredFeatures and ValidFeatures).
 --   - Disabled with clear red prerequisite tooltip before TECH_IRRIGATION
 --     or when out of movement/charges.
 --   - Click dispatches official MP-synchronized EXECUTE_SCRIPT operation.
---   - Full OnShutdown cleanup (destroys mounted control + removes all events).
+--   - Full OnShutdown cleanup + StandardActionsStack layout recalculation.
 -- ===========================================================================
 
 local TECH_IRRIGATION_INFO  = GameInfo and GameInfo.Technologies and GameInfo.Technologies["TECH_IRRIGATION"] or nil
 local TECH_IRRIGATION_INDEX = TECH_IRRIGATION_INFO and TECH_IRRIGATION_INFO.Index or nil
 
 local FLOODPLAIN_FEATURES = {}
+local FLOODPLAIN_INDEX_LIST = {}
 local BUILDER_UNIT_INDICES = {}
-local DISTRICT_REQUIRES_FEATURE = {}
-local WONDER_REQUIRES_FEATURE = {}
+local DISTRICT_PROTECTED_FEATURE = {}
+local WONDER_PROTECTED_FEATURE = {}
 local DISTRICT_WONDER_INDEX = nil
 
 local m_Initialized = false
-local m_MountedParent = nil
+local m_Mounted = false
 local m_CanExecute = false
 
 local function BuildLookupTables()
@@ -34,6 +37,7 @@ local function BuildLookupTables()
         local row = GameInfo and GameInfo.Features and GameInfo.Features[name] or nil
         if row ~= nil then
             FLOODPLAIN_FEATURES[row.Index] = true
+            FLOODPLAIN_INDEX_LIST[#FLOODPLAIN_INDEX_LIST + 1] = row.Index
         end
     end
 
@@ -60,7 +64,7 @@ local function BuildLookupTables()
             local d = GameInfo.Districts[row.DistrictType]
             local f = GameInfo.Features[row.FeatureType]
             if d ~= nil and f ~= nil then
-                DISTRICT_REQUIRES_FEATURE[d.Index .. ":" .. f.Index] = true
+                DISTRICT_PROTECTED_FEATURE[d.Index .. ":" .. f.Index] = true
             end
         end
     end
@@ -69,10 +73,64 @@ local function BuildLookupTables()
             local b = GameInfo.Buildings[row.BuildingType]
             local f = GameInfo.Features[row.FeatureType]
             if b ~= nil and f ~= nil then
-                WONDER_REQUIRES_FEATURE[b.Index .. ":" .. f.Index] = true
+                WONDER_PROTECTED_FEATURE[b.Index .. ":" .. f.Index] = true
             end
         end
     end
+    -- Great Bath & Etemenanki use Building_ValidFeatures (OR whitelist) in XP2/DLC
+    if GameInfo and GameInfo.Building_ValidFeatures then
+        for row in GameInfo.Building_ValidFeatures() do
+            local b = GameInfo.Buildings[row.BuildingType]
+            local f = GameInfo.Features[row.FeatureType]
+            if b ~= nil and f ~= nil and FLOODPLAIN_FEATURES[f.Index] then
+                WONDER_PROTECTED_FEATURE[b.Index .. ":" .. f.Index] = true
+            end
+        end
+    end
+    local explicitWonders = { "BUILDING_GREAT_BATH", "BUILDING_ETEMENANKI" }
+    for _, bType in ipairs(explicitWonders) do
+        local b = GameInfo and GameInfo.Buildings and GameInfo.Buildings[bType] or nil
+        if b ~= nil then
+            for _, fIdx in ipairs(FLOODPLAIN_INDEX_LIST) do
+                WONDER_PROTECTED_FEATURE[b.Index .. ":" .. fIdx] = true
+            end
+        end
+    end
+end
+
+local function RefreshStackLayout()
+    local pStack = ContextPtr:LookUpControl("/InGame/UnitPanel/StandardActionsStack")
+    if pStack == nil then return end
+    if pStack.CalculateSize ~= nil then
+        pStack:CalculateSize()
+    end
+    if pStack.ReprocessAnchoring ~= nil then
+        pStack:ReprocessAnchoring()
+    end
+    local pParent = (pStack.GetParent ~= nil) and pStack:GetParent() or nil
+    if pParent ~= nil then
+        if pParent.CalculateSize ~= nil then pParent:CalculateSize() end
+        if pParent.ReprocessAnchoring ~= nil then pParent:ReprocessAnchoring() end
+    end
+end
+
+local function EnsureMounted(onClickCallback)
+    if Controls == nil or Controls.ClearDistrictFloodplainsGrid == nil then
+        return false
+    end
+    local pStack = ContextPtr:LookUpControl("/InGame/UnitPanel/StandardActionsStack")
+    if pStack == nil then
+        m_Mounted = false
+        return false
+    end
+    if not m_Mounted or Controls.ClearDistrictFloodplainsGrid:GetParent() ~= pStack then
+        Controls.ClearDistrictFloodplainsGrid:ChangeParent(pStack)
+        if Controls.ClearDistrictFloodplainsButton ~= nil and onClickCallback ~= nil then
+            Controls.ClearDistrictFloodplainsButton:RegisterCallback(Mouse.eLClick, onClickCallback)
+        end
+        m_Mounted = true
+    end
+    return true
 end
 
 local function EvaluateSelection()
@@ -114,12 +172,12 @@ local function EvaluateSelection()
         return false, false, nil
     end
 
-    if DISTRICT_REQUIRES_FEATURE[districtIndex .. ":" .. featureIndex] then
+    if DISTRICT_PROTECTED_FEATURE[districtIndex .. ":" .. featureIndex] then
         return false, false, nil
     end
     if DISTRICT_WONDER_INDEX ~= nil and districtIndex == DISTRICT_WONDER_INDEX then
         local wonderIndex = pPlot:GetWonderType()
-        if wonderIndex ~= nil and wonderIndex ~= -1 and WONDER_REQUIRES_FEATURE[wonderIndex .. ":" .. featureIndex] then
+        if wonderIndex ~= nil and wonderIndex ~= -1 and WONDER_PROTECTED_FEATURE[wonderIndex .. ":" .. featureIndex] then
             return false, false, nil
         end
     end
@@ -151,14 +209,25 @@ end
 local function HideButton()
     m_CanExecute = false
     if Controls and Controls.ClearDistrictFloodplainsGrid then
+        local wasVisible = not Controls.ClearDistrictFloodplainsGrid:IsHidden()
         Controls.ClearDistrictFloodplainsGrid:SetHide(true)
+        if wasVisible and m_Mounted then
+            RefreshStackLayout()
+        end
     end
 end
+
+local OnClearButtonClicked
 
 local function Refresh()
     if Controls == nil or Controls.ClearDistrictFloodplainsGrid == nil then
         return
     end
+    if not EnsureMounted(OnClearButtonClicked) then
+        HideButton()
+        return
+    end
+
     local visible, enabled, tooltip = EvaluateSelection()
     if not visible then
         HideButton()
@@ -173,12 +242,10 @@ local function Refresh()
         Controls.ClearDistrictFloodplainsButton:SetToolTipString(tooltip or "")
     end
     Controls.ClearDistrictFloodplainsGrid:SetToolTipString(tooltip or "")
-    if m_MountedParent ~= nil and m_MountedParent.CalculateSize ~= nil then
-        m_MountedParent:CalculateSize()
-    end
+    RefreshStackLayout()
 end
 
-local function OnClearButtonClicked()
+OnClearButtonClicked = function()
     if not m_CanExecute then
         return
     end
@@ -214,23 +281,23 @@ local function Initialize()
     m_Initialized = true
     BuildLookupTables()
 
-    local pStack = ContextPtr:LookUpControl("/InGame/UnitPanel/StandardActionsStack")
-    if pStack ~= nil and Controls.ClearDistrictFloodplainsGrid ~= nil then
-        Controls.ClearDistrictFloodplainsGrid:ChangeParent(pStack)
-        m_MountedParent = pStack
-        if Controls.ClearDistrictFloodplainsButton ~= nil then
-            Controls.ClearDistrictFloodplainsButton:RegisterCallback(Mouse.eLClick, OnClearButtonClicked)
-        end
+    if EnsureMounted(OnClearButtonClicked) then
         Controls.ClearDistrictFloodplainsGrid:SetHide(true)
     end
 
     Events.UnitSelectionChanged.Add(Refresh)
+    Events.CitySelectionChanged.Add(Refresh)
     Events.UnitMoveComplete.Add(Refresh)
+    Events.UnitMovementPointsChanged.Add(Refresh)
+    Events.UnitMovementPointsCleared.Add(Refresh)
+    Events.UnitMovementPointsRestored.Add(Refresh)
     Events.UnitChargesChanged.Add(Refresh)
     Events.UnitRemovedFromMap.Add(Refresh)
     Events.ResearchCompleted.Add(Refresh)
     Events.DistrictAddedToMap.Add(Refresh)
+    Events.DistrictRemovedFromMap.Add(Refresh)
     Events.FeatureRemovedFromMap.Add(Refresh)
+    Events.PlotOwnershipChanged.Add(Refresh)
     Events.LocalPlayerTurnBegin.Add(Refresh)
     Events.LocalPlayerTurnEnd.Add(HideButton)
     Events.LocalPlayerChanged.Add(Refresh)
@@ -242,12 +309,18 @@ local function OnShutdown()
     if m_Initialized then
         m_Initialized = false
         Events.UnitSelectionChanged.Remove(Refresh)
+        Events.CitySelectionChanged.Remove(Refresh)
         Events.UnitMoveComplete.Remove(Refresh)
+        Events.UnitMovementPointsChanged.Remove(Refresh)
+        Events.UnitMovementPointsCleared.Remove(Refresh)
+        Events.UnitMovementPointsRestored.Remove(Refresh)
         Events.UnitChargesChanged.Remove(Refresh)
         Events.UnitRemovedFromMap.Remove(Refresh)
         Events.ResearchCompleted.Remove(Refresh)
         Events.DistrictAddedToMap.Remove(Refresh)
+        Events.DistrictRemovedFromMap.Remove(Refresh)
         Events.FeatureRemovedFromMap.Remove(Refresh)
+        Events.PlotOwnershipChanged.Remove(Refresh)
         Events.LocalPlayerTurnBegin.Remove(Refresh)
         Events.LocalPlayerTurnEnd.Remove(HideButton)
         Events.LocalPlayerChanged.Remove(Refresh)
@@ -255,11 +328,14 @@ local function OnShutdown()
     Events.LoadGameViewStateDone.Remove(Initialize)
     HideButton()
 
-    local pStack = m_MountedParent or ContextPtr:LookUpControl("/InGame/UnitPanel/StandardActionsStack")
-    if pStack ~= nil and Controls.ClearDistrictFloodplainsGrid ~= nil then
-        pStack:DestroyChild(Controls.ClearDistrictFloodplainsGrid)
+    local pStack = ContextPtr:LookUpControl("/InGame/UnitPanel/StandardActionsStack")
+    if pStack ~= nil and Controls ~= nil and Controls.ClearDistrictFloodplainsGrid ~= nil then
+        if Controls.ClearDistrictFloodplainsGrid:GetParent() == pStack then
+            pStack:DestroyChild(Controls.ClearDistrictFloodplainsGrid)
+            RefreshStackLayout()
+        end
     end
-    m_MountedParent = nil
+    m_Mounted = false
 end
 
 local function OnInit(isReload)

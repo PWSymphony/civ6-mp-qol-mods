@@ -4,6 +4,18 @@
 
 ---
 
+## 2026-12-29 15:52 — 修复独立合并审核发现的吸血鬼与泛滥平原模块全部问题
+
+- **修改内容**：
+  - `MP_QoL_Pack/modules/vampire_qol/MPPack_Vampire_Charges.sql` / `_GP.lua`：由玩家级 `COLLECTION_PLAYER_UNITS` 改为单体单位级 `COLLECTION_OWNER` + 32 槽位一次性永久 `UnitAbilities`（杜绝跨吸血鬼串扰与同 ModifierId 去重风险）；新增 `MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED_PROP` 动态绑定解锁 `IMPROVEMENT_VAMPIRE_CASTLE` 的血色契约二阶晋升，防止一阶远古击杀提前给 0 劳吸血鬼发劳动力。
+  - `MP_QoL_Pack/modules/harvestable/MPPack_ClearDistrictFloodplains.sql` / `_GP.lua` / `_UI.lua`：同样改为单体单位级 16 槽位 `UnitAbilities`（`Amount = -1`），多劳建造者**先扣劳并严格校验 `chargesAfter < chargesBefore` 后才执行 `TerrainBuilder.SetFeatureType`**（彻底杜绝免费白嫖）；补全 `Building_ValidFeatures` 与 `BUILDING_GREAT_BATH` / `BUILDING_ETEMENANKI` 显式保护；补全服务端 `IsTurnActive()` 校验、UI 挂栈 `ReprocessAnchoring()`、移动力/切城/拆区/所有权事件与安全的 `OnShutdown` 回收。
+  - `MP_QoL_Pack/modules/builder_charges/UnitFlagManager_BuilderCharges.lua`：维护活跃吸血鬼注册表，场上无吸血鬼时 `O(1)` 返回避免战斗高频全图扫描；上限展示改用 `math.max(3, charges)` 防出现 `4/3`。
+  - `MP_QoL_Pack/modules/vampire_qol/MPPack_VampireStatus.xml` / `.lua` 与 `MPPack_Text.xml`：改用 `Anchor="R,B"` 静态偏移避免受 `UnitPanelSlide` 滑入动画错位，补充 `SystemUpdateUI`/`InterfaceModeChanged` 与 `UnitPanel` 隐藏跟随，补全二阶解锁前状态提示与 `math.max(3, charges)` 上限显示。
+  - 4 个 `*_Text.sql` 与 `MPPack_Harvest_Strategic.sql`：统一使用 `CASE WHEN TRIM(COALESCE(Text, '')) = ''` 防空串前导空格，补齐 `_EXPANSION1_DESCRIPTION` 兼容，并将古迹（`CIVIC_NATURAL_HISTORY`）与沉船（`CIVIC_CULTURAL_HERITAGE`）说明拆分到各自准确的人文条目。
+- **修改原因**：响应独立审核 Agent 对 `feat/vampire-qol-and-floodplains-clear` 的审核报告，逐项修复 3 项 Blocker/High、3 项 Medium 及 1 项 Low 级问题。
+- **联机影响**：有（进一步提升 Gameplay 扣劳/加劳确定性与防白嫖安全，消除跨单位污染与高频 UI 扫描；联机需全员更新）。
+- **分支 / 提交**：`feat/vampire-qol-and-floodplains-clear`
+
 ## 2026-12-29 15:35 — 吸血鬼吸收计数显示、劳动力共享恢复机制、灌溉清除泛滥平原与科技树动态说明
 
 - **修改内容**：

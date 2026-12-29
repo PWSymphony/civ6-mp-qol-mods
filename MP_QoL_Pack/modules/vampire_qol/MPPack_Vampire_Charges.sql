@@ -1,47 +1,84 @@
 -- ===========================================================================
 -- MP_QoL_Pack: Vampire Build Charge Recovery (Gameplay Database)
 --
--- Defines a one-shot permanent +1 BuildCharges modifier targeted precisely
--- via a temporary invisible unit ability so:
---   1) Only Vampires currently below 3 charges receive +1;
---   2) Newly spawned Vampires never inherit past recovery grants;
---   3) Vanilla Vampire Castle player-instance limits remain untouched;
---   4) Zero foreign-key errors when Secret Societies mode / Ethiopia DLC is off.
+-- Architecture (MP-safe & reload-safe):
+--   1) Registers a unit-scoped DynamicModifier (COLLECTION_OWNER +
+--      EFFECT_ADJUST_UNIT_BUILD_CHARGES) so grants affect ONLY the target
+--      Vampire and can NEVER leak across units or onto newly spawned Vampires.
+--   2) Defines 32 indexed one-shot permanent UnitAbilities
+--      (ABILITY_MPPACK_VAMP_CHARGE_01 .. _32), each backed by its own unique
+--      ModifierId (RunOnce=1, Permanent=1, Amount=1), eliminating both
+--      duplicate-ModifierId deduplication and cross-unit accumulation bugs.
+--   3) Dynamically attaches MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED_PROP to
+--      whichever GovernorPromotion unlocks IMPROVEMENT_VAMPIRE_CASTLE (Sanguine
+--      Pact Tier 2 Ritual), preventing Tier 1 Ancient-Era kills from granting
+--      charges before Vampire Castles are unlocked.
+--   4) Fully foreign-key safe when Secret Societies / Ethiopia DLC is disabled.
 -- ===========================================================================
 
 INSERT OR IGNORE INTO Types (Type, Kind) VALUES
-('ABILITY_MPPACK_VAMPIRE_CHARGE_TARGET', 'KIND_ABILITY');
+('MODIFIER_MPPACK_SINGLE_UNIT_ADJUST_BUILD_CHARGES', 'KIND_MODIFIER');
+
+INSERT OR IGNORE INTO DynamicModifiers (ModifierType, CollectionType, EffectType) VALUES
+('MODIFIER_MPPACK_SINGLE_UNIT_ADJUST_BUILD_CHARGES', 'COLLECTION_OWNER', 'EFFECT_ADJUST_UNIT_BUILD_CHARGES');
 
 INSERT OR IGNORE INTO Tags (Tag, Vocabulary) VALUES
 ('CLASS_MPPACK_VAMPIRE_CHARGE', 'ABILITY_CLASS');
-
-INSERT OR IGNORE INTO TypeTags (Type, Tag) VALUES
-('ABILITY_MPPACK_VAMPIRE_CHARGE_TARGET', 'CLASS_MPPACK_VAMPIRE_CHARGE');
 
 INSERT OR IGNORE INTO TypeTags (Type, Tag)
 SELECT 'UNIT_VAMPIRE', 'CLASS_MPPACK_VAMPIRE_CHARGE'
 WHERE EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
 
-INSERT OR IGNORE INTO UnitAbilities (UnitAbilityType, Name, Description, Inactive, ShowFloatTextWhenEarned) VALUES
-('ABILITY_MPPACK_VAMPIRE_CHARGE_TARGET', NULL, NULL, 1, 0);
+-- 32 indexed one-shot permanent +1 BuildCharge abilities for UNIT_VAMPIRE
+CREATE TEMP TABLE MPPack_VampChargeSlots (Slot TEXT PRIMARY KEY);
+INSERT INTO MPPack_VampChargeSlots (Slot) VALUES
+('01'),('02'),('03'),('04'),('05'),('06'),('07'),('08'),
+('09'),('10'),('11'),('12'),('13'),('14'),('15'),('16'),
+('17'),('18'),('19'),('20'),('21'),('22'),('23'),('24'),
+('25'),('26'),('27'),('28'),('29'),('30'),('31'),('32');
 
-INSERT OR IGNORE INTO Requirements (RequirementId, RequirementType) VALUES
-('REQ_MPPACK_IS_VAMPIRE_UNIT', 'REQUIREMENT_UNIT_TYPE_MATCHES'),
-('REQ_MPPACK_HAS_VAMPIRE_CHARGE_TARGET', 'REQUIREMENT_UNIT_HAS_ABILITY');
+INSERT OR IGNORE INTO Types (Type, Kind)
+SELECT 'ABILITY_MPPACK_VAMP_CHARGE_' || Slot, 'KIND_ABILITY'
+FROM MPPack_VampChargeSlots;
 
-INSERT OR IGNORE INTO RequirementArguments (RequirementId, Name, Value) VALUES
-('REQ_MPPACK_IS_VAMPIRE_UNIT', 'UnitType', 'UNIT_VAMPIRE'),
-('REQ_MPPACK_HAS_VAMPIRE_CHARGE_TARGET', 'UnitAbilityType', 'ABILITY_MPPACK_VAMPIRE_CHARGE_TARGET');
+INSERT OR IGNORE INTO TypeTags (Type, Tag)
+SELECT 'ABILITY_MPPACK_VAMP_CHARGE_' || Slot, 'CLASS_MPPACK_VAMPIRE_CHARGE'
+FROM MPPack_VampChargeSlots;
 
-INSERT OR IGNORE INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES
-('REQSET_MPPACK_VAMPIRE_CHARGE_TARGET', 'REQUIREMENTSET_TEST_ALL');
+INSERT OR IGNORE INTO UnitAbilities (UnitAbilityType, Name, Description, Inactive, ShowFloatTextWhenEarned)
+SELECT 'ABILITY_MPPACK_VAMP_CHARGE_' || Slot, NULL, NULL, 1, 0
+FROM MPPack_VampChargeSlots;
 
-INSERT OR IGNORE INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
-('REQSET_MPPACK_VAMPIRE_CHARGE_TARGET', 'REQ_MPPACK_IS_VAMPIRE_UNIT'),
-('REQSET_MPPACK_VAMPIRE_CHARGE_TARGET', 'REQ_MPPACK_HAS_VAMPIRE_CHARGE_TARGET');
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent)
+SELECT 'MODIFIER_MPPACK_VAMP_CHARGE_' || Slot, 'MODIFIER_MPPACK_SINGLE_UNIT_ADJUST_BUILD_CHARGES', 1, 1
+FROM MPPack_VampChargeSlots;
 
-INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent, SubjectRequirementSetId) VALUES
-('MODIFIER_MPPACK_VAMPIRE_GRANT_CHARGE', 'MODIFIER_PLAYER_UNITS_ADJUST_BUILDER_CHARGES', 1, 1, 'REQSET_MPPACK_VAMPIRE_CHARGE_TARGET');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+SELECT 'MODIFIER_MPPACK_VAMP_CHARGE_' || Slot, 'Amount', '1'
+FROM MPPack_VampChargeSlots;
 
-INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
-('MODIFIER_MPPACK_VAMPIRE_GRANT_CHARGE', 'Amount', '1');
+INSERT OR IGNORE INTO UnitAbilityModifiers (UnitAbilityType, ModifierId)
+SELECT 'ABILITY_MPPACK_VAMP_CHARGE_' || Slot, 'MODIFIER_MPPACK_VAMP_CHARGE_' || Slot
+FROM MPPack_VampChargeSlots;
+
+DROP TABLE IF EXISTS MPPack_VampChargeSlots;
+
+-- Track Sanguine Pact Tier 2 (Vampire Castle unlock) via Player Property
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType)
+SELECT 'MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED_PROP', 'MODIFIER_PLAYER_ADJUST_PROPERTY'
+WHERE EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
+
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+SELECT 'MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED_PROP', 'Key', 'PROP_MPPACK_VAMP_CASTLE_UNLOCKED'
+WHERE EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
+
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+SELECT 'MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED_PROP', 'Amount', '1'
+WHERE EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
+
+INSERT OR IGNORE INTO GovernorPromotionModifiers (GovernorPromotionType, ModifierId)
+SELECT DISTINCT gpm.GovernorPromotionType, 'MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED_PROP'
+FROM GovernorPromotionModifiers gpm
+INNER JOIN ModifierArguments ma ON ma.ModifierId = gpm.ModifierId
+WHERE ma.Value = 'IMPROVEMENT_VAMPIRE_CASTLE'
+  AND EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');

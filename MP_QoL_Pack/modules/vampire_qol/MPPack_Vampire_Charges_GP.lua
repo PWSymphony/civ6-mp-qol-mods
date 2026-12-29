@@ -1,14 +1,16 @@
 -- ===========================================================================
 -- MP_QoL_Pack: Vampire Build Charge Recovery (Gameplay Script)
 --
--- Empire-shared progress (max 3 build charges per Vampire; castle cap unchanged):
+-- Empire-shared progress (active once Sanguine Pact Tier 2 / Vampire Castles
+-- are unlocked; max 3 build charges per Vampire; castle cap unchanged):
 --   1) At least one Vampire stationed on an unpillaged owned/neutral
 --      IMPROVEMENT_VAMPIRE_CASTLE at player turn start: +1 shared turn
 --      (max +1 per turn empire-wide, cumulative, does not reset on leave).
 --      Threshold scales with GameSpeed (Standard = 10 turns).
 --   2) A Vampire kills a unit in combat: +1 shared kill (fixed 5 kills).
 --   3) When a threshold is reached, every Vampire of that player currently
---      below 3 build charges receives +1 build charge deterministically.
+--      below 3 build charges receives +1 build charge via its own unit-scoped
+--      one-shot permanent ability slot (zero cross-unit contamination).
 --   4) When all Vampires are already at >= 3 charges, progress pauses
 --      without losing accumulated turns/kills.
 --
@@ -29,11 +31,13 @@ end
 local VAMPIRE_UNIT_INDEX    = VAMPIRE_UNIT_INFO.Index
 local CASTLE_IMP_INDEX      = CASTLE_IMP_INFO.Index
 
+local PROP_CASTLE_UNLOCKED  = "PROP_MPPACK_VAMP_CASTLE_UNLOCKED"
 local PROP_CASTLE_TURNS     = "PROP_MPPACK_VAMP_CASTLE_TURNS"
 local PROP_KILLS            = "PROP_MPPACK_VAMP_KILLS"
+local PROP_UNIT_GRANT_SLOT  = "PROP_MPPACK_VAMP_GRANT_SLOT"
 
-local ABILITY_TARGET        = "ABILITY_MPPACK_VAMPIRE_CHARGE_TARGET"
-local MODIFIER_GRANT_CHARGE = "MODIFIER_MPPACK_VAMPIRE_GRANT_CHARGE"
+local ABILITY_PREFIX        = "ABILITY_MPPACK_VAMP_CHARGE_"
+local MAX_ABILITY_SLOTS     = 32
 
 local MAX_VAMPIRE_CHARGES   = 3
 local BASE_CASTLE_TURNS     = 10
@@ -62,48 +66,62 @@ local function GetSortedVampires(pPlayer)
     return result
 end
 
-local function ClearTargetAbility(vampires)
-    for _, pUnit in ipairs(vampires) do
-        local pAbility = pUnit:GetAbility()
-        if pAbility ~= nil then
-            local cnt = pAbility:GetAbilityCount(ABILITY_TARGET)
-            if cnt ~= nil and cnt > 0 then
-                pAbility:ChangeAbilityCount(ABILITY_TARGET, -cnt)
+-- Recovery activates only once the player has unlocked Sanguine Pact Tier 2
+-- (Vampire Castles). Checking any Vampire having charges > 0 serves as an
+-- additional safe fallback if another mod grants charges directly.
+local function HasUnlockedVampireCastles(pPlayer, vampires)
+    if pPlayer == nil then return false end
+    if (tonumber(pPlayer:GetProperty(PROP_CASTLE_UNLOCKED)) or 0) > 0 then
+        return true
+    end
+    if vampires ~= nil then
+        for _, pUnit in ipairs(vampires) do
+            if (tonumber(pUnit:GetBuildCharges()) or 0) > 0 then
+                return true
             end
         end
     end
+    return false
 end
 
-local function GrantOneChargeToEligibleVampires(pPlayer)
-    local vampires = GetSortedVampires(pPlayer)
+local function FormatSlotAbility(slotIndex)
+    return ABILITY_PREFIX .. string.format("%02d", slotIndex)
+end
+
+local function GrantOneChargeToUnit(pUnit)
+    local pAbility = pUnit:GetAbility()
+    if pAbility == nil then return false end
+
+    local nextSlot = (tonumber(pUnit:GetProperty(PROP_UNIT_GRANT_SLOT)) or 0) + 1
+    if nextSlot > MAX_ABILITY_SLOTS then
+        nextSlot = 1
+    end
+    pUnit:SetProperty(PROP_UNIT_GRANT_SLOT, nextSlot)
+
+    local abilityType = FormatSlotAbility(nextSlot)
+    local curCount = pAbility:GetAbilityCount(abilityType)
+    if curCount ~= nil and curCount > 0 then
+        -- Only reached if a single Vampire somehow recovered > 32 times.
+        pAbility:ChangeAbilityCount(abilityType, -curCount)
+    end
+    pAbility:ChangeAbilityCount(abilityType, 1)
+    return true
+end
+
+local function GrantOneChargeToEligibleVampires(pPlayer, vampires)
+    vampires = vampires or GetSortedVampires(pPlayer)
     if #vampires == 0 then return false end
 
-    -- Clear any stray marker first for strict idempotency.
-    ClearTargetAbility(vampires)
-
-    local eligible = {}
+    local grantedAny = false
     for _, pUnit in ipairs(vampires) do
         local charges = tonumber(pUnit:GetBuildCharges()) or 0
         if charges < MAX_VAMPIRE_CHARGES then
-            eligible[#eligible + 1] = pUnit
+            if GrantOneChargeToUnit(pUnit) then
+                grantedAny = true
+            end
         end
     end
-
-    if #eligible == 0 then
-        return false
-    end
-
-    for _, pUnit in ipairs(eligible) do
-        local pAbility = pUnit:GetAbility()
-        if pAbility ~= nil then
-            pAbility:ChangeAbilityCount(ABILITY_TARGET, 1)
-        end
-    end
-
-    pPlayer:AttachModifierByID(MODIFIER_GRANT_CHARGE)
-
-    ClearTargetAbility(eligible)
-    return true
+    return grantedAny
 end
 
 local function OnPlayerTurnStarted(playerID)
@@ -113,6 +131,7 @@ local function OnPlayerTurnStarted(playerID)
 
     local vampires = GetSortedVampires(pPlayer)
     if #vampires == 0 then return end
+    if not HasUnlockedVampireCastles(pPlayer, vampires) then return end
 
     local hasEligible = false
     local hasVampireInCastle = false
@@ -144,7 +163,7 @@ local function OnPlayerTurnStarted(playerID)
     local curTurns = (tonumber(pPlayer:GetProperty(PROP_CASTLE_TURNS)) or 0) + 1
     if curTurns >= reqTurns then
         pPlayer:SetProperty(PROP_CASTLE_TURNS, curTurns - reqTurns)
-        GrantOneChargeToEligibleVampires(pPlayer)
+        GrantOneChargeToEligibleVampires(pPlayer, vampires)
     else
         pPlayer:SetProperty(PROP_CASTLE_TURNS, curTurns)
     end
@@ -162,6 +181,10 @@ local function OnUnitKilledInCombat(killedPlayerID, killedUnitID, killerPlayerID
     end
 
     local vampires = GetSortedVampires(pKillerPlayer)
+    if not HasUnlockedVampireCastles(pKillerPlayer, vampires) then
+        return
+    end
+
     local hasEligible = false
     for _, pUnit in ipairs(vampires) do
         if (tonumber(pUnit:GetBuildCharges()) or 0) < MAX_VAMPIRE_CHARGES then
@@ -176,7 +199,7 @@ local function OnUnitKilledInCombat(killedPlayerID, killedUnitID, killerPlayerID
     local curKills = (tonumber(pKillerPlayer:GetProperty(PROP_KILLS)) or 0) + 1
     if curKills >= REQUIRED_KILLS then
         pKillerPlayer:SetProperty(PROP_KILLS, curKills - REQUIRED_KILLS)
-        GrantOneChargeToEligibleVampires(pKillerPlayer)
+        GrantOneChargeToEligibleVampires(pKillerPlayer, vampires)
     else
         pKillerPlayer:SetProperty(PROP_KILLS, curKills)
     end

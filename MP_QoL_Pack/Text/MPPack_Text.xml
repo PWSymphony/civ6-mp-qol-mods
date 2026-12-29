@@ -179,6 +179,12 @@
     <Replace Tag="LOC_MPPACK_VAMP_PANEL_PROGRESS_FULL" Language="zh_Hans_CN">
       <Text>共享恢复（已满）：城堡 {1_Turns}/{2_ReqTurns} 回合 · 击杀 {3_Kills}/{4_ReqKills}</Text>
     </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_PANEL_PROGRESS_LOCKED" Language="en_US">
+      <Text>Shared Recovery: Unlocks with Vampire Castle (Tier 2)</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_PANEL_PROGRESS_LOCKED" Language="zh_Hans_CN">
+      <Text>共享恢复：解锁吸血鬼城堡（二阶）后启用</Text>
+    </Replace>
 
     <!-- Clear Floodplains Under Districts (Builder Action) -->
     <Replace Tag="LOC_MPPACK_CLEAR_FP_BUTTON_TITLE" Language="en_US">

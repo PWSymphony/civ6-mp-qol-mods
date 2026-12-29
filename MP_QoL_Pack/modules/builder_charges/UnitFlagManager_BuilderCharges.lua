@@ -4,6 +4,8 @@
 --   - Builders & Military Engineers: display remaining build charges (> 0)
 --   - Vampires (Secret Societies): always display absorbed adjacent-death
 --     combat strength stacks (including 0) + hover tooltip summary.
+--   - Maintains an O(1)-checked active Vampire registry so combat/death events
+--     never perform full-map unit scans when no Vampires exist.
 -- =================================================================================
 local files = {
     "UnitFlagManager_BarbarianClansMode.lua",
@@ -28,6 +30,51 @@ local VAMPIRE_UNIT_INDEX    = VAMPIRE_UNIT_INFO and VAMPIRE_UNIT_INFO.Index or n
 local VAMPIRE_STRENGTH_PROP = "COMBAT_STRENGTH_FOR_VAMPIRISM";
 local VAMPIRE_MAX_CHARGES   = 3;
 
+-- Lightweight registry of active Vampires: m_TrackedVampires[playerID][unitID] = true
+local m_TrackedVampires     = {};
+local m_TrackedCount        = 0;
+
+local function TrackVampire(playerID, unitID)
+    if playerID == nil or unitID == nil then return; end
+    local bucket = m_TrackedVampires[playerID];
+    if bucket == nil then
+        bucket = {};
+        m_TrackedVampires[playerID] = bucket;
+    end
+    if not bucket[unitID] then
+        bucket[unitID] = true;
+        m_TrackedCount = m_TrackedCount + 1;
+    end
+end
+
+local function UntrackVampire(playerID, unitID)
+    if playerID == nil or unitID == nil then return; end
+    local bucket = m_TrackedVampires[playerID];
+    if bucket ~= nil and bucket[unitID] then
+        bucket[unitID] = nil;
+        m_TrackedCount = math.max(0, m_TrackedCount - 1);
+    end
+end
+
+local function RebuildVampireRegistry()
+    m_TrackedVampires = {};
+    m_TrackedCount = 0;
+    if VAMPIRE_UNIT_INDEX == nil then return; end
+    local aliveIDs = PlayerManager and PlayerManager.GetAliveIDs and PlayerManager.GetAliveIDs() or nil;
+    if aliveIDs == nil then return; end
+    for _, pid in ipairs(aliveIDs) do
+        local pPlayer = Players[pid];
+        local pUnits = pPlayer and pPlayer:GetUnits() or nil;
+        if pUnits ~= nil then
+            for _, pUnit in pUnits:Members() do
+                if pUnit ~= nil and pUnit:GetUnitType() == VAMPIRE_UNIT_INDEX then
+                    TrackVampire(pid, pUnit:GetID());
+                end
+            end
+        end
+    end
+end
+
 local function GetVampireAbsorbedStacks(unit)
     if unit == nil or unit.GetProperty == nil then
         return 0;
@@ -36,27 +83,17 @@ local function GetVampireAbsorbedStacks(unit)
     return math.max(0, math.floor(tonumber(val) or 0));
 end
 
-local function RefreshAllVampireFlags()
-    if VAMPIRE_UNIT_INDEX == nil or GetUnitFlag == nil then
+local function RefreshTrackedVampireFlags()
+    if VAMPIRE_UNIT_INDEX == nil or m_TrackedCount <= 0 or GetUnitFlag == nil then
         return;
     end
-    local aliveIDs = PlayerManager and PlayerManager.GetAliveIDs and PlayerManager.GetAliveIDs() or nil;
-    if aliveIDs == nil then
-        return;
-    end
-    for _, pid in ipairs(aliveIDs) do
-        local pPlayer = Players[pid];
-        local pUnits = pPlayer and pPlayer:GetUnits() or nil;
-        if pUnits ~= nil then
-            for _, pUnit in pUnits:Members() do
-                if pUnit ~= nil and pUnit:GetUnitType() == VAMPIRE_UNIT_INDEX then
-                    local flagInstance = GetUnitFlag(pid, pUnit:GetID());
-                    if flagInstance ~= nil then
-                        flagInstance:UpdatePromotions();
-                        if flagInstance.UpdateName ~= nil then
-                            flagInstance:UpdateName();
-                        end
-                    end
+    for pid, bucket in pairs(m_TrackedVampires) do
+        for uid, _ in pairs(bucket) do
+            local flagInstance = GetUnitFlag(pid, uid);
+            if flagInstance ~= nil then
+                flagInstance:UpdatePromotions();
+                if flagInstance.UpdateName ~= nil then
+                    flagInstance:UpdateName();
                 end
             end
         end
@@ -70,14 +107,42 @@ function OnUnitChargesChanged(playerID, unitID)
         if VAMPIRE_UNIT_INDEX ~= nil and flagInstance.UpdateName ~= nil then
             local unit = flagInstance:GetUnit();
             if unit ~= nil and unit:GetUnitType() == VAMPIRE_UNIT_INDEX then
+                TrackVampire(playerID, unitID);
                 flagInstance:UpdateName();
             end
         end
     end
 end
 
-local function OnVampireStateRefresh()
-    RefreshAllVampireFlags();
+local function OnUnitAddedToMapForVampire(playerID, unitID)
+    if VAMPIRE_UNIT_INDEX == nil then return; end
+    local pPlayer = Players[playerID];
+    local pUnits = pPlayer and pPlayer:GetUnits() or nil;
+    local pUnit = pUnits and pUnits:FindID(unitID) or nil;
+    if pUnit ~= nil and pUnit:GetUnitType() == VAMPIRE_UNIT_INDEX then
+        TrackVampire(playerID, unitID);
+        local flagInstance = GetUnitFlag and GetUnitFlag(playerID, unitID) or nil;
+        if flagInstance ~= nil then
+            flagInstance:UpdatePromotions();
+            if flagInstance.UpdateName ~= nil then
+                flagInstance:UpdateName();
+            end
+        end
+    end
+end
+
+local function OnUnitRemovedFromMapForVampire(playerID, unitID)
+    UntrackVampire(playerID, unitID);
+    RefreshTrackedVampireFlags();
+end
+
+local function OnVampireDeathRefresh()
+    RefreshTrackedVampireFlags();
+end
+
+local function OnVampireTurnOrPlayerRefresh()
+    RebuildVampireRegistry();
+    RefreshTrackedVampireFlags();
 end
 
 function UnitFlag.UpdatePromotions(self)
@@ -99,6 +164,7 @@ function UnitFlag.UpdatePromotions(self)
                     end
                     return;
                 elseif unitInfo.UnitType == "UNIT_VAMPIRE" then
+                    TrackVampire(unit:GetOwner(), unit:GetID());
                     local stacks = GetVampireAbsorbedStacks(unit);
                     if self.m_Instance and self.m_Instance.UnitNumPromotions and self.m_Instance.Promotion_Flag then
                         -- Always show absorbed adjacent-death count for Vampires, including 0.
@@ -128,7 +194,8 @@ if BASE_UpdateName ~= nil then
         if self.m_Instance and self.m_Instance.FlagButton and self.m_Instance.FlagButton.GetToolTipString then
             local stacks = GetVampireAbsorbedStacks(unit);
             local charges = (unit.GetBuildCharges ~= nil) and (tonumber(unit:GetBuildCharges()) or 0) or 0;
-            local summary = Locale.Lookup("LOC_MPPACK_VAMP_FLAG_TOOLTIP", stacks, charges, VAMPIRE_MAX_CHARGES);
+            local displayMax = math.max(VAMPIRE_MAX_CHARGES, charges);
+            local summary = Locale.Lookup("LOC_MPPACK_VAMP_FLAG_TOOLTIP", stacks, charges, displayMax);
             local currentTT = self.m_Instance.FlagButton:GetToolTipString() or "";
             if summary ~= "" and string.find(currentTT, summary, 1, true) == nil then
                 if currentTT ~= "" then
@@ -147,22 +214,25 @@ function Subscribe()
     end
     Events.UnitChargesChanged.Add(OnUnitChargesChanged);
     if VAMPIRE_UNIT_INDEX ~= nil then
-        Events.UnitKilledInCombat.Add(OnVampireStateRefresh);
-        Events.UnitRemovedFromMap.Add(OnVampireStateRefresh);
-        Events.Combat.Add(OnVampireStateRefresh);
-        Events.LocalPlayerTurnBegin.Add(OnVampireStateRefresh);
-        Events.LocalPlayerChanged.Add(OnVampireStateRefresh);
+        RebuildVampireRegistry();
+        Events.UnitAddedToMap.Add(OnUnitAddedToMapForVampire);
+        Events.UnitRemovedFromMap.Add(OnUnitRemovedFromMapForVampire);
+        Events.UnitKilledInCombat.Add(OnVampireDeathRefresh);
+        Events.LocalPlayerTurnBegin.Add(OnVampireTurnOrPlayerRefresh);
+        Events.LocalPlayerChanged.Add(OnVampireTurnOrPlayerRefresh);
     end
 end
 
 function Unsubscribe()
     Events.UnitChargesChanged.Remove(OnUnitChargesChanged);
     if VAMPIRE_UNIT_INDEX ~= nil then
-        Events.UnitKilledInCombat.Remove(OnVampireStateRefresh);
-        Events.UnitRemovedFromMap.Remove(OnVampireStateRefresh);
-        Events.Combat.Remove(OnVampireStateRefresh);
-        Events.LocalPlayerTurnBegin.Remove(OnVampireStateRefresh);
-        Events.LocalPlayerChanged.Remove(OnVampireStateRefresh);
+        Events.UnitAddedToMap.Remove(OnUnitAddedToMapForVampire);
+        Events.UnitRemovedFromMap.Remove(OnUnitRemovedFromMapForVampire);
+        Events.UnitKilledInCombat.Remove(OnVampireDeathRefresh);
+        Events.LocalPlayerTurnBegin.Remove(OnVampireTurnOrPlayerRefresh);
+        Events.LocalPlayerChanged.Remove(OnVampireTurnOrPlayerRefresh);
+        m_TrackedVampires = {};
+        m_TrackedCount = 0;
     end
     if BASE_Unsubscribe then
         BASE_Unsubscribe();
