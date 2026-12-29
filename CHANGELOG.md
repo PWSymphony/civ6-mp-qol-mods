@@ -4,6 +4,21 @@
 
 ---
 
+## 2026-12-29 21:24 — 修复独立合并审核发现的自动铺铁路模块全部 13 项问题
+
+- **修改内容**：
+  - `MP_QoL_Pack/MP_QoL_Pack.modinfo`（Blocker）：移除 `<UpdateText id="MPPack_Text">` 中误插入的 4 个自动铺铁路文件（`.lua`、UI `.xml` 及重复文本），防止本地化数据库解析报错与后续文本加载中断。
+  - `MP_QoL_Pack/modules/perf/UnitPanel_MPPack_Perf.lua`（High / Low）：`OnAutoRailroadRefreshUnitPanel` 改为取当前选中单位并按原版签名调用 `Refresh(owner, unitId)`（兜底 `OnRefresh()`），确保启动/取消任务时按钮图标与进度即时刷新；非本地玩家回合下未运行态按钮自动置灰。
+  - `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad.lua`（High / Medium / Low）：
+    - 为看门狗 `TryCancelUnitQueue` 增加 `task.expectCancelCmd` 消费计数，防止联机异步回包 `UnitCommandStarted(CANCEL)` 被误判为手动取消；全部 `UnitManager.RequestOperation`/`RequestCommand` 包裹 `pcall` 确保 `m_IsIssuingOp` 绝不卡死。
+    - 修复复用 `Hex_Coloring_Great_People` 切选伟人时清掉伟人激活地块高亮的问题（失焦先清层 + 伟人保护）；进入 `WB_SELECT_PLOT` 前先切一次 `SELECTION` 避免与海克斯传送阵模式冲突；回合结束/切玩家/切单位改为 `ExitSelectionMode(true)` 防止界面卡死在选格模式。
+    - 修复 `GetActualStepMP` 要求双端均具未掠夺铁路才按 `0.25` MP 计费并校验 `IsRoutePillaged()`；仅当 `GameInfo.Route_ResourceCosts == nil` 时才回退硬编码 1 铁 + 1 煤，兼容免耗平衡 Mod；完善 `IsPlotBlockedByUnit` 拦截非商队外国单位、`OP_MOVE_TO_START` 偏离取消、延迟挂钩栈重排，以及 Toast 弹窗「关闭」按钮文案。
+  - `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad_Pathfinder.lua`（Medium）：`IsPlotValidForRailroad` 排除他国与城邦市中心（防穿城卡死），同步 `IsRoutePillaged()` 校验。
+  - `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad_Text.xml`（Low）：新增 `LOC_MPPACK_AUTORAIL_BTN_DISMISS`（「关闭 / Close」）。
+- **修改原因**：响应独立审核 Agent 对 `feat/auto-railroad` 的合并前复审报告，逐项修复 1 项 Blocker、2 项 High、6 项 Medium 与 4 项 Low 问题。
+- **联机影响**：无新增风险（消除联机看门狗误取消、回合结束选格残留及 `<UpdateText>` 报错隐患，保持 100% 纯 UI 架构）。
+- **分支 / 提交**：`feat/auto-railroad`
+
 ## 2026-12-29 16:24 — 新增军事工程师批量自动铺设铁路功能（纯 UI 联机安全架构）
 
 - **修改内容**：

@@ -154,8 +154,14 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
     -- Hook: GetUnitActionsTable
     -- =======================================================================
     local function OnAutoRailroadRefreshUnitPanel()
+        local pUnit = (UI ~= nil and UI.GetHeadSelectedUnit ~= nil) and UI.GetHeadSelectedUnit() or nil;
+        if pUnit == nil then
+            return;
+        end
         if Refresh ~= nil then
-            pcall(Refresh);
+            pcall(Refresh, pUnit:GetOwner(), pUnit:GetID());
+        elseif OnRefresh ~= nil then
+            pcall(OnRefresh);
         end
     end
 
@@ -169,7 +175,7 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
         if api.GetButtonStateForUnit == nil or api.OnActionButtonClicked == nil then
             return;
         end
-        local visible, _, title, tooltip, icon = api.GetButtonStateForUnit(pUnit);
+        local visible, isRunning, title, tooltip, icon, isDisabled = api.GetButtonStateForUnit(pUnit);
         if not visible then
             return;
         end
@@ -193,7 +199,8 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
 
         local buildList = actionsTable["BUILD"];
         local prevCount = (buildList ~= nil) and #buildList or 0;
-        BASE_AddActionToTable(actionsTable, actionDef, false, tooltip or "", 0, OnAutoRailroadClick, unitID, nil, actionIcon);
+        local disabled = (isDisabled == true);
+        BASE_AddActionToTable(actionsTable, actionDef, disabled, tooltip or "", 0, OnAutoRailroadClick, unitID, nil, actionIcon);
 
         -- Place right next to vanilla Build Railroad (UNITOPERATION_BUILD_ROUTE) inside the BUILD box
         buildList = actionsTable["BUILD"];

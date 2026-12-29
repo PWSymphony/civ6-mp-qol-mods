@@ -433,12 +433,7 @@
 
     <UpdateText id="MPPack_Text">
       <File>Text/MPPack_Text.xml</File>
-      <!-- Batch Auto-Build Railroad -->
-    <File>modules/auto_railroad/MPPack_AutoRailroad.lua</File>
-    <File>modules/auto_railroad/MPPack_AutoRailroad.xml</File>
-    <File>modules/auto_railroad/MPPack_AutoRailroad_Pathfinder.lua</File>
-    <File>modules/auto_railroad/MPPack_AutoRailroad_Text.xml</File>
-    <!-- BRS -->
+      <!-- BRS -->
       <File>modules/brs/Config/BRS_Config_Text.xml</File>
       <File>modules/brs/Text/BetterReportScreen_Text.xml</File>
       <File>modules/brs/Text/BetterReportScreen_Text_de_DE.xml</File>

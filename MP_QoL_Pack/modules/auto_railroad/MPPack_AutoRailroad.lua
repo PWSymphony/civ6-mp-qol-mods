@@ -158,15 +158,19 @@ local function BuildDatabaseCache()
         end
     end
 
-    -- Resource Costs for ROUTE_RAILROAD (default: 1 Iron + 1 Coal in Gathering Storm)
-    local foundCost = false
-    if GameInfo.Route_ResourceCosts then
+    -- Resource Costs for ROUTE_RAILROAD (respect balance mods that clear costs when table exists)
+    if GameInfo.Route_ResourceCosts ~= nil then
         for row in GameInfo.Route_ResourceCosts() do
             if row.RouteType == "ROUTE_RAILROAD" and row.ResourceType ~= nil then
                 local resRow = GameInfo.Resources and GameInfo.Resources[row.ResourceType] or nil
-                local amt = tonumber(row.BuildWithUnitCost) or tonumber(row.Cost) or 1
+                local amt = tonumber(row.BuildWithUnitCost)
+                if amt == nil then
+                    amt = tonumber(row.Cost)
+                end
+                if amt == nil then
+                    amt = 1
+                end
                 if resRow ~= nil and amt > 0 then
-                    foundCost = true
                     m_RailroadResourceCosts[#m_RailroadResourceCosts + 1] = {
                         index      = resRow.Index,
                         amount     = amt,
@@ -176,8 +180,7 @@ local function BuildDatabaseCache()
                 end
             end
         end
-    end
-    if not foundCost then
+    else
         local defaults = { "RESOURCE_IRON", "RESOURCE_COAL" }
         for _, rType in ipairs(defaults) do
             local resRow = GameInfo.Resources and GameInfo.Resources[rType] or nil
@@ -336,8 +339,6 @@ local function IsPlotBlockedByUnit(pPlot, pUnit, playerID)
     end
     local unitInfo = GameInfo.Units[pUnit:GetUnitType()]
     local myFormation = unitInfo and unitInfo.FormationClass or nil
-    local pLocal = Players[playerID]
-    local pDiplo = (pLocal ~= nil and pLocal.GetDiplomacy ~= nil) and pLocal:GetDiplomacy() or nil
 
     local unitsInPlot = Units.GetUnitsInPlot(pPlot)
     if unitsInPlot == nil then
@@ -346,19 +347,14 @@ local function IsPlotBlockedByUnit(pPlot, pUnit, playerID)
     for _, other in ipairs(unitsInPlot) do
         if other ~= nil and other:GetID() ~= pUnit:GetID() then
             local otherOwner = other:GetOwner()
+            local otherInfo = GameInfo.Units[other:GetUnitType()]
             if otherOwner ~= playerID then
-                -- Enemy or foreign unit blocks movement
-                local isEnemy = (pDiplo ~= nil and pDiplo.IsAtWarWith ~= nil and pDiplo:IsAtWarWith(otherOwner))
-                if isEnemy then
-                    return true
-                end
-                local otherInfo = GameInfo.Units[other:GetUnitType()]
-                if otherInfo ~= nil and otherInfo.FormationClass == myFormation then
+                -- Any foreign unit except Traders (MakeTradeRoute) blocks ending movement on this tile
+                if not (otherInfo ~= nil and otherInfo.MakeTradeRoute == true) then
                     return true
                 end
             else
                 -- Own unit of same formation class (e.g. another Support unit / Military Engineer) cannot stack
-                local otherInfo = GameInfo.Units[other:GetUnitType()]
                 if otherInfo ~= nil and myFormation ~= nil and otherInfo.FormationClass == myFormation then
                     return true
                 end
@@ -368,16 +364,31 @@ local function IsPlotBlockedByUnit(pPlot, pUnit, playerID)
     return false
 end
 
+local function GetActivePlotRoute(pPlot)
+    if pPlot == nil then
+        return -1
+    end
+    local r = pPlot:GetRouteType()
+    if r == nil or r < 0 then
+        return -1
+    end
+    if pPlot.IsRoutePillaged ~= nil and pPlot:IsRoutePillaged() then
+        return -1
+    end
+    return r
+end
+
 -- Compute approximate movement point cost for entering adjacent `nextPlot` from `curPlot`
 local function GetActualStepMP(curPlot, nextPlot, maxMoves)
     if curPlot == nil or nextPlot == nil then
         return 1
     end
-    local toRoute = nextPlot:GetRouteType()
-    if m_RailroadIndex >= 0 and toRoute == m_RailroadIndex then
+    local fromRoute = GetActivePlotRoute(curPlot)
+    local toRoute = GetActivePlotRoute(nextPlot)
+    if m_RailroadIndex >= 0 and fromRoute == m_RailroadIndex and toRoute == m_RailroadIndex then
         return 0.25
     end
-    if toRoute ~= nil and toRoute >= 0 then
+    if fromRoute >= 0 and toRoute >= 0 then
         local rRow = GameInfo.Routes and GameInfo.Routes[toRoute] or nil
         return (rRow ~= nil and tonumber(rRow.MovementCost)) or 1
     end
@@ -508,6 +519,7 @@ local function ShowSelectionBanner(message)
         Controls.BannerLocateButton:SetHide(true)
     end
     if Controls.BannerCancelButton then
+        Controls.BannerCancelButton:SetText(Locale.Lookup("LOC_MPPACK_AUTORAIL_BTN_CLOSE"))
         Controls.BannerCancelButton:SetHide(false)
     end
     Controls.AutoRailroadBanner:SetHide(false)
@@ -530,6 +542,7 @@ local function ShowStatusToast(message, locateUnitID, autoHide)
         Controls.BannerLocateButton:SetHide(m_LocateUnitID < 0)
     end
     if Controls.BannerCancelButton then
+        Controls.BannerCancelButton:SetText(Locale.Lookup("LOC_MPPACK_AUTORAIL_BTN_DISMISS"))
         Controls.BannerCancelButton:SetHide(false)
     end
     Controls.AutoRailroadBanner:SetHide(false)
@@ -594,6 +607,30 @@ local function ShowActiveRouteHighlight(plots)
     end
 end
 
+local function IsGreatPersonUnit(pUnit)
+    if pUnit == nil or pUnit.GetGreatPerson == nil then
+        return false
+    end
+    local gp = pUnit:GetGreatPerson()
+    return gp ~= nil and gp.IsGreatPerson ~= nil and gp:IsGreatPerson()
+end
+
+local function ClearActiveRouteHighlight(preserveIfGreatPerson)
+    if not m_ActiveLayerOn then
+        return
+    end
+    m_ActiveLayerOn = false
+    if m_ActiveLensLayer == nil then
+        return
+    end
+    if preserveIfGreatPerson and IsGreatPersonUnit(UI.GetHeadSelectedUnit()) then
+        -- SelectedUnit.lua owns Hex_Coloring_Great_People for the newly selected Great Person
+        return
+    end
+    UILens.ClearLayerHexes(m_ActiveLensLayer)
+    UILens.ToggleLayerOff(m_ActiveLensLayer)
+end
+
 RefreshSelectedUnitHighlight = function()
     if m_SelectStage ~= STAGE_NONE then
         return
@@ -611,11 +648,7 @@ RefreshSelectedUnitHighlight = function()
             return
         end
     end
-    if m_ActiveLayerOn and m_ActiveLensLayer ~= nil then
-        UILens.ClearLayerHexes(m_ActiveLensLayer)
-        UILens.ToggleLayerOff(m_ActiveLensLayer)
-        m_ActiveLayerOn = false
-    end
+    ClearActiveRouteHighlight(true)
 end
 
 -- ===========================================================================
@@ -742,6 +775,12 @@ local function EnterSelectionMode(pUnit)
     ExitSelectionMode(false)
     ClearAllHighlights()
 
+    -- If another mod (e.g. Haikesi_Teleport) is already using WB_SELECT_PLOT,
+    -- toggle through SELECTION first so it receives InterfaceModeChanged and exits cleanly.
+    if UI.GetInterfaceMode() == InterfaceModeTypes.WB_SELECT_PLOT then
+        UI.SetInterfaceMode(InterfaceModeTypes.SELECTION)
+    end
+
     m_SelectStage = STAGE_PICK_START
     m_SelectUnitID = pUnit:GetID()
     m_StartPlotID = -1
@@ -792,11 +831,12 @@ local function StartAutoRailroadTask(pUnit, path)
         phase        = phase,
         pendingOp    = OP_NONE,
         pendingPlot  = nil,
-        retryCount    = 0,
-        blockedTurns  = 0,
-        doneThisTurn  = false,
-        skippedTurn   = -1,
-        skipBuildPlot = -1,
+        retryCount      = 0,
+        blockedTurns    = 0,
+        doneThisTurn    = false,
+        skippedTurn     = -1,
+        skipBuildPlot   = -1,
+        expectCancelCmd = 0,
     }
 
     UI.PlaySound("Confirm_Tech")
@@ -948,13 +988,14 @@ local function RequestBuildRailroad(pUnit)
         return false
     end
     m_IsIssuingOp = true
+    local ok
     if tParams ~= nil then
-        UnitManager.RequestOperation(pUnit, m_BuildRouteOpHash, tParams)
+        ok = pcall(UnitManager.RequestOperation, pUnit, m_BuildRouteOpHash, tParams)
     else
-        UnitManager.RequestOperation(pUnit, m_BuildRouteOpHash)
+        ok = pcall(UnitManager.RequestOperation, pUnit, m_BuildRouteOpHash)
     end
     m_IsIssuingOp = false
-    return true
+    return ok
 end
 
 local function RequestMoveStep(pUnit, targetPlot)
@@ -968,9 +1009,9 @@ local function RequestMoveStep(pUnit, targetPlot)
         return false
     end
     m_IsIssuingOp = true
-    UnitManager.RequestOperation(pUnit, m_MoveToOpHash, tParams)
+    local ok = pcall(UnitManager.RequestOperation, pUnit, m_MoveToOpHash, tParams)
     m_IsIssuingOp = false
-    return true
+    return ok
 end
 
 local function RequestSkipTurn(pUnit, task)
@@ -982,20 +1023,26 @@ local function RequestSkipTurn(pUnit, task)
     if m_SkipTurnOpHash ~= nil and (tonumber(pUnit:GetMovesRemaining()) or 0) > 0 then
         if UnitManager.CanStartOperation(pUnit, m_SkipTurnOpHash, nil, false) then
             m_IsIssuingOp = true
-            UnitManager.RequestOperation(pUnit, m_SkipTurnOpHash)
+            pcall(UnitManager.RequestOperation, pUnit, m_SkipTurnOpHash)
             m_IsIssuingOp = false
         end
     end
 end
 
-local function TryCancelUnitQueue(pUnit)
+local function TryCancelUnitQueue(pUnit, task)
     if pUnit == nil or m_CancelCmdHash == nil then
         return
     end
     if UnitManager.CanStartCommand ~= nil and UnitManager.CanStartCommand(pUnit, m_CancelCmdHash) then
+        if task ~= nil then
+            task.expectCancelCmd = (task.expectCancelCmd or 0) + 1
+        end
         m_IsIssuingOp = true
-        UnitManager.RequestCommand(pUnit, m_CancelCmdHash)
+        local ok = pcall(UnitManager.RequestCommand, pUnit, m_CancelCmdHash)
         m_IsIssuingOp = false
+        if not ok and task ~= nil and (task.expectCancelCmd or 0) > 0 then
+            task.expectCancelCmd = task.expectCancelCmd - 1
+        end
     end
 end
 
@@ -1150,7 +1197,7 @@ local function OnStepWatchdogTimeout(unitID)
             return
         end
         -- Unit did not enter expectedPlot (e.g. ZOC, higher movement cost, or obstacle)
-        TryCancelUnitQueue(pUnit)
+        TryCancelUnitQueue(pUnit, task)
         if moves <= 0 then
             task.doneThisTurn = true
         elseif moves < maxMoves then
@@ -1506,6 +1553,10 @@ local function OnUnitMoveComplete(playerID, unitID, x, y)
             if newPlotId == task.route[1] then
                 task.phase = PHASE_LAYING
                 task.cursor = 1
+            elseif expected ~= nil and newPlotId ~= expected then
+                ClearTask(unitID)
+                ScheduleDispatch()
+                return
             end
         end
 
@@ -1599,6 +1650,11 @@ local function OnUnitCommandStarted(playerID, unitID, hCommand)
     if task == nil then
         return
     end
+    -- Consume async MP echo of our own watchdog UNITCOMMAND_CANCEL
+    if hCommand == m_CancelCmdHash and (task.expectCancelCmd or 0) > 0 then
+        task.expectCancelCmd = task.expectCancelCmd - 1
+        return
+    end
     if m_InFlightUnitID == unitID then
         return
     end
@@ -1617,8 +1673,16 @@ local function OnUnitRemovedFromMap(playerID, unitID)
 end
 
 local function OnUnitSelectionChanged(playerID, unitID, hexI, hexJ, hexK, bSelected, bEditable)
-    if m_SelectStage ~= STAGE_NONE and bSelected and unitID ~= m_SelectUnitID then
-        ExitSelectionMode(false)
+    if not bSelected then
+        -- Clear our active-route highlight on deselect BEFORE a newly selected Great Person paints its layer
+        if m_ActiveLayerOn and playerID == Game.GetLocalPlayer() then
+            ClearActiveRouteHighlight(false)
+        end
+        RefreshFallbackButton()
+        return
+    end
+    if m_SelectStage ~= STAGE_NONE and unitID ~= m_SelectUnitID then
+        ExitSelectionMode(true)
     end
     RefreshSelectedUnitHighlight()
     RefreshFallbackButton()
@@ -1633,6 +1697,7 @@ end
 
 local function OnLocalPlayerTurnBegin()
     m_LocalPlayerID = Game.GetLocalPlayer()
+    m_IsIssuingOp = false
     CancelStepTimer()
     CancelDispatchTimer()
     m_InFlightUnitID = nil
@@ -1643,6 +1708,7 @@ local function OnLocalPlayerTurnBegin()
             task.pendingOp = OP_NONE
             task.pendingPlot = nil
             task.retryCount = 0
+            task.expectCancelCmd = 0
         end
     end
 
@@ -1652,7 +1718,8 @@ local function OnLocalPlayerTurnBegin()
 end
 
 local function OnLocalPlayerTurnEnd()
-    ExitSelectionMode(false)
+    ExitSelectionMode(true)
+    m_IsIssuingOp = false
     CancelStepTimer()
     CancelDispatchTimer()
     if m_InFlightUnitID ~= nil then
@@ -1663,6 +1730,11 @@ local function OnLocalPlayerTurnEnd()
         end
         m_InFlightUnitID = nil
     end
+    for _, task in pairs(m_Tasks) do
+        if task ~= nil then
+            task.expectCancelCmd = 0
+        end
+    end
     HideBanner()
     if Controls and Controls.AutoRailroadFallbackGrid then
         Controls.AutoRailroadFallbackGrid:SetHide(true)
@@ -1670,8 +1742,9 @@ local function OnLocalPlayerTurnEnd()
 end
 
 local function OnLocalPlayerChanged()
-    ExitSelectionMode(false)
+    ExitSelectionMode(true)
     ClearAllHighlights()
+    m_IsIssuingOp = false
     CancelStepTimer()
     CancelDispatchTimer()
     HideBanner()
@@ -1693,7 +1766,7 @@ end
 -- ===========================================================================
 local function GetButtonStateForUnit(pUnit)
     if not IsEligibleUnit(pUnit) then
-        return false, false, nil, nil, nil
+        return false, false, nil, nil, nil, false
     end
     local unitID = pUnit:GetID()
     local task = m_Tasks[unitID]
@@ -1701,11 +1774,12 @@ local function GetButtonStateForUnit(pUnit)
         local done, total, remainBuild = GetTaskProgress(task)
         local title = Locale.Lookup("LOC_MPPACK_AUTORAIL_BTN_CANCEL_TITLE")
         local desc = Locale.Lookup("LOC_MPPACK_AUTORAIL_BTN_CANCEL_DESC", done, total, remainBuild)
-        return true, true, title, title .. "[NEWLINE][NEWLINE]" .. desc, "ICON_UNITCOMMAND_CANCEL"
+        return true, true, title, title .. "[NEWLINE][NEWLINE]" .. desc, "ICON_UNITCOMMAND_CANCEL", false
     else
         local title = Locale.Lookup("LOC_MPPACK_AUTORAIL_BTN_TITLE")
         local desc = Locale.Lookup("LOC_MPPACK_AUTORAIL_BTN_DESC")
-        return true, false, title, title .. "[NEWLINE][NEWLINE]" .. desc, "ICON_UNITOPERATION_BUILD_ROUTE"
+        local isDisabled = not IsLocalTurnActive()
+        return true, false, title, title .. "[NEWLINE][NEWLINE]" .. desc, "ICON_UNITOPERATION_BUILD_ROUTE", isDisabled
     end
 end
 
@@ -1859,7 +1933,11 @@ local function Initialize()
                 m_UnitPanelRefresh = refreshFn
             end
             if Controls and Controls.AutoRailroadFallbackGrid then
+                local wasVisible = not Controls.AutoRailroadFallbackGrid:IsHidden()
                 Controls.AutoRailroadFallbackGrid:SetHide(true)
+                if wasVisible and m_FallbackMounted then
+                    RefreshFallbackStackLayout(Controls.AutoRailroadFallbackGrid:GetParent())
+                end
             end
         end,
         UnregisterUnitPanelHook = function()
@@ -1902,6 +1980,7 @@ end
 local function OnShutdown()
     ExitSelectionMode(false)
     ClearAllHighlights()
+    m_IsIssuingOp = false
     CancelStepTimer()
     CancelDispatchTimer()
     HideBanner()

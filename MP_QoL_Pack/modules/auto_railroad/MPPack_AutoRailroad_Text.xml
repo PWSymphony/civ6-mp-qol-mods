@@ -80,6 +80,13 @@
       <Text>取消</Text>
     </Replace>
 
+    <Replace Tag="LOC_MPPACK_AUTORAIL_BTN_DISMISS" Language="en_US">
+      <Text>Close</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_BTN_DISMISS" Language="zh_Hans_CN">
+      <Text>关闭</Text>
+    </Replace>
+
     <Replace Tag="LOC_MPPACK_AUTORAIL_BTN_LOCATE" Language="en_US">
       <Text>Locate</Text>
     </Replace>

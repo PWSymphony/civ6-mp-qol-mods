@@ -149,6 +149,24 @@ function PF.IsPlotValidForRailroad(pPlot, playerID, pVis)
     if not CanEnterOwnerTerritory(pPlot:GetOwner(), playerID) then
         return false
     end
+    -- Friendly/allied/suzerain foreign City Centers cannot be entered by support units
+    if pPlot.IsCity ~= nil and pPlot:IsCity() and pPlot:GetOwner() ~= playerID then
+        return false
+    end
+    return true
+end
+
+local function IsPlotRouteActive(pPlot)
+    if pPlot == nil then
+        return false
+    end
+    local r = pPlot:GetRouteType()
+    if r == nil or r < 0 then
+        return false
+    end
+    if pPlot.IsRoutePillaged ~= nil and pPlot:IsRoutePillaged() then
+        return false
+    end
     return true
 end
 
@@ -156,19 +174,21 @@ end
 -- Edge Movement Cost (Trade-Route-Like Minimum Movement Model)
 -- ===========================================================================
 function PF.GetStepCost(fromPlot, toPlot, playerID, railroadIndex)
-    local toRoute = toPlot:GetRouteType()
-    local fromRoute = fromPlot:GetRouteType()
+    local toRouteActive = IsPlotRouteActive(toPlot)
+    local fromRouteActive = IsPlotRouteActive(fromPlot)
+    local toRoute = toRouteActive and toPlot:GetRouteType() or -1
+    local fromRoute = fromRouteActive and fromPlot:GetRouteType() or -1
 
     local cost = 1.0
     if railroadIndex ~= nil and railroadIndex >= 0 and toRoute == railroadIndex then
-        -- Prefer reusing existing railroads (0.25 railroad-to-railroad, 0.50 entry)
+        -- Prefer reusing existing unpillaged railroads (0.25 railroad-to-railroad, 0.50 entry)
         if fromRoute == railroadIndex then
             cost = 0.25
         else
             cost = 0.50
         end
-    elseif toRoute ~= nil and toRoute >= 0 then
-        -- Existing roads ignore terrain/feature extra cost and bridge rivers
+    elseif toRoute >= 0 then
+        -- Existing unpillaged roads ignore terrain/feature extra cost and bridge rivers
         local roadCost = s_RouteMoveCost[toRoute]
         if roadCost == nil or roadCost < MIN_EDGE_COST then
             roadCost = 1.0
@@ -296,10 +316,13 @@ function PF.EstimatePathStats(plots, totalCost, railroadIndex, baseMoves)
             local prevPlot = Map.GetPlotByIndex(plots[i - 1])
             local stepMP = 1
             if prevPlot ~= nil then
-                local toRoute = pPlot:GetRouteType()
+                -- By the time the engineer steps from prevPlot (which will have a railroad built on it)
+                -- onto pPlot, railroad-to-railroad (0.25) applies if pPlot already has an unpillaged railroad.
+                local toActive = IsPlotRouteActive(pPlot)
+                local toRoute = toActive and pPlot:GetRouteType() or -1
                 if railroadIndex >= 0 and toRoute == railroadIndex then
                     stepMP = 0.25
-                elseif toRoute ~= nil and toRoute >= 0 then
+                elseif toRoute >= 0 then
                     stepMP = s_RouteMoveCost[toRoute] or 1
                 else
                     local tCost = s_TerrainMoveCost[pPlot:GetTerrainType()] or 1
