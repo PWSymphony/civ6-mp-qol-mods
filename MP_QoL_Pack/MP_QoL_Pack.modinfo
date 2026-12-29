@@ -225,7 +225,15 @@
         <LoadOrder>9003</LoadOrder>
       </Properties>
       <File>modules/harvestable/MPPack_Remove_Features.sql</File>
+      <File>modules/harvestable/MPPack_ClearDistrictFloodplains.sql</File>
     </UpdateDatabase>
+
+    <AddGameplayScripts id="MPPack_ClearDistrictFloodplains_GP" criteria="EnableRemoveFeatures">
+      <Properties>
+        <LoadOrder>9004</LoadOrder>
+      </Properties>
+      <File>modules/harvestable/MPPack_ClearDistrictFloodplains_GP.lua</File>
+    </AddGameplayScripts>
 
     <!-- Vanilla Bug Fixes (P0-P1 non-controversial; lobby toggle default ON; yields to BBG) -->
     <UpdateDatabase id="MPPack_Bugfixes_Base" criteria="EnableVanillaBugfixes_Gameplay">
@@ -253,6 +261,20 @@
       <Properties><LoadOrder>9014</LoadOrder></Properties>
       <File>modules/bugfixes/sql/MPPack_Bugfixes_Saladin.sql</File>
     </UpdateDatabase>
+
+    <UpdateDatabase id="MPPack_Vampire_Charges_DB">
+      <Properties>
+        <LoadOrder>17000</LoadOrder>
+      </Properties>
+      <File>modules/vampire_qol/MPPack_Vampire_Charges.sql</File>
+    </UpdateDatabase>
+
+    <AddGameplayScripts id="MPPack_Vampire_Charges_GP">
+      <Properties>
+        <LoadOrder>17000</LoadOrder>
+      </Properties>
+      <File>modules/vampire_qol/MPPack_Vampire_Charges_GP.lua</File>
+    </AddGameplayScripts>
 
     <UpdateArt id="MPPack_Haikesi_Art">
       <Properties>
@@ -382,6 +404,26 @@
     <UpdateText id="MPPack_Bugfixes_Text" criteria="EnableVanillaBugfixes_Gameplay">
       <Properties><LoadOrder>9010</LoadOrder></Properties>
       <File>modules/bugfixes/text/MPPack_Bugfixes_Text.xml</File>
+    </UpdateText>
+
+    <UpdateText id="MPPack_Vampire_Text">
+      <Properties><LoadOrder>20000</LoadOrder></Properties>
+      <File>modules/vampire_qol/MPPack_Vampire_Text.sql</File>
+    </UpdateText>
+
+    <UpdateText id="MPPack_Remove_Features_Text" criteria="EnableRemoveFeatures">
+      <Properties><LoadOrder>20010</LoadOrder></Properties>
+      <File>modules/harvestable/MPPack_Remove_Features_Text.sql</File>
+    </UpdateText>
+
+    <UpdateText id="MPPack_Harvest_Luxury_Text" criteria="EnableHarvestLuxury">
+      <Properties><LoadOrder>20011</LoadOrder></Properties>
+      <File>modules/harvestable/MPPack_Harvest_Luxury_Text.sql</File>
+    </UpdateText>
+
+    <UpdateText id="MPPack_Harvest_Strategic_Text" criteria="EnableHarvestStrategic">
+      <Properties><LoadOrder>20012</LoadOrder></Properties>
+      <File>modules/harvestable/MPPack_Harvest_Strategic_Text.sql</File>
     </UpdateText>
 
     <UpdateText id="MPPack_Text">
@@ -586,6 +628,24 @@
       <File>modules/bugfixes/ui/DiplomacyActionView_SecretSocietyRow.lua</File>
     </ImportFiles>
 
+    <!-- Vampire QoL Status Dock -->
+    <ImportFiles id="MPPack_VampireQoL_Import">
+      <Properties><LoadOrder>12560</LoadOrder></Properties>
+      <Items>
+        <File>modules/vampire_qol/MPPack_VampireStatus.lua</File>
+        <File>modules/vampire_qol/MPPack_VampireStatus.xml</File>
+      </Items>
+    </ImportFiles>
+
+    <!-- Clear Floodplains Under Districts UI -->
+    <ImportFiles id="MPPack_ClearDistrictFloodplains_Import" criteria="EnableRemoveFeatures">
+      <Properties><LoadOrder>12565</LoadOrder></Properties>
+      <Items>
+        <File>modules/harvestable/MPPack_ClearDistrictFloodplains_UI.lua</File>
+        <File>modules/harvestable/MPPack_ClearDistrictFloodplains_UI.xml</File>
+      </Items>
+    </ImportFiles>
+
     <!-- Performance Optimization (Load/Save Screen Cache + Lazy Panel Tooltips) -->
     <ImportFiles id="MPPack_Perf_LoadScreen_InGame" criteria="MPPack_Perf_NoUpstreamPerf">
       <Properties><LoadOrder>20000</LoadOrder></Properties>
@@ -677,6 +737,22 @@
         <LoadOrder>12550</LoadOrder>
       </Properties>
       <File>modules/mp_remap/MPPack_RemapPanel.xml</File>
+    </AddUserInterfaces>
+
+    <AddUserInterfaces id="MPPack_VampireQoL_UI">
+      <Properties>
+        <Context>InGame</Context>
+        <LoadOrder>12570</LoadOrder>
+      </Properties>
+      <File>modules/vampire_qol/MPPack_VampireStatus.xml</File>
+    </AddUserInterfaces>
+
+    <AddUserInterfaces id="MPPack_ClearDistrictFloodplains_UI" criteria="EnableRemoveFeatures">
+      <Properties>
+        <Context>InGame</Context>
+        <LoadOrder>12575</LoadOrder>
+      </Properties>
+      <File>modules/harvestable/MPPack_ClearDistrictFloodplains_UI.xml</File>
     </AddUserInterfaces>
 
     <!-- ================================================================ -->
@@ -928,8 +1004,21 @@
     <File>modules/epc/GovernmentScreen_EPC.lua</File>
     <!-- Harvestable Resources & Removable Features (3 independent lobby toggles) -->
     <File>modules/harvestable/MPPack_Harvest_Luxury.sql</File>
+    <File>modules/harvestable/MPPack_Harvest_Luxury_Text.sql</File>
     <File>modules/harvestable/MPPack_Harvest_Strategic.sql</File>
+    <File>modules/harvestable/MPPack_Harvest_Strategic_Text.sql</File>
     <File>modules/harvestable/MPPack_Remove_Features.sql</File>
+    <File>modules/harvestable/MPPack_Remove_Features_Text.sql</File>
+    <File>modules/harvestable/MPPack_ClearDistrictFloodplains.sql</File>
+    <File>modules/harvestable/MPPack_ClearDistrictFloodplains_GP.lua</File>
+    <File>modules/harvestable/MPPack_ClearDistrictFloodplains_UI.lua</File>
+    <File>modules/harvestable/MPPack_ClearDistrictFloodplains_UI.xml</File>
+    <!-- Vampire QoL -->
+    <File>modules/vampire_qol/MPPack_Vampire_Charges.sql</File>
+    <File>modules/vampire_qol/MPPack_Vampire_Charges_GP.lua</File>
+    <File>modules/vampire_qol/MPPack_Vampire_Text.sql</File>
+    <File>modules/vampire_qol/MPPack_VampireStatus.lua</File>
+    <File>modules/vampire_qol/MPPack_VampireStatus.xml</File>
     <!-- More Lenses -->
     <File>modules/more_lenses/Base/Assets/UI/Panels/modallenspanel.lua</File>
     <File>modules/more_lenses/Base/Assets/UI/Panels/modallenspanel.xml</File>
