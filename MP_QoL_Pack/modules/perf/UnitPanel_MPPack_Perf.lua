@@ -153,6 +153,66 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
     -- =======================================================================
     -- Hook: GetUnitActionsTable
     -- =======================================================================
+    local function OnAutoRailroadRefreshUnitPanel()
+        if Refresh ~= nil then
+            pcall(Refresh);
+        end
+    end
+
+    local function InjectAutoRailroadAction(actionsTable, pUnit)
+        if actionsTable == nil or pUnit == nil then return; end
+        if ExposedMembers == nil or ExposedMembers.MPPack_AutoRailroad == nil then return; end
+        local api = ExposedMembers.MPPack_AutoRailroad;
+        if api.RegisterUnitPanelHook ~= nil then
+            api.RegisterUnitPanelHook(OnAutoRailroadRefreshUnitPanel);
+        end
+        if api.GetButtonStateForUnit == nil or api.OnActionButtonClicked == nil then
+            return;
+        end
+        local visible, _, title, tooltip, icon = api.GetButtonStateForUnit(pUnit);
+        if not visible then
+            return;
+        end
+
+        local unitID = pUnit:GetID();
+        local actionIcon = icon or "ICON_UNITOPERATION_BUILD_ROUTE";
+        local actionDef = {
+            CategoryInUI = "BUILD",
+            Icon         = actionIcon,
+            Description  = title or "",
+            HotkeyId     = nil,
+        };
+        local function OnAutoRailroadClick()
+            if ExposedMembers ~= nil
+                and ExposedMembers.MPPack_AutoRailroad ~= nil
+                and ExposedMembers.MPPack_AutoRailroad.OnActionButtonClicked ~= nil
+            then
+                ExposedMembers.MPPack_AutoRailroad.OnActionButtonClicked(unitID);
+            end
+        end
+
+        local buildList = actionsTable["BUILD"];
+        local prevCount = (buildList ~= nil) and #buildList or 0;
+        BASE_AddActionToTable(actionsTable, actionDef, false, tooltip or "", 0, OnAutoRailroadClick, unitID, nil, actionIcon);
+
+        -- Place right next to vanilla Build Railroad (UNITOPERATION_BUILD_ROUTE) inside the BUILD box
+        buildList = actionsTable["BUILD"];
+        if buildList ~= nil and #buildList == prevCount + 1 and UnitOperationTypes ~= nil and UnitOperationTypes.BUILD_ROUTE ~= nil then
+            local inserted = buildList[#buildList];
+            local routeIdx = nil;
+            for idx = 1, #buildList - 1 do
+                if buildList[idx] ~= nil and buildList[idx].userTag == UnitOperationTypes.BUILD_ROUTE then
+                    routeIdx = idx;
+                    break;
+                end
+            end
+            if routeIdx ~= nil and routeIdx < #buildList - 1 then
+                table.remove(buildList, #buildList);
+                table.insert(buildList, routeIdx + 1, inserted);
+            end
+        end
+    end
+
     function GetUnitActionsTable(pUnit)
         s_inGetUnitActions = true;
         s_currentUnit = pUnit;
@@ -171,6 +231,8 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
         if not ok then
             error(result);
         end
+
+        pcall(InjectAutoRailroadAction, result, pUnit);
         return result;
     end
 
@@ -295,6 +357,19 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
     end
 
     -- =======================================================================
+    -- Auto Railroad Panel Registration (Single-slot callback; zero event leak)
+    -- =======================================================================
+    local function RegisterAutoRailroadHook()
+        if ExposedMembers ~= nil
+            and ExposedMembers.MPPack_AutoRailroad ~= nil
+            and ExposedMembers.MPPack_AutoRailroad.RegisterUnitPanelHook ~= nil
+        then
+            ExposedMembers.MPPack_AutoRailroad.RegisterUnitPanelHook(OnAutoRailroadRefreshUnitPanel);
+        end
+    end
+    RegisterAutoRailroadHook();
+
+    -- =======================================================================
     -- Lifecycle Cleanup (MP Red Line #6)
     -- Only hook ContextPtr:SetShutdown and Events.LocalPlayerChanged when
     -- BASE_OnShutdown is a visible global so we never clobber a local
@@ -313,9 +388,17 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
         end
 
         Events.LocalPlayerChanged.Add(OnMPPackLocalPlayerChanged);
+        LuaEvents.MPPack_AutoRailroad_Ready.Add(RegisterAutoRailroadHook);
 
         function OnShutdown()
             Events.LocalPlayerChanged.Remove(OnMPPackLocalPlayerChanged);
+            LuaEvents.MPPack_AutoRailroad_Ready.Remove(RegisterAutoRailroadHook);
+            if ExposedMembers ~= nil
+                and ExposedMembers.MPPack_AutoRailroad ~= nil
+                and ExposedMembers.MPPack_AutoRailroad.UnregisterUnitPanelHook ~= nil
+            then
+                ExposedMembers.MPPack_AutoRailroad.UnregisterUnitPanelHook();
+            end
             OnMPPackLocalPlayerChanged();
             UnitManager = RealUnitManager;
             BASE_OnShutdown();

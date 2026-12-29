@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameData>
+  <LocalizedText>
+    <!-- Action Button in UnitPanel BUILD box -->
+    <Replace Tag="LOC_MPPACK_AUTORAIL_BTN_TITLE" Language="en_US">
+      <Text>Batch Auto-Build Railroad</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_BTN_TITLE" Language="zh_Hans_CN">
+      <Text>批量自动铺设铁路</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_BTN_DESC" Language="en_US">
+      <Text>Select a start tile and an end tile on the map. The Military Engineer will automatically travel to the closer endpoint and lay Railroads along the minimum-movement land path (including both endpoints, skipping existing Railroads), then return to idle when finished.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_BTN_DESC" Language="zh_Hans_CN">
+      <Text>点击后进入地块选择模式，依次选择起点与终点区块。军事工程师将自动沿消耗移动力最小的陆地路线（含起点与终点、自动跳过已有铁路）跨回合自动铺设铁路，全部铺完后恢复待机并提醒需要移动。</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_BTN_CANCEL_TITLE" Language="en_US">
+      <Text>Cancel Auto-Build Railroad</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_BTN_CANCEL_TITLE" Language="zh_Hans_CN">
+      <Text>取消自动铺设铁路</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_BTN_CANCEL_DESC" Language="en_US">
+      <Text>Progress: {1_Done}/{2_Total} tiles ({3_RemainBuild} Railroad tiles left to build). Click to cancel automatic railroad construction and return this unit to manual control.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_BTN_CANCEL_DESC" Language="zh_Hans_CN">
+      <Text>当前进度：{1_Done}/{2_Total} 格（剩余需新铺 {3_RemainBuild} 格）。点击取消自动铺设铁路，恢复手动控制。</Text>
+    </Replace>
+
+    <!-- Selection Banner & Preview -->
+    <Replace Tag="LOC_MPPACK_AUTORAIL_BANNER_TITLE" Language="en_US">
+      <Text>AUTO-BUILD RAILROAD</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_BANNER_TITLE" Language="zh_Hans_CN">
+      <Text>批量自动铺设铁路</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_STEP1_HINT" Language="en_US">
+      <Text>[1/2] Left-click a land tile as the START point (Right-click or ESC to cancel).</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_STEP1_HINT" Language="zh_Hans_CN">
+      <Text>[1/2] 左键点击陆地地块作为起点（右键或 ESC 取消）。</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_STEP2_HINT" Language="en_US">
+      <Text>[2/2] Move cursor to preview the minimum-movement route, left-click END point to confirm (Right-click to re-pick start, ESC to cancel).</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_STEP2_HINT" Language="zh_Hans_CN">
+      <Text>[2/2] 移动鼠标预览最小移动力路线，左键点击终点确认铺设（右键重选起点，ESC 取消）。</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_PREVIEW_OK" Language="en_US">
+      <Text>[2/2] Route: {1_Total} tiles ({2_Build} new, {3_Skip} existing) | Est. ~{4_Turns} turns | Cost: {5_Cost}</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_PREVIEW_OK" Language="zh_Hans_CN">
+      <Text>[2/2] 预览路线：共 {1_Total} 格（需新铺 {2_Build} 格，跳过已有 {3_Skip} 格）｜预计约 {4_Turns} 回合｜消耗：{5_Cost}</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_PREVIEW_ALL_DONE" Language="en_US">
+      <Text>[2/2] Route: {1_Total} tiles — all tiles already have Railroads.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_PREVIEW_ALL_DONE" Language="zh_Hans_CN">
+      <Text>[2/2] 预览路线：共 {1_Total} 格，沿途地块均已铺设铁路。</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_COST_NONE" Language="en_US">
+      <Text>None</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_COST_NONE" Language="zh_Hans_CN">
+      <Text>无消耗</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_BTN_CLOSE" Language="en_US">
+      <Text>Cancel</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_BTN_CLOSE" Language="zh_Hans_CN">
+      <Text>取消</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_BTN_LOCATE" Language="en_US">
+      <Text>Locate</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_BTN_LOCATE" Language="zh_Hans_CN">
+      <Text>定位</Text>
+    </Replace>
+
+    <!-- Validation Errors -->
+    <Replace Tag="LOC_MPPACK_AUTORAIL_ERR_INVALID_PLOT" Language="en_US">
+      <Text>Invalid tile selected. Please choose a revealed passable land tile.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_ERR_INVALID_PLOT" Language="zh_Hans_CN">
+      <Text>所选地块无效，请选择已探索的可通行陆地地块。</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_ERR_INVALID_START" Language="en_US">
+      <Text>Cannot start here: must be a revealed passable land tile with border access.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_ERR_INVALID_START" Language="zh_Hans_CN">
+      <Text>无法以此处为起点：必须为已探索、可通行且有通行权的陆地地块。</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_ERR_INVALID_END" Language="en_US">
+      <Text>Cannot end here: must be a revealed passable land tile with border access.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_ERR_INVALID_END" Language="zh_Hans_CN">
+      <Text>无法以此处为终点：必须为已探索、可通行且有通行权的陆地地块。</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_ERR_NO_PATH" Language="en_US">
+      <Text>No valid land railroad path between the selected tiles.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_ERR_NO_PATH" Language="zh_Hans_CN">
+      <Text>两点之间没有可通行的陆地铁路路线。</Text>
+    </Replace>
+
+    <!-- Status Toasts -->
+    <Replace Tag="LOC_MPPACK_AUTORAIL_STARTED" Language="en_US">
+      <Text>Auto-railroad started: {1_Total} tiles ({2_Build} to build). Engineer will work automatically across turns.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_STARTED" Language="zh_Hans_CN">
+      <Text>已启动自动铺设铁路：共 {1_Total} 格（需新铺 {2_Build} 格），工程师将跨回合自动施工。</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_COMPLETED" Language="en_US">
+      <Text>Auto-railroad completed! Your Military Engineer is now idle and awaiting orders.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_COMPLETED" Language="zh_Hans_CN">
+      <Text>自动铺设铁路已完成！军事工程师已进入待机状态，等待新指令。</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_PAUSED_NO_RESOURCES" Language="en_US">
+      <Text>Auto-railroad paused: insufficient strategic resources ({1_Missing}). Engineer returned to idle.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_PAUSED_NO_RESOURCES" Language="zh_Hans_CN">
+      <Text>自动铺设铁路已暂停：战略资源不足（{1_Missing}），工程师已恢复待机。</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_PAUSED_BLOCKED" Language="en_US">
+      <Text>Auto-railroad paused: route is blocked. Engineer returned to idle.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_PAUSED_BLOCKED" Language="zh_Hans_CN">
+      <Text>自动铺设铁路已暂停：前方路线受阻，工程师已恢复待机。</Text>
+    </Replace>
+
+    <Replace Tag="LOC_MPPACK_AUTORAIL_CANCELLED" Language="en_US">
+      <Text>Auto-railroad cancelled. Engineer returned to manual control.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_AUTORAIL_CANCELLED" Language="zh_Hans_CN">
+      <Text>已取消自动铺设铁路，工程师恢复手动控制。</Text>
+    </Replace>
+  </LocalizedText>
+</GameData>

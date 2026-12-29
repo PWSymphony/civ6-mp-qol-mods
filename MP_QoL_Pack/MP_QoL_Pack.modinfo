@@ -426,9 +426,19 @@
       <File>modules/harvestable/MPPack_Harvest_Strategic_Text.sql</File>
     </UpdateText>
 
+    <UpdateText id="MPPack_AutoRailroad_Text">
+      <Properties><LoadOrder>20015</LoadOrder></Properties>
+      <File>modules/auto_railroad/MPPack_AutoRailroad_Text.xml</File>
+    </UpdateText>
+
     <UpdateText id="MPPack_Text">
       <File>Text/MPPack_Text.xml</File>
-      <!-- BRS -->
+      <!-- Batch Auto-Build Railroad -->
+    <File>modules/auto_railroad/MPPack_AutoRailroad.lua</File>
+    <File>modules/auto_railroad/MPPack_AutoRailroad.xml</File>
+    <File>modules/auto_railroad/MPPack_AutoRailroad_Pathfinder.lua</File>
+    <File>modules/auto_railroad/MPPack_AutoRailroad_Text.xml</File>
+    <!-- BRS -->
       <File>modules/brs/Config/BRS_Config_Text.xml</File>
       <File>modules/brs/Text/BetterReportScreen_Text.xml</File>
       <File>modules/brs/Text/BetterReportScreen_Text_de_DE.xml</File>
@@ -646,6 +656,16 @@
       </Items>
     </ImportFiles>
 
+    <!-- Batch Auto-Build Railroad UI -->
+    <ImportFiles id="MPPack_AutoRailroad_Import">
+      <Properties><LoadOrder>12580</LoadOrder></Properties>
+      <Items>
+        <File>modules/auto_railroad/MPPack_AutoRailroad_Pathfinder.lua</File>
+        <File>modules/auto_railroad/MPPack_AutoRailroad.lua</File>
+        <File>modules/auto_railroad/MPPack_AutoRailroad.xml</File>
+      </Items>
+    </ImportFiles>
+
     <!-- Performance Optimization (Load/Save Screen Cache + Lazy Panel Tooltips) -->
     <ImportFiles id="MPPack_Perf_LoadScreen_InGame" criteria="MPPack_Perf_NoUpstreamPerf">
       <Properties><LoadOrder>20000</LoadOrder></Properties>
@@ -753,6 +773,14 @@
         <LoadOrder>12575</LoadOrder>
       </Properties>
       <File>modules/harvestable/MPPack_ClearDistrictFloodplains_UI.xml</File>
+    </AddUserInterfaces>
+
+    <AddUserInterfaces id="MPPack_AutoRailroad_UI">
+      <Properties>
+        <Context>InGame</Context>
+        <LoadOrder>12585</LoadOrder>
+      </Properties>
+      <File>modules/auto_railroad/MPPack_AutoRailroad.xml</File>
     </AddUserInterfaces>
 
     <!-- ================================================================ -->
@@ -936,6 +964,11 @@
     <File>modules/haikesi/UI/Haikesi_Tracker_Panel.xml</File>
     <File>modules/haikesi/UI/Haikesi_Tribute_Panel.lua</File>
     <File>modules/haikesi/UI/Haikesi_Tribute_Panel.xml</File>
+    <!-- Batch Auto-Build Railroad -->
+    <File>modules/auto_railroad/MPPack_AutoRailroad.lua</File>
+    <File>modules/auto_railroad/MPPack_AutoRailroad.xml</File>
+    <File>modules/auto_railroad/MPPack_AutoRailroad_Pathfinder.lua</File>
+    <File>modules/auto_railroad/MPPack_AutoRailroad_Text.xml</File>
     <!-- BRS -->
     <File>modules/brs/BRSPage_Cities2.lua</File>
     <File>modules/brs/BRSPage_CityStatus.lua</File>
