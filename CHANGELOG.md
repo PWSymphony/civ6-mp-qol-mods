@@ -4,6 +4,46 @@
 
 ---
 
+## 2026-12-29 21:29 — 补齐二轮复审发现的自动铺铁路两项边界修复
+
+- **修改内容**：
+  - `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad.lua`：
+    - `GetActualStepMP` 在双端均为道路/铁路时改取 `math.max(fromCost, toCost)`，避免「普通道路 → 铁路」穿透返回 `0.25` MP。
+    - `OnUnitCommandStarted` 将 `task.expectCancelCmd` 消费判断提前到 `if m_IsIssuingOp` 之前，确保单机同步回包与联机异步回包均能准确归零而不吞掉后续手动取消指令。
+- **修改原因**：响应二轮独立合并复审报告，彻底消除剩余 1 项 Medium 与 1 项 Low 边界问题。
+- **联机影响**：无新增风险（纯 UI 局部逻辑修正）。
+- **分支 / 提交**：`feat/auto-railroad`
+
+## 2026-12-29 21:24 — 修复独立合并审核发现的自动铺铁路模块全部 13 项问题
+
+- **修改内容**：
+  - `MP_QoL_Pack/MP_QoL_Pack.modinfo`（Blocker）：移除 `<UpdateText id="MPPack_Text">` 中误插入的 4 个自动铺铁路文件（`.lua`、UI `.xml` 及重复文本），防止本地化数据库解析报错与后续文本加载中断。
+  - `MP_QoL_Pack/modules/perf/UnitPanel_MPPack_Perf.lua`（High / Low）：`OnAutoRailroadRefreshUnitPanel` 改为取当前选中单位并按原版签名调用 `Refresh(owner, unitId)`（兜底 `OnRefresh()`），确保启动/取消任务时按钮图标与进度即时刷新；非本地玩家回合下未运行态按钮自动置灰。
+  - `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad.lua`（High / Medium / Low）：
+    - 为看门狗 `TryCancelUnitQueue` 增加 `task.expectCancelCmd` 消费计数，防止联机异步回包 `UnitCommandStarted(CANCEL)` 被误判为手动取消；全部 `UnitManager.RequestOperation`/`RequestCommand` 包裹 `pcall` 确保 `m_IsIssuingOp` 绝不卡死。
+    - 修复复用 `Hex_Coloring_Great_People` 切选伟人时清掉伟人激活地块高亮的问题（失焦先清层 + 伟人保护）；进入 `WB_SELECT_PLOT` 前先切一次 `SELECTION` 避免与海克斯传送阵模式冲突；回合结束/切玩家/切单位改为 `ExitSelectionMode(true)` 防止界面卡死在选格模式。
+    - 修复 `GetActualStepMP` 要求双端均具未掠夺铁路才按 `0.25` MP 计费并校验 `IsRoutePillaged()`；仅当 `GameInfo.Route_ResourceCosts == nil` 时才回退硬编码 1 铁 + 1 煤，兼容免耗平衡 Mod；完善 `IsPlotBlockedByUnit` 拦截非商队外国单位、`OP_MOVE_TO_START` 偏离取消、延迟挂钩栈重排，以及 Toast 弹窗「关闭」按钮文案。
+  - `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad_Pathfinder.lua`（Medium）：`IsPlotValidForRailroad` 排除他国与城邦市中心（防穿城卡死），同步 `IsRoutePillaged()` 校验。
+  - `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad_Text.xml`（Low）：新增 `LOC_MPPACK_AUTORAIL_BTN_DISMISS`（「关闭 / Close」）。
+- **修改原因**：响应独立审核 Agent 对 `feat/auto-railroad` 的合并前复审报告，逐项修复 1 项 Blocker、2 项 High、6 项 Medium 与 4 项 Low 问题。
+- **联机影响**：无新增风险（消除联机看门狗误取消、回合结束选格残留及 `<UpdateText>` 报错隐患，保持 100% 纯 UI 架构）。
+- **分支 / 提交**：`feat/auto-railroad`
+
+## 2026-12-29 16:24 — 新增军事工程师批量自动铺设铁路功能（纯 UI 联机安全架构）
+
+- **修改内容**：
+  - 新增 `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad_Pathfinder.lua`：纯 Lua 确定性 A\* 最小移动力寻路模块（二叉最小堆 + `0.25 × 六角距离` 可采纳启发式 + 按地块 ID 稳定平局打破），综合地形、地貌、跨河惩罚与既有道路/铁路复用权重（类商路风格），严格排除水域、山脉/不可通行格、未探索迷雾与无通行权他国领土。
+  - 新增 `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad.lua` / `.xml` / `_Text.xml`：
+    - 仅在解锁铁路（蒸汽动力）后于具备铺设铁路能力的军事工程师上显示按钮，与原版「铺设铁路」一同出现、解锁前隐藏。
+    - 实现两点区块选择模式（选起点 A → 悬停实时高亮预览最小移动力路线、新铺格数、铁煤消耗与预计回合数 → 左键选终点 B 确认；右键退回上一步/取消，ESC 安全退出），路线包含起点与终点闭区间并自动从离工程师较近一端开铺，沿途已有铁路自动跳过。
+    - 采用纯 UI 串行异步状态机调用官方联机同步操作（`BUILD_ROUTE` / `MOVE_TO` / `SKIP_TURN`），带递增 Token 的 0.2s 节流派发与 2.5s 防卡死看门狗；施工中途移动力不足进入下一格时自动 `SKIP_TURN` 免打扰，跨回合自动续铺；全部铺设完成（或资源不足/路径受阻暂停）后立即退出自动化并释放待机状态，由原版正常提醒需要移动；支持手动移动/指令自动取消与多工程师并行管理。
+    - 完整处理 `LocalPlayerTurnEnd` / `LocalPlayerChanged` / `UnitRemovedFromMap` 与 `OnShutdown` 清理（反注册全部事件、清空 `UILens` 与 `ExposedMembers.MPPack_AutoRailroad`、回收兜底控件），零空闲轮询。
+  - 修改 `MP_QoL_Pack/modules/perf/UnitPanel_MPPack_Perf.lua`：在 `GetUnitActionsTable` 末尾轻量注入「批量自动铺设铁路 / 取消自动铺设铁路」按钮至 `"BUILD"` 动作栏并紧邻原版 `UNITOPERATION_BUILD_ROUTE`（铺设铁路）按钮同框展示；通过单槽位回调与 `MPPack_AutoRailroad` 协同刷新，未启用本 Hook 时由 `MPPack_AutoRailroad` 自动降级挂载兜底按钮。
+  - 更新 `MP_QoL_Pack/MP_QoL_Pack.modinfo` 注册上述 4 个新文件（`<UpdateText>`、`<ImportFiles>`、`<AddUserInterfaces>`、`<Files>`）。
+- **修改原因**：解决中后期军事工程师逐格手动铺设铁路繁琐的痛点，实现规划两点后沿最小移动力路线全自动铺设、铺完自动回归待机提醒的体验。
+- **联机影响**：无（100% 纯 UI 模块，零 Gameplay 脚本、零数据库修改、零 `GameConfiguration`/`PlayerConfigurations` 写入，所有移动与铺路均通过原版官方 `UnitManager.RequestOperation` 同步队列执行；若对局中途读档/重载，本地内存中的待铺队列会清空且工程师恢复待机，已铺铁路不受影响）。
+- **分支 / 提交**：`feat/auto-railroad`
+
 ## 2026-12-29 15:52 — 修复独立合并审核发现的吸血鬼与泛滥平原模块全部问题
 
 - **修改内容**：
