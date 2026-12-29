@@ -4,6 +4,16 @@
 
 ---
 
+## 2026-12-29 21:29 — 补齐二轮复审发现的自动铺铁路两项边界修复
+
+- **修改内容**：
+  - `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad.lua`：
+    - `GetActualStepMP` 在双端均为道路/铁路时改取 `math.max(fromCost, toCost)`，避免「普通道路 → 铁路」穿透返回 `0.25` MP。
+    - `OnUnitCommandStarted` 将 `task.expectCancelCmd` 消费判断提前到 `if m_IsIssuingOp` 之前，确保单机同步回包与联机异步回包均能准确归零而不吞掉后续手动取消指令。
+- **修改原因**：响应二轮独立合并复审报告，彻底消除剩余 1 项 Medium 与 1 项 Low 边界问题。
+- **联机影响**：无新增风险（纯 UI 局部逻辑修正）。
+- **分支 / 提交**：`feat/auto-railroad`
+
 ## 2026-12-29 21:24 — 修复独立合并审核发现的自动铺铁路模块全部 13 项问题
 
 - **修改内容**：

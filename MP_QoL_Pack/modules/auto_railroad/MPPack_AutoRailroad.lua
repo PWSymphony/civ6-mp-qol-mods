@@ -389,8 +389,11 @@ local function GetActualStepMP(curPlot, nextPlot, maxMoves)
         return 0.25
     end
     if fromRoute >= 0 and toRoute >= 0 then
-        local rRow = GameInfo.Routes and GameInfo.Routes[toRoute] or nil
-        return (rRow ~= nil and tonumber(rRow.MovementCost)) or 1
+        local fromRow = GameInfo.Routes and GameInfo.Routes[fromRoute] or nil
+        local toRow = GameInfo.Routes and GameInfo.Routes[toRoute] or nil
+        local fromCost = (fromRow ~= nil and tonumber(fromRow.MovementCost)) or 1
+        local toCost = (toRow ~= nil and tonumber(toRow.MovementCost)) or 1
+        return math.max(fromCost, toCost)
     end
     local tRow = GameInfo.Terrains and GameInfo.Terrains[nextPlot:GetTerrainType()] or nil
     local tCost = (tRow ~= nil and tonumber(tRow.MovementCost)) or 1
@@ -1640,9 +1643,6 @@ local function OnUnitOperationStarted(playerID, unitID, hOperation)
 end
 
 local function OnUnitCommandStarted(playerID, unitID, hCommand)
-    if m_IsIssuingOp then
-        return
-    end
     if playerID ~= Game.GetLocalPlayer() then
         return
     end
@@ -1650,9 +1650,12 @@ local function OnUnitCommandStarted(playerID, unitID, hCommand)
     if task == nil then
         return
     end
-    -- Consume async MP echo of our own watchdog UNITCOMMAND_CANCEL
+    -- Consume both synchronous (SP) and async (MP) echoes of our own watchdog UNITCOMMAND_CANCEL
     if hCommand == m_CancelCmdHash and (task.expectCancelCmd or 0) > 0 then
         task.expectCancelCmd = task.expectCancelCmd - 1
+        return
+    end
+    if m_IsIssuingOp then
         return
     end
     if m_InFlightUnitID == unitID then
