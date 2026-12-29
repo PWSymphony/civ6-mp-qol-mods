@@ -9,10 +9,11 @@
 -- and project upfront (often 50-100+ items late game).
 --
 -- Fix: During GetData(), standard item ToolTipHelper calls are deferred into
--- lightweight per-refresh thunks. ProductionPanel still composes all cost,
--- maintenance, failure-reason, and affordability suffixes normally. On first
--- MouseEnter over an item's Button or Disabled overlay, its ToolTipHelper
--- thunk runs once and caches the exact vanilla tooltip string.
+-- lightweight per-refresh thunks. Before GetData() returns, any token outside
+-- the standard allowlisted item lists (e.g., Heroes mode or custom fields) is
+-- eagerly resolved so raw tokens can never leak into UI. On first MouseEnter
+-- over an item's Button or Disabled overlay, its thunk runs once and caches
+-- the exact vanilla tooltip string across Production and Queue tabs.
 -- ===========================================================================
 
 local isHeroesMode:boolean = (GameInfo ~= nil and GameInfo.Kinds ~= nil and GameInfo.Kinds.KIND_HEROCLASS ~= nil);
@@ -40,6 +41,19 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
 
     local TOKEN_PREFIX:string = "\1MPTT:";
     local TOKEN_PATTERN:string = "\1MPTT:(%d+)\2";
+
+    -- Only items inside these standard GetData() arrays are guaranteed to flow
+    -- through PopulateGenericItemData inside PopulateList. Any deferred token
+    -- anywhere else in GetData()'s return table is resolved eagerly before return.
+    local DEFER_ALLOWED_LISTS:table = {
+        DistrictItems     = true,
+        BuildingItems     = true,
+        UnitItems         = true,
+        ProjectItems      = true,
+        DistrictPurchases = true,
+        BuildingPurchases = true,
+        UnitPurchases     = true,
+    };
 
     local s_inGetData:boolean = false;
     local s_inPopulateList:boolean = false;
@@ -69,82 +83,122 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
     end
 
     -- Context-local wrapper around ToolTipHelper during GetData().
-    -- Captures lightweight primitive IDs instead of userdata pointers so hover
-    -- resolution stays safe even if city state changes before hover.
+    -- All methods use (...) on pass-through to preserve exact argument counts
+    -- and extra arguments for expansions or compatible mods.
     local wrappedToolTipHelper = {
-        GetToolTip = function(itemType, playerID)
-            if s_inGetData and itemType ~= nil then
-                return RegisterThunk(function()
-                    return RealToolTipHelper.GetToolTip(itemType, playerID) or "";
-                end);
-            end
-            return RealToolTipHelper.GetToolTip(itemType, playerID);
-        end,
-
-        GetBuildingToolTip = function(buildingHash, playerID, pCity)
-            if s_inGetData and buildingHash ~= nil then
-                local ownerID = (pCity ~= nil and pCity.GetOwner ~= nil) and pCity:GetOwner() or s_activeOwnerID;
-                local cityID = (pCity ~= nil and pCity.GetID ~= nil) and pCity:GetID() or s_activeCityID;
-                local hadCity = (pCity ~= nil);
-                return RegisterThunk(function()
-                    if hadCity then
-                        local liveCity = GetCityByIds(ownerID, cityID);
-                        if liveCity == nil then return ""; end
-                        return RealToolTipHelper.GetBuildingToolTip(buildingHash, playerID, liveCity) or "";
+        GetToolTip = function(...)
+            if s_inGetData then
+                local argc:number = select("#", ...);
+                if argc >= 1 and argc <= 2 then
+                    local itemType, playerID = ...;
+                    if (type(itemType) == "string" or type(itemType) == "number")
+                        and (playerID == nil or type(playerID) == "number")
+                    then
+                        return RegisterThunk(function()
+                            if argc == 1 then
+                                return RealToolTipHelper.GetToolTip(itemType) or "";
+                            end
+                            return RealToolTipHelper.GetToolTip(itemType, playerID) or "";
+                        end);
                     end
-                    return RealToolTipHelper.GetBuildingToolTip(buildingHash, playerID, nil) or "";
-                end);
+                end
             end
-            return RealToolTipHelper.GetBuildingToolTip(buildingHash, playerID, pCity);
+            return RealToolTipHelper.GetToolTip(...);
         end,
 
-        GetUnitToolTip = function(unitHash, formationType, pBuildQueue)
+        GetBuildingToolTip = function(...)
+            if s_inGetData then
+                local argc:number = select("#", ...);
+                if argc >= 1 and argc <= 3 then
+                    local buildingHash, playerID, pCity = ...;
+                    if buildingHash ~= nil and (playerID == nil or type(playerID) == "number") then
+                        local ownerID:number = (pCity ~= nil and pCity.GetOwner ~= nil) and pCity:GetOwner() or s_activeOwnerID;
+                        local cityID:number = (pCity ~= nil and pCity.GetID ~= nil) and pCity:GetID() or s_activeCityID;
+                        local hadCity:boolean = (pCity ~= nil);
+                        return RegisterThunk(function()
+                            if argc == 1 then
+                                return RealToolTipHelper.GetBuildingToolTip(buildingHash) or "";
+                            elseif argc == 2 then
+                                return RealToolTipHelper.GetBuildingToolTip(buildingHash, playerID) or "";
+                            elseif hadCity then
+                                local liveCity = GetCityByIds(ownerID, cityID);
+                                if liveCity == nil then return ""; end
+                                return RealToolTipHelper.GetBuildingToolTip(buildingHash, playerID, liveCity) or "";
+                            end
+                            return RealToolTipHelper.GetBuildingToolTip(buildingHash, playerID, nil) or "";
+                        end);
+                    end
+                end
+            end
+            return RealToolTipHelper.GetBuildingToolTip(...);
+        end,
+
+        GetUnitToolTip = function(...)
             -- Defer standard units only; Corps & Army buttons bypass PopulateGenericItemData
             -- and are few in number, so compute them eagerly as in vanilla.
-            if s_inGetData
-                and unitHash ~= nil
-                and formationType == MilitaryFormationTypes.STANDARD_MILITARY_FORMATION
-                and (pBuildQueue == nil or s_activeCityID ~= -1)
-            then
-                local ownerID = s_activeOwnerID;
-                local cityID = s_activeCityID;
-                local hadQueue = (pBuildQueue ~= nil);
-                return RegisterThunk(function()
-                    if hadQueue then
-                        local liveCity = GetCityByIds(ownerID, cityID);
-                        if liveCity == nil then return ""; end
-                        return RealToolTipHelper.GetUnitToolTip(unitHash, formationType, liveCity:GetBuildQueue()) or "";
+            if s_inGetData then
+                local argc:number = select("#", ...);
+                if argc >= 2 and argc <= 3 then
+                    local unitHash, formationType, pBuildQueue = ...;
+                    if unitHash ~= nil
+                        and formationType == MilitaryFormationTypes.STANDARD_MILITARY_FORMATION
+                        and (pBuildQueue == nil or s_activeCityID ~= -1)
+                    then
+                        local ownerID:number = s_activeOwnerID;
+                        local cityID:number = s_activeCityID;
+                        local hadQueue:boolean = (pBuildQueue ~= nil);
+                        return RegisterThunk(function()
+                            if argc == 2 then
+                                return RealToolTipHelper.GetUnitToolTip(unitHash, formationType) or "";
+                            elseif hadQueue then
+                                local liveCity = GetCityByIds(ownerID, cityID);
+                                if liveCity == nil then return ""; end
+                                return RealToolTipHelper.GetUnitToolTip(unitHash, formationType, liveCity:GetBuildQueue()) or "";
+                            end
+                            return RealToolTipHelper.GetUnitToolTip(unitHash, formationType, nil) or "";
+                        end);
                     end
-                    return RealToolTipHelper.GetUnitToolTip(unitHash, formationType, nil) or "";
-                end);
+                end
             end
-            return RealToolTipHelper.GetUnitToolTip(unitHash, formationType, pBuildQueue);
+            return RealToolTipHelper.GetUnitToolTip(...);
         end,
 
-        GetDistrictToolTip = function(districtHash)
-            if s_inGetData and districtHash ~= nil then
-                return RegisterThunk(function()
-                    return RealToolTipHelper.GetDistrictToolTip(districtHash) or "";
-                end);
+        GetDistrictToolTip = function(...)
+            if s_inGetData and select("#", ...) == 1 then
+                local districtHash = ...;
+                if districtHash ~= nil then
+                    return RegisterThunk(function()
+                        return RealToolTipHelper.GetDistrictToolTip(districtHash) or "";
+                    end);
+                end
             end
-            return RealToolTipHelper.GetDistrictToolTip(districtHash);
+            return RealToolTipHelper.GetDistrictToolTip(...);
         end,
 
-        GetProjectToolTip = function(projectHash)
-            if s_inGetData and projectHash ~= nil then
-                return RegisterThunk(function()
-                    return RealToolTipHelper.GetProjectToolTip(projectHash) or "";
-                end);
+        GetProjectToolTip = function(...)
+            if s_inGetData and select("#", ...) == 1 then
+                local projectHash = ...;
+                if projectHash ~= nil then
+                    return RegisterThunk(function()
+                        return RealToolTipHelper.GetProjectToolTip(projectHash) or "";
+                    end);
+                end
             end
-            return RealToolTipHelper.GetProjectToolTip(projectHash);
+            return RealToolTipHelper.GetProjectToolTip(...);
         end,
     };
     setmetatable(wrappedToolTipHelper, { __index = RealToolTipHelper });
     ToolTipHelper = wrappedToolTipHelper;
 
     -- =======================================================================
+    -- Resolve raw token strings safely (used both lazily on hover and eagerly
+    -- for any non-allowlisted fields in GetData()).
+    -- =======================================================================
     local function ResolveTokenString(str:string)
-        return string.gsub(str, TOKEN_PATTERN, function(idStr)
+        if type(str) ~= "string" or string.find(str, TOKEN_PREFIX, 1, true) == nil then
+            return str;
+        end
+        return (string.gsub(str, TOKEN_PATTERN, function(idStr)
             local fn = s_lazyThunks[tonumber(idStr)];
             if fn == nil then return ""; end
             local ok, res = pcall(fn);
@@ -152,72 +206,51 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
                 return res;
             end
             return "";
-        end);
+        end));
     end
 
-    -- Resolve deferred tooltip token(s) on first hover and cache on kItem.
-    -- =======================================================================
     local function ResolveItemTooltip(kItem:table)
         if kItem == nil then return nil; end
         if kItem._mpLazyResolved then
             return kItem.ToolTip;
         end
-        local template = kItem._mpLazyTemplate;
-        if template == nil then
-            if type(kItem.ToolTip) == "string" and string.find(kItem.ToolTip, TOKEN_PREFIX, 1, true) ~= nil then
-                template = kItem.ToolTip;
-            else
-                return kItem.ToolTip;
-            end
+
+        local localPlayer:number = Game.GetLocalPlayer();
+        if localPlayer == -1 or (s_activeOwnerID ~= -1 and s_activeOwnerID ~= localPlayer) then
+            return kItem.ToolTip;
         end
 
-        local resolved = ResolveTokenString(template);
+        local source = kItem._mpLazyTemplate or kItem.ToolTip;
+        if type(source) ~= "string" or string.find(source, TOKEN_PREFIX, 1, true) == nil then
+            kItem._mpLazyTemplate = nil;
+            kItem._mpLazyResolved = true;
+            return kItem.ToolTip;
+        end
 
+        local resolved:string = ResolveTokenString(source);
         kItem.ToolTip = resolved;
         kItem._mpLazyTemplate = nil;
         kItem._mpLazyResolved = true;
         return resolved;
     end
 
-    -- Vanilla ProductionPanel.lua GetData() list keys whose item.ToolTip flows
-    -- through PopulateList -> PopulateGenericItemData. Inside these lists, we
-    -- keep item.ToolTip lazy (and recurse into nested item.Buildings) while
-    -- eagerly resolving any stray token on non-ToolTip fields or other keys.
-    local LAZY_LIST_KEYS:table = {
-        DistrictItems     = true,
-        BuildingItems     = true,
-        UnitItems         = true,
-        ProjectItems      = true,
-        DistrictPurchases = true,
-        BuildingPurchases = true,
-        UnitPurchases     = true,
-        Buildings         = true,
-        Wonders           = true,
-        Districts         = true,
-        Units             = true,
-        Projects          = true,
-        Purchases         = true,
-    };
-
-    local function ResolveStrayTokens(tbl, visited, inLazyItem)
-        if type(tbl) ~= "table" then return; end
-        visited = visited or {};
-        if visited[tbl] then return; end
+    -- Eagerly resolve any tokens outside allowlisted item.ToolTip fields so
+    -- Heroes mode cards, current production, Corps/Army, or custom fields can
+    -- never display raw control-character tokens.
+    local function SanitizeNonAllowlistedTokens(tbl:table, allowedItemSet:table, visited:table)
+        if type(tbl) ~= "table" or visited[tbl] then return; end
         visited[tbl] = true;
+        local isAllowedItem:boolean = (allowedItemSet[tbl] == true);
         for k, v in pairs(tbl) do
-            if inLazyItem and k == "ToolTip" then
-                -- Keep item.ToolTip deferred for PopulateList hover resolution.
-            elseif LAZY_LIST_KEYS[k] and type(v) == "table" then
-                visited[v] = true;
-                for _, item in pairs(v) do
-                    if type(item) == "table" then
-                        ResolveStrayTokens(item, visited, true);
-                    end
+            local tv = type(v);
+            if tv == "string" then
+                if not (isAllowedItem and k == "ToolTip")
+                    and string.find(v, TOKEN_PREFIX, 1, true) ~= nil
+                then
+                    tbl[k] = ResolveTokenString(v);
                 end
-            elseif type(v) == "string" and string.find(v, TOKEN_PREFIX, 1, true) ~= nil then
-                tbl[k] = ResolveTokenString(v);
-            elseif type(v) == "table" then
-                ResolveStrayTokens(v, visited, false);
+            elseif tv == "table" then
+                SanitizeNonAllowlistedTokens(v, allowedItemSet, visited);
             end
         end
     end
@@ -248,33 +281,56 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
             s_lazyThunks = {};
             error(result);
         end
-        if type(result) == "table" then
-            ResolveStrayTokens(result);
+        if type(result) == "table" and s_nextThunkId > 0 then
+            local allowedItems:table = {};
+            for listKey, _ in pairs(DEFER_ALLOWED_LISTS) do
+                local arr = result[listKey];
+                if type(arr) == "table" then
+                    for _, item in ipairs(arr) do
+                        if type(item) == "table" then
+                            allowedItems[item] = true;
+                            if type(item.Buildings) == "table" then
+                                for _, bldg in ipairs(item.Buildings) do
+                                    if type(bldg) == "table" then
+                                        allowedItems[bldg] = true;
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            SanitizeNonAllowlistedTokens(result, allowedItems, {});
         end
         return result;
     end
 
     -- =======================================================================
     -- Hook: PopulateGenericItemData
-    -- Replace raw token with localized item name before vanilla sets tooltips,
-    -- and queue (instance, item) for lazy hover binding (works across both
+    -- Inside PopulateList: replace raw token with localized item name and
+    -- queue (instance, item) for lazy hover binding (works across both
     -- PRODUCTION and PROD_QUEUE tabs sharing the same kItem table).
-    -- If invoked outside PopulateList, resolve eagerly so no raw token leaks.
+    -- Outside PopulateList (or if hover callback cannot be bound): resolve
+    -- synchronously so tooltips never leak raw tokens or degrade to bare names.
     -- =======================================================================
     function PopulateGenericItemData(kInstance, kItem)
         if kItem ~= nil and not kItem._mpLazyResolved then
-            if not s_inPopulateList then
-                ResolveItemTooltip(kItem);
-            else
-                if kItem._mpLazyTemplate == nil
-                    and type(kItem.ToolTip) == "string"
-                    and string.find(kItem.ToolTip, TOKEN_PREFIX, 1, true) ~= nil
-                then
-                    kItem._mpLazyTemplate = kItem.ToolTip;
-                    kItem.ToolTip = (kItem.Name ~= nil) and Locale.Lookup(kItem.Name) or "";
-                end
-                if kItem._mpLazyTemplate ~= nil and kInstance ~= nil then
+            local hasToken:boolean = (kItem._mpLazyTemplate ~= nil)
+                or (type(kItem.ToolTip) == "string" and string.find(kItem.ToolTip, TOKEN_PREFIX, 1, true) ~= nil);
+            if hasToken then
+                local canBindHover:boolean = s_inPopulateList
+                    and kInstance ~= nil
+                    and ((kInstance.Button ~= nil and kInstance.Button.RegisterMouseEnterCallback ~= nil)
+                        or (kInstance.Disabled ~= nil and kInstance.Disabled.RegisterMouseEnterCallback ~= nil));
+
+                if canBindHover then
+                    if kItem._mpLazyTemplate == nil then
+                        kItem._mpLazyTemplate = kItem.ToolTip;
+                        kItem.ToolTip = (kItem.Name ~= nil) and Locale.Lookup(kItem.Name) or "";
+                    end
                     s_populatedItems[#s_populatedItems + 1] = { instance = kInstance, item = kItem };
+                else
+                    ResolveItemTooltip(kItem);
                 end
             end
         end
@@ -283,8 +339,9 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
 
     -- =======================================================================
     -- Hook: PopulateList
-    -- After vanilla finishes populating rows and sound callbacks, attach
-    -- RegisterMouseEnterCallback to both Button and Disabled container.
+    -- Guarded with pcall so s_inPopulateList / s_populatedItems never leak
+    -- on error. Attaches RegisterMouseEnterCallback to both Button and
+    -- Disabled container after vanilla sets sound callbacks.
     -- =======================================================================
     function PopulateList(data, listMode, listIM)
         local imKey = listIM or "__default";
@@ -295,15 +352,15 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
         s_inPopulateList = true;
         local ok, err = pcall(BASE_PopulateList, data, listMode, listIM);
         s_inPopulateList = false;
-        if not ok then
-            s_populatedItems = {};
-            error(err);
-        end
 
-        local myGen = s_dataGen;
         local items = s_populatedItems;
         s_populatedItems = {};
 
+        if not ok then
+            error(err);
+        end
+
+        local myGen:number = s_dataGen;
         for i = 1, #items do
             local entry = items[i];
             local inst = entry.instance;
@@ -339,28 +396,31 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
 
     -- =======================================================================
     -- Lifecycle Cleanup (MP Red Line #6)
+    -- Only hook ContextPtr:SetShutdown and Events.LocalPlayerChanged when
+    -- BASE_OnShutdown is a visible global so we never clobber a local
+    -- shutdown handler registered by a base/DLC script.
     -- =======================================================================
-    local function ResetLazyState()
-        s_dataGen = s_dataGen + 1;
-        s_inGetData = false;
-        s_inPopulateList = false;
-        s_nextThunkId = 0;
-        s_lazyThunks = {};
-        s_populatedItems = {};
-        s_imGen = {};
-        s_activeOwnerID = -1;
-        s_activeCityID = -1;
-    end
+    if BASE_OnShutdown ~= nil then
+        local function ResetLazyState()
+            s_dataGen = s_dataGen + 1;
+            s_inGetData = false;
+            s_inPopulateList = false;
+            s_nextThunkId = 0;
+            s_lazyThunks = {};
+            s_populatedItems = {};
+            s_imGen = {};
+            s_activeOwnerID = -1;
+            s_activeCityID = -1;
+        end
 
-    Events.LocalPlayerChanged.Add(ResetLazyState);
+        Events.LocalPlayerChanged.Add(ResetLazyState);
 
-    function OnShutdown()
-        Events.LocalPlayerChanged.Remove(ResetLazyState);
-        ResetLazyState();
-        ToolTipHelper = RealToolTipHelper;
-        if BASE_OnShutdown ~= nil then
+        function OnShutdown()
+            Events.LocalPlayerChanged.Remove(ResetLazyState);
+            ResetLazyState();
+            ToolTipHelper = RealToolTipHelper;
             BASE_OnShutdown();
         end
+        ContextPtr:SetShutdown(OnShutdown);
     end
-    ContextPtr:SetShutdown(OnShutdown);
 end

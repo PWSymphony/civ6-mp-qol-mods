@@ -40,13 +40,36 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
     local BASE_AddActionToTable = AddActionToTable;
     local BASE_BuildActionModHook = BuildActionModHook;
     local BASE_View = View;
+    local BASE_OnShutdown = OnShutdown;
 
     local s_inGetUnitActions:boolean = false;
     local s_currentUnit:table = nil;
     local s_lastLazyActionHash:number = nil;
-    local s_lastLazyImprovementParam = nil;
+    local s_lastLazyParams:table = nil;
     local s_lastLazyRawDisabled:boolean = false;
     local s_viewGen:number = 0;
+
+    local function IsImprovementOp(actionHash)
+        if IsBuildingImprovement ~= nil then
+            return IsBuildingImprovement(actionHash);
+        end
+        if UnitOperationTypes == nil then
+            return false;
+        end
+        return actionHash == UnitOperationTypes.BUILD_IMPROVEMENT
+            or (UnitOperationTypes.BUILD_IMPROVEMENT_ADJACENT ~= nil and actionHash == UnitOperationTypes.BUILD_IMPROVEMENT_ADJACENT);
+    end
+
+    local function CopyScalarParams(src:table)
+        local dst:table = {};
+        for k, v in pairs(src) do
+            local tv = type(v);
+            if tv == "number" or tv == "string" or tv == "boolean" then
+                dst[k] = v;
+            end
+        end
+        return dst;
+    end
 
     -- Context-local wrapper around UnitManager.CanStartOperation.
     -- Uses varargs (...) on pass-through to preserve exact Lua stack arity
@@ -58,21 +81,20 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
                 if bResults == true
                     and targetPlot == nil
                     and type(tParameters) == "table"
-                    and IsBuildingImprovement ~= nil
-                    and IsBuildingImprovement(actionHash)
+                    and IsImprovementOp(actionHash)
                 then
                     local impParam = tParameters[UnitOperationTypes.PARAM_IMPROVEMENT_TYPE];
                     if impParam ~= nil then
                         local bCanStart = RealUnitManager.CanStartOperation(pUnit, actionHash, targetPlot, tParameters, false);
                         s_lastLazyActionHash = actionHash;
-                        s_lastLazyImprovementParam = impParam;
+                        s_lastLazyParams = CopyScalarParams(tParameters);
                         s_lastLazyRawDisabled = not bCanStart;
                         return bCanStart, nil;
                     end
                 end
             end
             s_lastLazyActionHash = nil;
-            s_lastLazyImprovementParam = nil;
+            s_lastLazyParams = nil;
             s_lastLazyRawDisabled = false;
             return RealUnitManager.CanStartOperation(...);
         end,
@@ -91,25 +113,33 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
             return action.helpString;
         end
 
+        local localPlayer:number = Game.GetLocalPlayer();
+        if localPlayer == -1 or meta.ownerID ~= localPlayer then
+            return action.helpString;
+        end
+
         local fullTooltip:string = meta.baseTooltip or "";
         local pPlayer = Players[meta.ownerID];
-        local pUnit = (pPlayer ~= nil) and pPlayer:GetUnits():FindID(meta.unitID) or nil;
+        local pUnits = (pPlayer ~= nil) and pPlayer:GetUnits() or nil;
+        local pUnit = (pUnits ~= nil) and pUnits:FindID(meta.unitID) or nil;
 
-        if pUnit ~= nil and GetBuildImprovementParameters ~= nil then
-            local tParameters = GetBuildImprovementParameters(meta.actionHash, pUnit);
-            if type(tParameters) == "table" then
-                tParameters[UnitOperationTypes.PARAM_IMPROVEMENT_TYPE] = meta.improvementParam;
-                local bCanStart, tResults = RealUnitManager.CanStartOperation(pUnit, meta.actionHash, nil, tParameters, true);
-                if tResults ~= nil then
-                    if tResults[UnitOperationResults.ADDITIONAL_DESCRIPTION] ~= nil then
-                        for _, v in ipairs(tResults[UnitOperationResults.ADDITIONAL_DESCRIPTION]) do
-                            fullTooltip = fullTooltip .. "[NEWLINE]" .. Locale.Lookup(v);
-                        end
+        if pUnit ~= nil and type(meta.parameters) == "table" then
+            local tParameters:table = CopyScalarParams(meta.parameters);
+            if tParameters[UnitOperationTypes.PARAM_X] ~= nil and tParameters[UnitOperationTypes.PARAM_Y] ~= nil then
+                tParameters[UnitOperationTypes.PARAM_X] = pUnit:GetX();
+                tParameters[UnitOperationTypes.PARAM_Y] = pUnit:GetY();
+            end
+
+            local bCanStart, tResults = RealUnitManager.CanStartOperation(pUnit, meta.actionHash, nil, tParameters, true);
+            if tResults ~= nil then
+                if tResults[UnitOperationResults.ADDITIONAL_DESCRIPTION] ~= nil then
+                    for _, v in ipairs(tResults[UnitOperationResults.ADDITIONAL_DESCRIPTION]) do
+                        fullTooltip = fullTooltip .. "[NEWLINE]" .. Locale.Lookup(v);
                     end
-                    if (not bCanStart or meta.rawDisabled) and tResults[UnitOperationResults.FAILURE_REASONS] ~= nil then
-                        for _, v in ipairs(tResults[UnitOperationResults.FAILURE_REASONS]) do
-                            fullTooltip = fullTooltip .. "[NEWLINE][COLOR:Red]" .. Locale.Lookup(v) .. "[ENDCOLOR]";
-                        end
+                end
+                if (not bCanStart or meta.rawDisabled) and tResults[UnitOperationResults.FAILURE_REASONS] ~= nil then
+                    for _, v in ipairs(tResults[UnitOperationResults.FAILURE_REASONS]) do
+                        fullTooltip = fullTooltip .. "[NEWLINE][COLOR:Red]" .. Locale.Lookup(v) .. "[ENDCOLOR]";
                     end
                 end
             end
@@ -127,7 +157,7 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
         s_inGetUnitActions = true;
         s_currentUnit = pUnit;
         s_lastLazyActionHash = nil;
-        s_lastLazyImprovementParam = nil;
+        s_lastLazyParams = nil;
         s_lastLazyRawDisabled = false;
 
         local ok, result = pcall(BASE_GetUnitActionsTable, pUnit);
@@ -135,7 +165,7 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
         s_inGetUnitActions = false;
         s_currentUnit = nil;
         s_lastLazyActionHash = nil;
-        s_lastLazyImprovementParam = nil;
+        s_lastLazyParams = nil;
         s_lastLazyRawDisabled = false;
 
         if not ok then
@@ -146,35 +176,37 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
 
     -- =======================================================================
     -- Hook: AddActionToTable
-    -- Attach lazy tooltip metadata to each deferred BUILD improvement entry.
+    -- Attach lazy tooltip metadata only when BASE_AddActionToTable actually
+    -- appended a new entry to the category table.
     -- =======================================================================
     function AddActionToTable(actionsTable, action, disabled, toolTipString, actionHash, callbackFunc, callbackVoid1, callbackVoid2, overrideIcon)
-        local catTableBefore = (actionsTable ~= nil and action ~= nil) and actionsTable[action.CategoryInUI] or nil;
+        local catName = (action ~= nil) and action.CategoryInUI or nil;
+        local catTableBefore = (actionsTable ~= nil and catName ~= nil) and actionsTable[catName] or nil;
         local prevLen:number = (catTableBefore ~= nil) and #catTableBefore or 0;
 
         BASE_AddActionToTable(actionsTable, action, disabled, toolTipString, actionHash, callbackFunc, callbackVoid1, callbackVoid2, overrideIcon);
 
         if s_inGetUnitActions
             and s_currentUnit ~= nil
-            and s_lastLazyImprovementParam ~= nil
+            and s_lastLazyParams ~= nil
             and actionHash == s_lastLazyActionHash
             and action ~= nil
         then
-            local catTable = actionsTable and actionsTable[action.CategoryInUI];
+            local catTable = (actionsTable ~= nil and catName ~= nil) and actionsTable[catName] or nil;
             if catTable ~= nil and #catTable > prevLen then
                 local entry = catTable[#catTable];
                 entry._mpLazyBuild = {
-                    ownerID          = s_currentUnit:GetOwner(),
-                    unitID           = s_currentUnit:GetID(),
-                    actionHash       = actionHash,
-                    improvementParam = s_lastLazyImprovementParam,
-                    baseTooltip      = toolTipString or "",
-                    rawDisabled      = s_lastLazyRawDisabled,
-                    resolved         = false,
+                    ownerID     = s_currentUnit:GetOwner(),
+                    unitID      = s_currentUnit:GetID(),
+                    actionHash  = actionHash,
+                    parameters  = s_lastLazyParams,
+                    baseTooltip = toolTipString or "",
+                    rawDisabled = s_lastLazyRawDisabled,
+                    resolved    = false,
                 };
             end
             s_lastLazyActionHash = nil;
-            s_lastLazyImprovementParam = nil;
+            s_lastLazyParams = nil;
             s_lastLazyRawDisabled = false;
         end
     end
@@ -189,7 +221,7 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
         end
 
         if instance ~= nil and action ~= nil and action._mpLazyBuild ~= nil then
-            local myGen = s_viewGen;
+            local myGen:number = s_viewGen;
             local btn = instance.UnitActionButton;
             if btn ~= nil and btn.RegisterMouseEnterCallback ~= nil then
                 btn:RegisterMouseEnterCallback(function()
@@ -206,7 +238,8 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
 
     -- =======================================================================
     -- Hook: View
-    -- Advance view generation and bind lazy hover on RecommendedActionButton.
+    -- Advance view generation and bind lazy hover on RecommendedActionButton
+    -- only when the button is visible and matches the recommended build action.
     -- =======================================================================
     local function PlayRecommendedHoverSound()
         UI.PlaySound("Main_Menu_Mouse_Over");
@@ -221,8 +254,9 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
             and Controls.RecommendedActionButton.RegisterMouseEnterCallback ~= nil
         then
             local recBtn = Controls.RecommendedActionButton;
+            local isVisible:boolean = (recBtn.IsHidden == nil or not recBtn:IsHidden());
             local bestBuildAction = nil;
-            if data ~= nil and data.Actions ~= nil and data.Actions["BUILD"] ~= nil then
+            if isVisible and data ~= nil and data.Actions ~= nil and data.Actions["BUILD"] ~= nil then
                 for _, action in ipairs(data.Actions["BUILD"]) do
                     if action.IsBestImprovement == true then
                         bestBuildAction = action;
@@ -231,15 +265,29 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
             end
 
             if bestBuildAction ~= nil and bestBuildAction._mpLazyBuild ~= nil then
-                local myGen = s_viewGen;
-                recBtn:RegisterMouseEnterCallback(function()
-                    UI.PlaySound("Main_Menu_Mouse_Over");
-                    if myGen ~= s_viewGen then return; end
-                    local tt = ResolveBuildTooltip(bestBuildAction);
-                    if tt ~= nil then
-                        recBtn:SetToolTipString(Locale.Lookup("LOC_HUD_UNIT_PANEL_RECOMMENDED") .. ":[NEWLINE]" .. tt);
-                    end
-                end);
+                local recPrefix:string = Locale.Lookup("LOC_HUD_UNIT_PANEL_RECOMMENDED") .. ":[NEWLINE]";
+                local expectedBase:string = recPrefix .. (bestBuildAction._mpLazyBuild.baseTooltip or "");
+                local matchesRecommended:boolean = false;
+
+                if recBtn.GetToolTipString ~= nil then
+                    matchesRecommended = (recBtn:GetToolTipString() == expectedBase);
+                else
+                    matchesRecommended = (not bestBuildAction.Disabled);
+                end
+
+                if matchesRecommended then
+                    local myGen:number = s_viewGen;
+                    recBtn:RegisterMouseEnterCallback(function()
+                        UI.PlaySound("Main_Menu_Mouse_Over");
+                        if myGen ~= s_viewGen then return; end
+                        local tt = ResolveBuildTooltip(bestBuildAction);
+                        if tt ~= nil then
+                            recBtn:SetToolTipString(recPrefix .. tt);
+                        end
+                    end);
+                else
+                    recBtn:RegisterMouseEnterCallback(PlayRecommendedHoverSound);
+                end
             else
                 recBtn:RegisterMouseEnterCallback(PlayRecommendedHoverSound);
             end
@@ -248,31 +296,30 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
 
     -- =======================================================================
     -- Lifecycle Cleanup (MP Red Line #6)
+    -- Only hook ContextPtr:SetShutdown and Events.LocalPlayerChanged when
+    -- BASE_OnShutdown is a visible global so we never clobber a local
+    -- shutdown handler registered by a base/DLC script. When BASE_OnShutdown
+    -- is nil, no extra event listeners are added and Game.GetLocalPlayer()
+    -- + s_viewGen guard all hover callbacks safely.
     -- =======================================================================
-    local function OnMPPackLocalPlayerChanged()
-        s_viewGen = s_viewGen + 1;
-        s_inGetUnitActions = false;
-        s_currentUnit = nil;
-        s_lastLazyActionHash = nil;
-        s_lastLazyImprovementParam = nil;
-        s_lastLazyRawDisabled = false;
-    end
+    if BASE_OnShutdown ~= nil then
+        local function OnMPPackLocalPlayerChanged()
+            s_viewGen = s_viewGen + 1;
+            s_inGetUnitActions = false;
+            s_currentUnit = nil;
+            s_lastLazyActionHash = nil;
+            s_lastLazyParams = nil;
+            s_lastLazyRawDisabled = false;
+        end
 
-    Events.LocalPlayerChanged.Add(OnMPPackLocalPlayerChanged);
+        Events.LocalPlayerChanged.Add(OnMPPackLocalPlayerChanged);
 
-    local BASE_OnShutdown = OnShutdown;
-    function OnShutdown()
-        Events.LocalPlayerChanged.Remove(OnMPPackLocalPlayerChanged);
-        s_viewGen = s_viewGen + 1;
-        s_inGetUnitActions = false;
-        s_currentUnit = nil;
-        s_lastLazyActionHash = nil;
-        s_lastLazyImprovementParam = nil;
-        s_lastLazyRawDisabled = false;
-        UnitManager = RealUnitManager;
-        if BASE_OnShutdown ~= nil then
+        function OnShutdown()
+            Events.LocalPlayerChanged.Remove(OnMPPackLocalPlayerChanged);
+            OnMPPackLocalPlayerChanged();
+            UnitManager = RealUnitManager;
             BASE_OnShutdown();
         end
+        ContextPtr:SetShutdown(OnShutdown);
     end
-    ContextPtr:SetShutdown(OnShutdown);
 end
