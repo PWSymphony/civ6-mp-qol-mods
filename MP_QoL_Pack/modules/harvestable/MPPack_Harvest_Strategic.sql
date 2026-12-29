@@ -54,3 +54,13 @@ WHERE ResourceClassType = 'RESOURCECLASS_ARTIFACT';
 
 DROP TABLE IF EXISTS MPPack_Harvest_Strategic_Raw;
 DROP TABLE IF EXISTS MPPack_Harvest_Strategic_Base;
+
+-- Ensure affected technologies & civic have non-NULL Description tags so Tech/Civic Tree displays harvest unlock notes
+UPDATE Technologies SET Description = 'LOC_TECH_ANIMAL_HUSBANDRY_DESCRIPTION'
+WHERE TechnologyType = 'TECH_ANIMAL_HUSBANDRY' AND (Description IS NULL OR Description = '');
+UPDATE Technologies SET Description = 'LOC_TECH_MINING_DESCRIPTION'
+WHERE TechnologyType = 'TECH_MINING' AND (Description IS NULL OR Description = '');
+UPDATE Technologies SET Description = 'LOC_TECH_REFINING_DESCRIPTION'
+WHERE TechnologyType = 'TECH_REFINING' AND (Description IS NULL OR Description = '');
+UPDATE Civics SET Description = 'LOC_CIVIC_NATURAL_HISTORY_DESCRIPTION'
+WHERE CivicType = 'CIVIC_NATURAL_HISTORY' AND (Description IS NULL OR Description = '');

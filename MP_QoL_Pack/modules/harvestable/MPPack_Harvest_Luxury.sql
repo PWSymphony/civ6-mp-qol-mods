@@ -105,3 +105,15 @@ WHERE YieldType2 IS NOT NULL AND Amount2 > 0;
 DROP TABLE IF EXISTS MPPack_Harvest_Luxury_Raw;
 DROP TABLE IF EXISTS MPPack_Harvest_Luxury_Base;
 DROP TABLE IF EXISTS MPPack_Harvest_Luxury_Data;
+
+-- Ensure affected technologies have non-NULL Description tags so Tech Tree displays harvest unlock notes
+UPDATE Technologies SET Description = 'LOC_TECH_IRRIGATION_DESCRIPTION'
+WHERE TechnologyType = 'TECH_IRRIGATION' AND (Description IS NULL OR Description = '');
+UPDATE Technologies SET Description = 'LOC_TECH_MINING_DESCRIPTION'
+WHERE TechnologyType = 'TECH_MINING' AND (Description IS NULL OR Description = '');
+UPDATE Technologies SET Description = 'LOC_TECH_MASONRY_DESCRIPTION'
+WHERE TechnologyType = 'TECH_MASONRY' AND (Description IS NULL OR Description = '');
+UPDATE Technologies SET Description = 'LOC_TECH_ANIMAL_HUSBANDRY_DESCRIPTION'
+WHERE TechnologyType = 'TECH_ANIMAL_HUSBANDRY' AND (Description IS NULL OR Description = '');
+UPDATE Technologies SET Description = 'LOC_TECH_SAILING_DESCRIPTION'
+WHERE TechnologyType = 'TECH_SAILING' AND (Description IS NULL OR Description = '');

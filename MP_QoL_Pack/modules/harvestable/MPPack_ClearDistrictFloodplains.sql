@@ -1,0 +1,43 @@
+-- ===========================================================================
+-- MP_QoL_Pack: Builder Spend-1-Charge Modifier for Clearing Floodplains Under
+-- Districts (Gated by Lobby Toggle: EnableRemoveFeatures)
+-- ===========================================================================
+
+INSERT OR IGNORE INTO Types (Type, Kind) VALUES
+('ABILITY_MPPACK_BUILDER_SPEND_CHARGE_TARGET', 'KIND_ABILITY');
+
+INSERT OR IGNORE INTO Tags (Tag, Vocabulary) VALUES
+('CLASS_MPPACK_BUILDER_SPEND_CHARGE', 'ABILITY_CLASS');
+
+INSERT OR IGNORE INTO TypeTags (Type, Tag) VALUES
+('ABILITY_MPPACK_BUILDER_SPEND_CHARGE_TARGET', 'CLASS_MPPACK_BUILDER_SPEND_CHARGE');
+
+INSERT OR IGNORE INTO TypeTags (Type, Tag)
+SELECT 'UNIT_BUILDER', 'CLASS_MPPACK_BUILDER_SPEND_CHARGE'
+WHERE EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_BUILDER');
+
+INSERT OR IGNORE INTO TypeTags (Type, Tag)
+SELECT CivUniqueUnitType, 'CLASS_MPPACK_BUILDER_SPEND_CHARGE'
+FROM UnitReplaces
+WHERE ReplacesUnitType = 'UNIT_BUILDER';
+
+INSERT OR IGNORE INTO UnitAbilities (UnitAbilityType, Name, Description, Inactive, ShowFloatTextWhenEarned) VALUES
+('ABILITY_MPPACK_BUILDER_SPEND_CHARGE_TARGET', NULL, NULL, 1, 0);
+
+INSERT OR IGNORE INTO Requirements (RequirementId, RequirementType) VALUES
+('REQ_MPPACK_HAS_BUILDER_SPEND_TARGET', 'REQUIREMENT_UNIT_HAS_ABILITY');
+
+INSERT OR IGNORE INTO RequirementArguments (RequirementId, Name, Value) VALUES
+('REQ_MPPACK_HAS_BUILDER_SPEND_TARGET', 'UnitAbilityType', 'ABILITY_MPPACK_BUILDER_SPEND_CHARGE_TARGET');
+
+INSERT OR IGNORE INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES
+('REQSET_MPPACK_BUILDER_SPEND_CHARGE_TARGET', 'REQUIREMENTSET_TEST_ALL');
+
+INSERT OR IGNORE INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
+('REQSET_MPPACK_BUILDER_SPEND_CHARGE_TARGET', 'REQ_MPPACK_HAS_BUILDER_SPEND_TARGET');
+
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent, SubjectRequirementSetId) VALUES
+('MODIFIER_MPPACK_BUILDER_SPEND_CHARGE', 'MODIFIER_PLAYER_UNITS_ADJUST_BUILDER_CHARGES', 1, 1, 'REQSET_MPPACK_BUILDER_SPEND_CHARGE_TARGET');
+
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+('MODIFIER_MPPACK_BUILDER_SPEND_CHARGE', 'Amount', '-1');
