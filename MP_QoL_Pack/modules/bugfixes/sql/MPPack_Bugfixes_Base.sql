@@ -54,24 +54,28 @@ WHERE EXISTS (SELECT 1 FROM Traits WHERE TraitType = 'TRAIT_CIVILIZATION_DISTRIC
 
 -- ===========================================================================
 -- [P0-A2] Diplomatic Quarter adjacent to City Center pillage-repair infinite Envoy
--- Replace DistrictModifiers trigger with a player-owned permanent District
--- attachment (Permanent=1) checking DISTRICT_DIPLOMATIC_QUARTER adjacent to
--- ANY City Center (including another owned city's City Center). Because the
--- outer MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER is Permanent=1 and the
--- inner grant is RunOnce=1, Permanent=1, pillaging and repairing the district
--- cannot re-trigger the Envoy grant.
+-- Replace DistrictModifiers trigger with a self-contained player-owned permanent
+-- District attachment (MPPACK_MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER,
+-- Permanent=1) checking DISTRICT_DIPLOMATIC_QUARTER adjacent to ANY City Center
+-- (including another owned city's City Center). Because the outer attach modifier
+-- is Permanent=1 and the inner grant is RunOnce=1, Permanent=1, pillaging and
+-- repairing the district cannot re-trigger the Envoy grant.
 -- ===========================================================================
-DELETE FROM DistrictModifiers
-WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER'
-  AND ModifierId = 'DIPLOMATIC_QUARTER_AWARD_ONE_INFLUENCE_TOKEN';
+INSERT OR IGNORE INTO Types (Type, Kind)
+SELECT 'MPPACK_MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER', 'KIND_MODIFIER'
+WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
+
+INSERT OR IGNORE INTO DynamicModifiers (ModifierType, CollectionType, EffectType)
+SELECT 'MPPACK_MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER', 'COLLECTION_PLAYER_DISTRICTS', 'EFFECT_ATTACH_MODIFIER'
+WHERE EXISTS (SELECT 1 FROM Types WHERE Type = 'MPPACK_MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER');
 
 INSERT OR IGNORE INTO Requirements (RequirementId, RequirementType)
 SELECT 'MPPACK_REQUIRES_IS_DIPLO_QUARTER', 'REQUIREMENT_DISTRICT_TYPE_MATCHES'
-WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
+WHERE EXISTS (SELECT 1 FROM DynamicModifiers WHERE ModifierType = 'MPPACK_MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER');
 
 INSERT OR IGNORE INTO Requirements (RequirementId, RequirementType)
 SELECT 'MPPACK_REQUIRES_PLOT_ADJ_CITY_CENTER', 'REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES'
-WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
+WHERE EXISTS (SELECT 1 FROM DynamicModifiers WHERE ModifierType = 'MPPACK_MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER');
 
 INSERT OR IGNORE INTO RequirementArguments (RequirementId, Name, Value)
 SELECT 'MPPACK_REQUIRES_IS_DIPLO_QUARTER', 'DistrictType', 'DISTRICT_DIPLOMATIC_QUARTER'
@@ -83,7 +87,7 @@ WHERE EXISTS (SELECT 1 FROM Requirements WHERE RequirementId = 'MPPACK_REQUIRES_
 
 INSERT OR IGNORE INTO RequirementSets (RequirementSetId, RequirementSetType)
 SELECT 'MPPACK_DIPLO_QUARTER_ADJ_CC', 'REQUIREMENTSET_TEST_ALL'
-WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
+WHERE EXISTS (SELECT 1 FROM DynamicModifiers WHERE ModifierType = 'MPPACK_MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER');
 
 INSERT OR IGNORE INTO RequirementSetRequirements (RequirementSetId, RequirementId)
 SELECT 'MPPACK_DIPLO_QUARTER_ADJ_CC', 'MPPACK_REQUIRES_IS_DIPLO_QUARTER'
@@ -95,11 +99,10 @@ WHERE EXISTS (SELECT 1 FROM RequirementSets WHERE RequirementSetId = 'MPPACK_DIP
 
 INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType)
 SELECT 'MPPACK_DIPLO_QUARTER_ENVOY_GAME', 'MODIFIER_ALL_PLAYERS_ATTACH_MODIFIER'
-WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER')
-  AND EXISTS (SELECT 1 FROM DynamicModifiers WHERE ModifierType = 'MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER');
+WHERE EXISTS (SELECT 1 FROM DynamicModifiers WHERE ModifierType = 'MPPACK_MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER');
 
 INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, Permanent, SubjectRequirementSetId)
-SELECT 'MPPACK_DIPLO_QUARTER_ENVOY_DISTRICT', 'MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER', 1, 'MPPACK_DIPLO_QUARTER_ADJ_CC'
+SELECT 'MPPACK_DIPLO_QUARTER_ENVOY_DISTRICT', 'MPPACK_MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER', 1, 'MPPACK_DIPLO_QUARTER_ADJ_CC'
 WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_DIPLO_QUARTER_ENVOY_GAME');
 
 INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent)
@@ -121,6 +124,11 @@ WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_DIPLO_QUARTER_G
 INSERT OR IGNORE INTO GameModifiers (ModifierId)
 SELECT 'MPPACK_DIPLO_QUARTER_ENVOY_GAME'
 WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_DIPLO_QUARTER_ENVOY_GAME');
+
+DELETE FROM DistrictModifiers
+WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER'
+  AND ModifierId = 'DIPLOMATIC_QUARTER_AWARD_ONE_INFLUENCE_TOKEN'
+  AND EXISTS (SELECT 1 FROM GameModifiers WHERE ModifierId = 'MPPACK_DIPLO_QUARTER_ENVOY_GAME');
 
 -- ===========================================================================
 -- [P0-A3 & A4] Electronics Factory (+4 Culture) & Hangar/Airport (+1 Air Slot)
@@ -194,11 +202,22 @@ INSERT OR IGNORE INTO Types (Type, Kind)
 SELECT 'ABILITY_MPPACK_FRANCE_SPY_PROMO', 'KIND_ABILITY'
 WHERE EXISTS (SELECT 1 FROM DynamicModifiers WHERE ModifierType = 'MPPACK_MODIFIER_SINGLE_UNIT_GRANT_EXPERIENCE');
 
+-- Vanilla UNIT_SPY lacks an ABILITY_CLASS tag in TypeTags; register an explicit
+-- ABILITY_CLASS tag on both UNIT_SPY and ABILITY_MPPACK_FRANCE_SPY_PROMO so
+-- MODIFIER_PLAYER_UNITS_GRANT_ABILITY always applies cleanly.
+INSERT OR IGNORE INTO Tags (Tag, Vocabulary)
+SELECT 'CLASS_MPPACK_SPY', 'ABILITY_CLASS'
+WHERE EXISTS (SELECT 1 FROM Types WHERE Type = 'ABILITY_MPPACK_FRANCE_SPY_PROMO');
+
 INSERT OR IGNORE INTO TypeTags (Type, Tag)
-SELECT 'ABILITY_MPPACK_FRANCE_SPY_PROMO', Tag
-FROM TypeTags
-WHERE Type = 'UNIT_SPY'
-  AND EXISTS (SELECT 1 FROM Types WHERE Type = 'ABILITY_MPPACK_FRANCE_SPY_PROMO');
+SELECT 'UNIT_SPY', 'CLASS_MPPACK_SPY'
+WHERE EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_SPY')
+  AND EXISTS (SELECT 1 FROM Tags WHERE Tag = 'CLASS_MPPACK_SPY');
+
+INSERT OR IGNORE INTO TypeTags (Type, Tag)
+SELECT 'ABILITY_MPPACK_FRANCE_SPY_PROMO', 'CLASS_MPPACK_SPY'
+WHERE EXISTS (SELECT 1 FROM Types WHERE Type = 'ABILITY_MPPACK_FRANCE_SPY_PROMO')
+  AND EXISTS (SELECT 1 FROM Tags WHERE Tag = 'CLASS_MPPACK_SPY');
 
 INSERT OR IGNORE INTO UnitAbilities (UnitAbilityType, Name, Description, Inactive, ShowFloatTextWhenEarned)
 SELECT 'ABILITY_MPPACK_FRANCE_SPY_PROMO', NULL, NULL, 1, 0

@@ -4,6 +4,19 @@
 
 ---
 
+## 2026-12-30 14:38 — 修复二轮独立复审发现的 5 处回归与原版兼容问题
+
+- **修改内容**：
+  - `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad_Pathfinder.lua`：新增 `GetPlotAreaId(pPlot)` 提取数值型区域 ID（兼容 `GetAreaId()`、`number` 及 `area:GetID()`），修复此前直接比较 `GetArea()` Lua 代理对象引用导致同大陆寻路误判无路径的问题。
+  - `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad.lua`：在 `StartAutoRailroadTask` 中按工程师初始坐标到目标起点的初始距离一次性计算 `task.maxTravelSteps`，修复长距离（≥21 格）直线赶路因每步重算上限导致提前中止的回归。
+  - `MP_QoL_Pack/modules/haikesi/UI/Haikesi_Teleport.lua`：将切 `SELECTION` 释放占用 `WB_SELECT_PLOT` 的逻辑移至 `OnTeleportButtonClicked` 置 `isTeleportActive = true` 之前，避免触发自身 `OnUIModeChange` 将 `isTeleportActive` 清零导致传送选格卡死。
+  - `MP_QoL_Pack/modules/bugfixes/sql/MPPack_Bugfixes_Base.sql`：
+    - 外交区贴市中心修复改为显式自建 `MPPACK_MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER`（`COLLECTION_PLAYER_DISTRICTS` + `EFFECT_ATTACH_MODIFIER`），并将原版 `DistrictModifiers` 删除移至 `GameModifiers` 插入后且带 `EXISTS` 守卫，彻底避免原版无 `MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER` 导致丢使者。
+    - 法国间谍修复在 `Tags` 中显式注册 `('CLASS_MPPACK_SPY', 'ABILITY_CLASS')` 并同时写入 `UNIT_SPY` 与 `ABILITY_MPPACK_FRANCE_SPY_PROMO` 的 `TypeTags`，确保无外部 Mod 时 `MODIFIER_PLAYER_UNITS_GRANT_ABILITY` 正常下发。
+- **修改原因**：响应二轮独立合并复审报告，修复 3 项 Blocker 与 2 项 High 回归缺陷。
+- **联机影响**：有（补全外交区与法国间谍自包含 SQL 定义及纯 UI 寻路/选格稳定性；保持 100% 确定性与联机防重载红线；联机需全员更新）。
+- **分支 / 提交**：`dev`
+
 ## 2026-12-30 14:28 — 修复三路独立合并审核发现的全部 9 项 High、12 项 Medium 及多项 Low 边界问题
 
 - **修改内容**：

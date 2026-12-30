@@ -385,6 +385,30 @@ function PF.EstimatePathStats(plots, totalCost, railroadIndex, baseMoves)
     }
 end
 
+local function GetPlotAreaId(pPlot)
+    if pPlot == nil then
+        return nil
+    end
+    if pPlot.GetAreaId ~= nil then
+        local id = pPlot:GetAreaId()
+        if type(id) == "number" then
+            return id
+        end
+    end
+    if pPlot.GetArea ~= nil then
+        local area = pPlot:GetArea()
+        if type(area) == "number" then
+            return area
+        elseif area ~= nil and area.GetID ~= nil then
+            local id = area:GetID()
+            if type(id) == "number" then
+                return id
+            end
+        end
+    end
+    return nil
+end
+
 -- ===========================================================================
 -- Main A* Entry Point: Find optimal land railroad path between A and B
 -- ===========================================================================
@@ -418,13 +442,11 @@ function PF.FindRailroadPath(startPlotIndex, endPlotIndex, playerID, options)
         return PF.EstimatePathStats({ startPlotIndex }, 0, railroadIndex, baseMoves), nil
     end
 
-    -- O(1) landmass prune: pure land railroad path cannot cross oceans between separate areas
-    if startPlot.GetArea ~= nil and endPlot.GetArea ~= nil then
-        local startArea = startPlot:GetArea()
-        local endArea = endPlot:GetArea()
-        if startArea ~= nil and endArea ~= nil and startArea ~= endArea then
-            return nil, "LOC_MPPACK_AUTORAIL_ERR_NO_PATH"
-        end
+    -- O(1) landmass prune using numeric Area ID (never compare proxy object references)
+    local startAreaId = GetPlotAreaId(startPlot)
+    local endAreaId = GetPlotAreaId(endPlot)
+    if type(startAreaId) == "number" and type(endAreaId) == "number" and startAreaId ~= endAreaId then
+        return nil, "LOC_MPPACK_AUTORAIL_ERR_NO_PATH"
     end
 
     local endX, endY = endPlot:GetX(), endPlot:GetY()

@@ -968,6 +968,11 @@ local function StartAutoRailroadTask(pUnit, path)
     end
 
     local targetStartPlotId = route[firstWorkCursor]
+    local targetStartPlot = Map.GetPlotByIndex(targetStartPlotId)
+    local initialTravelDist = (targetStartPlot ~= nil)
+        and Map.GetPlotDistance(ux, uy, targetStartPlot:GetX(), targetStartPlot:GetY())
+        or 16
+    local maxTravelSteps = math.max(20, initialTravelDist * 3 + 12)
     local phase = (curPlotId == targetStartPlotId) and PHASE_LAYING or PHASE_TRAVEL_TO_START
 
     m_Tasks[unitID] = {
@@ -990,6 +995,7 @@ local function StartAutoRailroadTask(pUnit, path)
         travelVisited      = {},
         lastTravelFromPlot = -1,
         travelSteps        = 0,
+        maxTravelSteps     = maxTravelSteps,
     }
 
     UI.PlaySound("Confirm_Tech")
@@ -1497,11 +1503,7 @@ local function StepUnitTask(task)
             task.lastTravelFromPlot = -1
             task.travelSteps = 0
         else
-            local targetPlot = Map.GetPlotByIndex(targetPlotId)
-            local maxTravelSteps = 60
-            if targetPlot ~= nil then
-                maxTravelSteps = math.max(20, Map.GetPlotDistance(curPlot:GetX(), curPlot:GetY(), targetPlot:GetX(), targetPlot:GetY()) * 3 + 12)
-            end
+            local maxTravelSteps = task.maxTravelSteps or 60
             if (task.travelSteps or 0) >= maxTravelSteps then
                 FinishTask(unitID, Locale.Lookup("LOC_MPPACK_AUTORAIL_PAUSED_BLOCKED"), false)
                 return false
