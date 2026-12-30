@@ -4,6 +4,17 @@
 
 ---
 
+## 2026-12-30 14:42 — 合并 dev 至 main 并升级至 v1.3，补全 README 与创意工坊介绍页文案
+
+- **修改内容**：
+  - 合并已通过独立审核与最终签收复审的 `dev` 分支（`c3117f0`）至 `main`。
+  - `MP_QoL_Pack/MP_QoL_Pack.modinfo` 与 `MP_QoL_Pack/Text/MPPack_Text.xml`：版本号升级至 `v1.3`，全面补充中英文 `LOC_MPPACK_TEASER` 与 `LOC_MPPACK_DESCRIPTION`（覆盖军事工程师批量自动铺铁路、吸血鬼状态显示与帝国共享劳动力恢复、灌溉清除区域下泛滥平原与科技树动态说明、原版无争议 P0-P1 Bug 修复集与跨平台性能优化），支持通过 `publish_steam.sh --sync-metadata` / `publish_steam.ps1 -SyncMetadata` 一键同步至 Steam 创意工坊页面。
+  - `README.md`：更新版本号至 `v1.3`、补充 4 项建房开关说明、新增 3.3 节第 8–11 条完整模块文档及发布同步说明。
+  - 新增 `WORKSHOP_DESCRIPTION.md`：提供可直接复制到 Steam 创意工坊网页端编辑器的 BBCode 富文本介绍页完整文案。
+- **修改原因**：完成 `dev → main` 合并发版并按要求在 README、Mod 描述与 Steam 创意工坊介绍页中补全全部新增功能说明。
+- **联机影响**：无新增代码风险（本次仅升级版本号与文档/描述文案；`v1.3` 合并包含玩法与数据库改动，联机需全员同步更新至 `v1.3`）。
+- **分支 / 提交**：`main`
+
 ## 2026-12-30 14:38 — 修复二轮独立复审发现的 5 处回归与原版兼容问题
 
 - **修改内容**：
