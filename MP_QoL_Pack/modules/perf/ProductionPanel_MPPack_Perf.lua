@@ -63,6 +63,7 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
     local s_activeOwnerID:number = -1;
     local s_activeCityID:number = -1;
     local s_populatedItems:table = {};
+    local s_imGen:table = {};
 
     local function RegisterThunk(fn)
         s_nextThunkId = s_nextThunkId + 1;
@@ -139,7 +140,10 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
                 local argc:number = select("#", ...);
                 if argc >= 2 and argc <= 3 then
                     local unitHash, formationType, pBuildQueue = ...;
-                    if unitHash ~= nil and formationType == MilitaryFormationTypes.STANDARD_MILITARY_FORMATION then
+                    if unitHash ~= nil
+                        and formationType == MilitaryFormationTypes.STANDARD_MILITARY_FORMATION
+                        and (pBuildQueue == nil or s_activeCityID ~= -1)
+                    then
                         local ownerID:number = s_activeOwnerID;
                         local cityID:number = s_activeCityID;
                         local hadQueue:boolean = (pBuildQueue ~= nil);
@@ -277,7 +281,6 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
             s_lazyThunks = {};
             error(result);
         end
-
         if type(result) == "table" and s_nextThunkId > 0 then
             local allowedItems:table = {};
             for listKey, _ in pairs(DEFER_ALLOWED_LISTS) do
@@ -299,7 +302,6 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
             end
             SanitizeNonAllowlistedTokens(result, allowedItems, {});
         end
-
         return result;
     end
 
@@ -342,6 +344,10 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
     -- Disabled container after vanilla sets sound callbacks.
     -- =======================================================================
     function PopulateList(data, listMode, listIM)
+        local imKey = listIM or "__default";
+        local myImGen = (s_imGen[imKey] or 0) + 1;
+        s_imGen[imKey] = myImGen;
+
         s_populatedItems = {};
         s_inPopulateList = true;
         local ok, err = pcall(BASE_PopulateList, data, listMode, listIM);
@@ -360,8 +366,18 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
             local inst = entry.instance;
             local item = entry.item;
 
-            local function onHover()
-                if myGen ~= s_dataGen then return; end
+            local function onButtonHover()
+                UI.PlaySound("Main_Menu_Mouse_Over");
+                if myGen ~= s_dataGen or myImGen ~= s_imGen[imKey] then return; end
+                local tt = ResolveItemTooltip(item);
+                if tt ~= nil then
+                    if inst.Button ~= nil then inst.Button:SetToolTipString(tt); end
+                    if inst.Disabled ~= nil then inst.Disabled:SetToolTipString(tt); end
+                end
+            end
+
+            local function onDisabledHover()
+                if myGen ~= s_dataGen or myImGen ~= s_imGen[imKey] then return; end
                 local tt = ResolveItemTooltip(item);
                 if tt ~= nil then
                     if inst.Button ~= nil then inst.Button:SetToolTipString(tt); end
@@ -370,10 +386,10 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
             end
 
             if inst.Button ~= nil and inst.Button.RegisterMouseEnterCallback ~= nil then
-                inst.Button:RegisterMouseEnterCallback(onHover);
+                inst.Button:RegisterMouseEnterCallback(onButtonHover);
             end
             if inst.Disabled ~= nil and inst.Disabled.RegisterMouseEnterCallback ~= nil then
-                inst.Disabled:RegisterMouseEnterCallback(onHover);
+                inst.Disabled:RegisterMouseEnterCallback(onDisabledHover);
             end
         end
     end
@@ -392,6 +408,7 @@ if GetData ~= nil and PopulateList ~= nil and PopulateGenericItemData ~= nil and
             s_nextThunkId = 0;
             s_lazyThunks = {};
             s_populatedItems = {};
+            s_imGen = {};
             s_activeOwnerID = -1;
             s_activeCityID = -1;
         end

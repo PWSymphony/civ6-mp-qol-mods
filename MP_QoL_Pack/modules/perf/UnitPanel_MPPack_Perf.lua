@@ -93,6 +93,9 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
                     end
                 end
             end
+            s_lastLazyActionHash = nil;
+            s_lastLazyParams = nil;
+            s_lastLazyRawDisabled = false;
             return RealUnitManager.CanStartOperation(...);
         end,
     };
@@ -150,6 +153,75 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
     -- =======================================================================
     -- Hook: GetUnitActionsTable
     -- =======================================================================
+    local function OnAutoRailroadRefreshUnitPanel()
+        local pUnit = (UI ~= nil and UI.GetHeadSelectedUnit ~= nil) and UI.GetHeadSelectedUnit() or nil;
+        if pUnit == nil then
+            return;
+        end
+        local refreshed = false;
+        if Refresh ~= nil then
+            refreshed = pcall(Refresh, pUnit:GetOwner(), pUnit:GetID());
+        end
+        if not refreshed and OnRefresh ~= nil then
+            pcall(OnRefresh);
+        end
+    end
+
+    local function InjectAutoRailroadAction(actionsTable, pUnit)
+        if actionsTable == nil or pUnit == nil then return; end
+        if ExposedMembers == nil or ExposedMembers.MPPack_AutoRailroad == nil then return; end
+        local api = ExposedMembers.MPPack_AutoRailroad;
+        if api.RegisterUnitPanelHook ~= nil then
+            api.RegisterUnitPanelHook(OnAutoRailroadRefreshUnitPanel);
+        end
+        if api.GetButtonStateForUnit == nil or api.OnActionButtonClicked == nil then
+            return;
+        end
+        local visible, isRunning, title, tooltip, icon, isDisabled = api.GetButtonStateForUnit(pUnit);
+        if not visible then
+            return;
+        end
+
+        local unitID = pUnit:GetID();
+        local actionIcon = icon or "ICON_UNITOPERATION_BUILD_ROUTE";
+        local actionDef = {
+            CategoryInUI = "BUILD",
+            Icon         = actionIcon,
+            Description  = title or "",
+            HotkeyId     = nil,
+        };
+        local function OnAutoRailroadClick()
+            if ExposedMembers ~= nil
+                and ExposedMembers.MPPack_AutoRailroad ~= nil
+                and ExposedMembers.MPPack_AutoRailroad.OnActionButtonClicked ~= nil
+            then
+                ExposedMembers.MPPack_AutoRailroad.OnActionButtonClicked(unitID);
+            end
+        end
+
+        local buildList = actionsTable["BUILD"];
+        local prevCount = (buildList ~= nil) and #buildList or 0;
+        local disabled = (isDisabled == true);
+        BASE_AddActionToTable(actionsTable, actionDef, disabled, tooltip or "", 0, OnAutoRailroadClick, unitID, nil, actionIcon);
+
+        -- Place right next to vanilla Build Railroad (UNITOPERATION_BUILD_ROUTE) inside the BUILD box
+        buildList = actionsTable["BUILD"];
+        if buildList ~= nil and #buildList == prevCount + 1 and UnitOperationTypes ~= nil and UnitOperationTypes.BUILD_ROUTE ~= nil then
+            local inserted = buildList[#buildList];
+            local routeIdx = nil;
+            for idx = 1, #buildList - 1 do
+                if buildList[idx] ~= nil and buildList[idx].userTag == UnitOperationTypes.BUILD_ROUTE then
+                    routeIdx = idx;
+                    break;
+                end
+            end
+            if routeIdx ~= nil and routeIdx < #buildList - 1 then
+                table.remove(buildList, #buildList);
+                table.insert(buildList, routeIdx + 1, inserted);
+            end
+        end
+    end
+
     function GetUnitActionsTable(pUnit)
         s_inGetUnitActions = true;
         s_currentUnit = pUnit;
@@ -168,6 +240,8 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
         if not ok then
             error(result);
         end
+
+        pcall(InjectAutoRailroadAction, result, pUnit);
         return result;
     end
 
@@ -222,6 +296,7 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
             local btn = instance.UnitActionButton;
             if btn ~= nil and btn.RegisterMouseEnterCallback ~= nil then
                 btn:RegisterMouseEnterCallback(function()
+                    UI.PlaySound("Main_Menu_Mouse_Over");
                     if myGen ~= s_viewGen then return; end
                     local tt = ResolveBuildTooltip(action);
                     if tt ~= nil then
@@ -237,6 +312,10 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
     -- Advance view generation and bind lazy hover on RecommendedActionButton
     -- only when the button is visible and matches the recommended build action.
     -- =======================================================================
+    local function PlayRecommendedHoverSound()
+        UI.PlaySound("Main_Menu_Mouse_Over");
+    end
+
     function View(data)
         s_viewGen = s_viewGen + 1;
         BASE_View(data);
@@ -244,20 +323,19 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
         if Controls ~= nil
             and Controls.RecommendedActionButton ~= nil
             and Controls.RecommendedActionButton.RegisterMouseEnterCallback ~= nil
-            and (Controls.RecommendedActionButton.IsHidden == nil or not Controls.RecommendedActionButton:IsHidden())
-            and data ~= nil
-            and data.Actions ~= nil
-            and data.Actions["BUILD"] ~= nil
         then
+            local recBtn = Controls.RecommendedActionButton;
+            local isVisible:boolean = (recBtn.IsHidden == nil or not recBtn:IsHidden());
             local bestBuildAction = nil;
-            for _, action in ipairs(data.Actions["BUILD"]) do
-                if action.IsBestImprovement == true then
-                    bestBuildAction = action;
+            if isVisible and data ~= nil and data.Actions ~= nil and data.Actions["BUILD"] ~= nil then
+                for _, action in ipairs(data.Actions["BUILD"]) do
+                    if action.IsBestImprovement == true then
+                        bestBuildAction = action;
+                    end
                 end
             end
 
             if bestBuildAction ~= nil and bestBuildAction._mpLazyBuild ~= nil then
-                local recBtn = Controls.RecommendedActionButton;
                 local recPrefix:string = Locale.Lookup("LOC_HUD_UNIT_PANEL_RECOMMENDED") .. ":[NEWLINE]";
                 local expectedBase:string = recPrefix .. (bestBuildAction._mpLazyBuild.baseTooltip or "");
                 local matchesRecommended:boolean = false;
@@ -271,16 +349,34 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
                 if matchesRecommended then
                     local myGen:number = s_viewGen;
                     recBtn:RegisterMouseEnterCallback(function()
+                        UI.PlaySound("Main_Menu_Mouse_Over");
                         if myGen ~= s_viewGen then return; end
                         local tt = ResolveBuildTooltip(bestBuildAction);
                         if tt ~= nil then
                             recBtn:SetToolTipString(recPrefix .. tt);
                         end
                     end);
+                else
+                    recBtn:RegisterMouseEnterCallback(PlayRecommendedHoverSound);
                 end
+            else
+                recBtn:RegisterMouseEnterCallback(PlayRecommendedHoverSound);
             end
         end
     end
+
+    -- =======================================================================
+    -- Auto Railroad Panel Registration (Single-slot callback; zero event leak)
+    -- =======================================================================
+    local function RegisterAutoRailroadHook()
+        if ExposedMembers ~= nil
+            and ExposedMembers.MPPack_AutoRailroad ~= nil
+            and ExposedMembers.MPPack_AutoRailroad.RegisterUnitPanelHook ~= nil
+        then
+            ExposedMembers.MPPack_AutoRailroad.RegisterUnitPanelHook(OnAutoRailroadRefreshUnitPanel);
+        end
+    end
+    RegisterAutoRailroadHook();
 
     -- =======================================================================
     -- Lifecycle Cleanup (MP Red Line #6)
@@ -301,9 +397,17 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
         end
 
         Events.LocalPlayerChanged.Add(OnMPPackLocalPlayerChanged);
+        LuaEvents.MPPack_AutoRailroad_Ready.Add(RegisterAutoRailroadHook);
 
         function OnShutdown()
             Events.LocalPlayerChanged.Remove(OnMPPackLocalPlayerChanged);
+            LuaEvents.MPPack_AutoRailroad_Ready.Remove(RegisterAutoRailroadHook);
+            if ExposedMembers ~= nil
+                and ExposedMembers.MPPack_AutoRailroad ~= nil
+                and ExposedMembers.MPPack_AutoRailroad.UnregisterUnitPanelHook ~= nil
+            then
+                ExposedMembers.MPPack_AutoRailroad.UnregisterUnitPanelHook();
+            end
             OnMPPackLocalPlayerChanged();
             UnitManager = RealUnitManager;
             BASE_OnShutdown();

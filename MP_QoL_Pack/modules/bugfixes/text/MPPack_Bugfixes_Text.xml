@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MP_QoL_Pack — Bilingual Text Fixes (en_US + zh_Hans_CN) -->
+<GameData>
+  <LocalizedText>
+    <!-- Vatican City actual radius is 6 tiles, not 10 -->
+    <Replace Tag="LOC_CIVILIZATION_VATICAN_CITY_BONUS" Language="en_US">
+      <Text>When you activate a [ICON_GreatPerson] Great Person they spread 400 Religious pressure of your founded (or majority) religion to cities within 6 tiles.</Text>
+    </Replace>
+    <Replace Tag="LOC_CIVILIZATION_VATICAN_CITY_BONUS" Language="zh_Hans_CN">
+      <Text>激活[ICON_GreatPerson]伟人时，向6个单元格以内的城市释放400点您创立（或为主流）宗教的宗教压力。</Text>
+    </Replace>
+    <Replace Tag="LOC_LEADER_TRAIT_VATICAN_CITY_DESCRIPTION" Language="en_US">
+      <Text>When you activate a [ICON_GreatPerson] Great Person they spread 400 Religious pressure of your founded (or majority) religion to cities within 6 tiles.</Text>
+    </Replace>
+    <Replace Tag="LOC_LEADER_TRAIT_VATICAN_CITY_DESCRIPTION" Language="zh_Hans_CN">
+      <Text>激活[ICON_GreatPerson]伟人时，向6个单元格以内的城市释放400点您创立（或为主流）宗教的宗教压力。</Text>
+    </Replace>
+
+    <!-- Barracks description missing anti-cavalry -->
+    <Replace Tag="LOC_BUILDING_BARRACKS_DESCRIPTION" Language="en_US">
+      <Text>+25% combat experience for all melee, anti-cavalry and ranged land units trained in this city.[NEWLINE][NEWLINE]May not be built in an Encampment district that already has a Stable.</Text>
+    </Replace>
+    <Replace Tag="LOC_BUILDING_BARRACKS_DESCRIPTION" Language="zh_Hans_CN">
+      <Text>此城中训练的所有近战、抗骑兵与远程陆地单位+25%战斗经验值。[NEWLINE][NEWLINE]无法建在已有马厩的军营区域内。</Text>
+    </Replace>
+    <Replace Tag="LOC_BUILDING_BARRACKS_EXPANSION2_DESCRIPTION" Language="en_US">
+      <Text>+25% combat experience for all melee, anti-cavalry and ranged land units trained in this city.[NEWLINE]Strategic Resource Stockpiles increased +10 (on Standard Speed).[NEWLINE][NEWLINE]May not be built in an Encampment district that already has a Stable.</Text>
+    </Replace>
+    <Replace Tag="LOC_BUILDING_BARRACKS_EXPANSION2_DESCRIPTION" Language="zh_Hans_CN">
+      <Text>此城中训练的所有近战、抗骑兵与远程陆地单位+25%战斗经验值。[NEWLINE]战略资源储备+10（标准速度下）。[NEWLINE][NEWLINE]无法建在已有马厩的军营区域内。</Text>
+    </Replace>
+
+    <!-- University of Sankore corrected description -->
+    <Replace Tag="LOC_BUILDING_UNIVERSITY_SANKORE_DESCRIPTION" Language="en_US">
+      <Text>Other Civilizations' [ICON_TradeRoute] Trade Routes to this city provide +1 [ICON_SCIENCE] Science and +1 [ICON_GOLD] Gold for them and +2 [ICON_SCIENCE] Science for you. Domestic [ICON_TradeRoute] Trade Routes ending here provide +2 [ICON_SCIENCE] Science and +1 [ICON_FAITH] Faith to their starting city.[NEWLINE][NEWLINE]Must be built on the Desert or Desert Hills, and adjacent to a Campus district with a University.</Text>
+    </Replace>
+    <Replace Tag="LOC_BUILDING_UNIVERSITY_SANKORE_DESCRIPTION" Language="zh_Hans_CN">
+      <Text>其他文明通往此城的[ICON_TradeRoute]贸易路线为对方提供+1[ICON_SCIENCE]科技值和+1[ICON_GOLD]金币，并为您额外提供+2[ICON_SCIENCE]科技值。通往此城的国内[ICON_TradeRoute]贸易路线为其起始城市提供+2[ICON_SCIENCE]科技值和+1[ICON_FAITH]信仰值。[NEWLINE][NEWLINE]必须建在沙漠或沙漠丘陵上，且与拥有大学的学院区域相邻。</Text>
+    </Replace>
+
+    <!-- Wolin naval ability missing LOC -->
+    <Replace Tag="LOC_ABILITY_WOLIN_NAVAL_UNITS_NAME" Language="en_US">
+      <Text>Wolin Naval Bonus</Text>
+    </Replace>
+    <Replace Tag="LOC_ABILITY_WOLIN_NAVAL_UNITS_NAME" Language="zh_Hans_CN">
+      <Text>沃林海军加成</Text>
+    </Replace>
+  </LocalizedText>
+</GameData>

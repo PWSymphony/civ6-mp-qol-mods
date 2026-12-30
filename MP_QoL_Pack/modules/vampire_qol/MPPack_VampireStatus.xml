@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MPPack_VampireStatus.xml — Selected Vampire Unit Status Dock beside UnitPanel -->
+<Context Name="MPPack_VampireStatus">
+    <Grid ID="VampireStatusPanel"
+          Anchor="R,B"
+          Offset="470,14"
+          Size="254,auto"
+          AutoSizePadding="0,8"
+          Texture="Controls_ItemContainer"
+          SliceCorner="8,8"
+          SliceSize="1,1"
+          SliceTextureSize="16,16"
+          Color="14,22,34,230"
+          ConsumeMouse="0"
+          Hidden="1">
+        <Stack ID="VampireStatusStack" Anchor="L,T" Offset="10,7" StackGrowth="Down" Padding="3">
+            <Label ID="VampireStatusHeader" Style="FontFlair12" ColorSet="ResScienceLabelCS" String="LOC_MPPACK_VAMP_PANEL_TITLE"/>
+            <Label ID="VampireStrengthLabel" Style="FontNormal12" Color="235,235,235,255" WrapWidth="234"/>
+            <Label ID="VampireChargesLabel" Style="FontNormal12" Color="235,235,235,255" WrapWidth="234"/>
+            <Label ID="VampireProgressLabel" Style="FontNormal12" Color="205,218,232,255" WrapWidth="234"/>
+        </Stack>
+    </Grid>
+</Context>

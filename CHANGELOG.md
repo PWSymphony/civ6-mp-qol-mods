@@ -4,6 +4,104 @@
 
 ---
 
+## 2026-12-30 14:38 — 修复二轮独立复审发现的 5 处回归与原版兼容问题
+
+- **修改内容**：
+  - `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad_Pathfinder.lua`：新增 `GetPlotAreaId(pPlot)` 提取数值型区域 ID（兼容 `GetAreaId()`、`number` 及 `area:GetID()`），修复此前直接比较 `GetArea()` Lua 代理对象引用导致同大陆寻路误判无路径的问题。
+  - `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad.lua`：在 `StartAutoRailroadTask` 中按工程师初始坐标到目标起点的初始距离一次性计算 `task.maxTravelSteps`，修复长距离（≥21 格）直线赶路因每步重算上限导致提前中止的回归。
+  - `MP_QoL_Pack/modules/haikesi/UI/Haikesi_Teleport.lua`：将切 `SELECTION` 释放占用 `WB_SELECT_PLOT` 的逻辑移至 `OnTeleportButtonClicked` 置 `isTeleportActive = true` 之前，避免触发自身 `OnUIModeChange` 将 `isTeleportActive` 清零导致传送选格卡死。
+  - `MP_QoL_Pack/modules/bugfixes/sql/MPPack_Bugfixes_Base.sql`：
+    - 外交区贴市中心修复改为显式自建 `MPPACK_MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER`（`COLLECTION_PLAYER_DISTRICTS` + `EFFECT_ATTACH_MODIFIER`），并将原版 `DistrictModifiers` 删除移至 `GameModifiers` 插入后且带 `EXISTS` 守卫，彻底避免原版无 `MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER` 导致丢使者。
+    - 法国间谍修复在 `Tags` 中显式注册 `('CLASS_MPPACK_SPY', 'ABILITY_CLASS')` 并同时写入 `UNIT_SPY` 与 `ABILITY_MPPACK_FRANCE_SPY_PROMO` 的 `TypeTags`，确保无外部 Mod 时 `MODIFIER_PLAYER_UNITS_GRANT_ABILITY` 正常下发。
+- **修改原因**：响应二轮独立合并复审报告，修复 3 项 Blocker 与 2 项 High 回归缺陷。
+- **联机影响**：有（补全外交区与法国间谍自包含 SQL 定义及纯 UI 寻路/选格稳定性；保持 100% 确定性与联机防重载红线；联机需全员更新）。
+- **分支 / 提交**：`dev`
+
+## 2026-12-30 14:28 — 修复三路独立合并审核发现的全部 9 项 High、12 项 Medium 及多项 Low 边界问题
+
+- **修改内容**：
+  - **原版 Bug 修复与 Perf（`modules/bugfixes/`、`modules/perf/`）**：
+    - `MPPack_Bugfixes_Base.sql` / `XP2.sql`：修正巴比伦 DLC 巨作匹配条件（按 `GreatPersonIndividualType` 及准确 `GreatWorkType` 前缀匹配 3 位大艺术家与 4 位大作家）；`PatronOfArtsDiscussions` 与 `BaseListTest` 清理补全子表 `Strategy_Priorities` / `AiLists` 删除顺序防外键报错；调整 `STRATEGICAIRFORCE_ATOMIC_NAVALCARRIER_PRODUCTION` 删除顺序；外交区贴市中心改用玩家级永久区域附着（`MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER`, `Permanent=1`）支持贴邻任意己方市中心且防掠夺修复刷取；法国间谍改用一次性永久 `UnitAbility`（`ABILITY_MPPACK_FRANCE_SPY_PROMO`）兼容凯瑟琳城堡免费间谍且防切城重触及敌方继承；补全吉塔迦/卫城存在性守卫、`AiFavoredItems` `UPDATE OR IGNORE` 防主键冲突及 `MPPACK_` 需求前缀。
+    - `EspionageChooser/Overview/Popup_MPPack_Fix.lua`：回退加载循环改为 `GetSpyRankNameByLevel ~= nil or Initialize ~= nil`，防止 `local Initialize` 导致双重 `include` 覆盖资料片脚本。
+    - `UnitPanel_MPPack_Perf.lua`：`OnAutoRailroadRefreshUnitPanel` 校验 `pcall(Refresh, ...)` 返回值并在失败时回退 `OnRefresh()`。
+  - **吸血鬼 QoL、角标与泛滥平原（`modules/vampire_qol/`、`modules/harvestable/`、`modules/builder_charges/`、`Text/MPPack_Text.xml`）**：
+    - `MPPack_ClearDistrictFloodplains_GP.lua` / `_UI.lua` / `.sql`：建造中/未识别奇观（`GetWonderType() == -1` 或 `IsWonderComplete() == false`）改为 Fail-Closed 保护，杜绝清掉建造中大浴场/埃特曼安吉神庙地基；显式加入 `DISTRICT_DAM` 及其 `DistrictReplaces` 保护；建造者扣劳槽位扩至 32 并与 UI 同步校验；UI 补全 `Events.WonderCompleted` 监听、按钮悬停音效与 `pcall(DestroyChild)`。
+    - `MPPack_Vampire_Charges.sql` / `_GP.lua` / `MPPack_VampireStatus.lua` / `MPPack_Vampire_Text.sql`：吸血鬼恢复槽位扩至 96 且不再回绕，改为校验 `chargesAfter > chargesBefore` 后才扣减进度防吞进度；二阶解锁判定补充 `GovernorPromotions` 显式/嵌套 SQL 绑定、`pPlayer:GetGovernors()` 直接校验及持久锁存键 `PROP_MPPACK_VAMP_CASTLE_UNLOCKED_LATCHED`，确保 0 劳场景永不回退；无主城堡增加 `GetImprovementOwner()` 校验与同回合 `PROP_MPPACK_VAMP_LAST_CASTLE_TURN` 防重入；`MPPack_VampireStatus` 挂载至 `/InGame/UnitPanel` 根节点自动跟随全屏界面显隐并监听 `Events.GovernorPromoted`；对齐单位描述中的速度缩放说明。
+    - `UnitFlagManager_BuilderCharges.lua`：吸血鬼濒死撤回首都时仅在 `pUnit == nil or pUnit:IsDead()` 时移出活跃注册表。
+    - `Text/MPPack_Text.xml`：修正奢侈品收获提示中的采石场前置科技（砌砖）及区域下清泛滥平原提示补齐埃特曼安吉神庙。
+  - **自动铺铁路与海克斯传送交互（`modules/auto_railroad/`、`modules/haikesi/UI/Haikesi_Teleport.lua`）**：
+    - `MPPack_AutoRailroad.lua` / `_Pathfinder.lua` / `.xml`：修复 1UPT 堆叠判定（拦己方非宗教平民/支援单位防强制换位、放行非交战外国宗教/空中/间谍单位）；看门狗放宽至 4.0s 并记录超时延迟期望操作/落点，吸收联机高延迟迟到回包防误取消，同时在途窗口校验操作哈希拦截手动干预；为 `PHASE_TRAVEL_TO_START` 引入避障+防回访 A\* 与步数上限消除 `X ↔ C` 震荡，修复跨海登船/登陆 MP 估算与山脉隧道跳格；统一封装 `HasActiveRailroad` 并对沿途已掠夺铁路优先尝试 `REPAIR` 免费修复；支持首尾已有铁路自动跳过/提前完工；寻路与步耗区分 `SupportsBridges` 与高移速跨河（3 MP），并增加 `GetArea()` 跨大陆 O(1) 剪枝；CQUI 兜底按钮改优先挂载 `StandardActionsStack`；修复 ESC 退出选格不误清原版移动范围高亮与无 GS 规则集初始化状态。
+    - `Haikesi_Teleport.lua`：进入 `WB_SELECT_PLOT` 前先切 `SELECTION`，消除「自动铺铁路 → 海克斯传送」反向切换双重监听冲突。
+- **修改原因**：响应合入 `main` 前 3 个独立审核 Agent 的全面联机与边界审计报告，修复全部 High/Medium 及关键 Low 问题。
+- **联机影响**：有（同步修复了 Gameplay SQL/Lua 与纯 UI 联机高延迟/边界逻辑，保持 100% 确定性与联机防重载红线；联机需全员更新）。
+- **分支 / 提交**：`dev`
+
+## 2026-12-29 21:29 — 补齐二轮复审发现的自动铺铁路两项边界修复
+
+- **修改内容**：
+  - `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad.lua`：
+    - `GetActualStepMP` 在双端均为道路/铁路时改取 `math.max(fromCost, toCost)`，避免「普通道路 → 铁路」穿透返回 `0.25` MP。
+    - `OnUnitCommandStarted` 将 `task.expectCancelCmd` 消费判断提前到 `if m_IsIssuingOp` 之前，确保单机同步回包与联机异步回包均能准确归零而不吞掉后续手动取消指令。
+- **修改原因**：响应二轮独立合并复审报告，彻底消除剩余 1 项 Medium 与 1 项 Low 边界问题。
+- **联机影响**：无新增风险（纯 UI 局部逻辑修正）。
+- **分支 / 提交**：`feat/auto-railroad`
+
+## 2026-12-29 21:24 — 修复独立合并审核发现的自动铺铁路模块全部 13 项问题
+
+- **修改内容**：
+  - `MP_QoL_Pack/MP_QoL_Pack.modinfo`（Blocker）：移除 `<UpdateText id="MPPack_Text">` 中误插入的 4 个自动铺铁路文件（`.lua`、UI `.xml` 及重复文本），防止本地化数据库解析报错与后续文本加载中断。
+  - `MP_QoL_Pack/modules/perf/UnitPanel_MPPack_Perf.lua`（High / Low）：`OnAutoRailroadRefreshUnitPanel` 改为取当前选中单位并按原版签名调用 `Refresh(owner, unitId)`（兜底 `OnRefresh()`），确保启动/取消任务时按钮图标与进度即时刷新；非本地玩家回合下未运行态按钮自动置灰。
+  - `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad.lua`（High / Medium / Low）：
+    - 为看门狗 `TryCancelUnitQueue` 增加 `task.expectCancelCmd` 消费计数，防止联机异步回包 `UnitCommandStarted(CANCEL)` 被误判为手动取消；全部 `UnitManager.RequestOperation`/`RequestCommand` 包裹 `pcall` 确保 `m_IsIssuingOp` 绝不卡死。
+    - 修复复用 `Hex_Coloring_Great_People` 切选伟人时清掉伟人激活地块高亮的问题（失焦先清层 + 伟人保护）；进入 `WB_SELECT_PLOT` 前先切一次 `SELECTION` 避免与海克斯传送阵模式冲突；回合结束/切玩家/切单位改为 `ExitSelectionMode(true)` 防止界面卡死在选格模式。
+    - 修复 `GetActualStepMP` 要求双端均具未掠夺铁路才按 `0.25` MP 计费并校验 `IsRoutePillaged()`；仅当 `GameInfo.Route_ResourceCosts == nil` 时才回退硬编码 1 铁 + 1 煤，兼容免耗平衡 Mod；完善 `IsPlotBlockedByUnit` 拦截非商队外国单位、`OP_MOVE_TO_START` 偏离取消、延迟挂钩栈重排，以及 Toast 弹窗「关闭」按钮文案。
+  - `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad_Pathfinder.lua`（Medium）：`IsPlotValidForRailroad` 排除他国与城邦市中心（防穿城卡死），同步 `IsRoutePillaged()` 校验。
+  - `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad_Text.xml`（Low）：新增 `LOC_MPPACK_AUTORAIL_BTN_DISMISS`（「关闭 / Close」）。
+- **修改原因**：响应独立审核 Agent 对 `feat/auto-railroad` 的合并前复审报告，逐项修复 1 项 Blocker、2 项 High、6 项 Medium 与 4 项 Low 问题。
+- **联机影响**：无新增风险（消除联机看门狗误取消、回合结束选格残留及 `<UpdateText>` 报错隐患，保持 100% 纯 UI 架构）。
+- **分支 / 提交**：`feat/auto-railroad`
+
+## 2026-12-29 16:24 — 新增军事工程师批量自动铺设铁路功能（纯 UI 联机安全架构）
+
+- **修改内容**：
+  - 新增 `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad_Pathfinder.lua`：纯 Lua 确定性 A\* 最小移动力寻路模块（二叉最小堆 + `0.25 × 六角距离` 可采纳启发式 + 按地块 ID 稳定平局打破），综合地形、地貌、跨河惩罚与既有道路/铁路复用权重（类商路风格），严格排除水域、山脉/不可通行格、未探索迷雾与无通行权他国领土。
+  - 新增 `MP_QoL_Pack/modules/auto_railroad/MPPack_AutoRailroad.lua` / `.xml` / `_Text.xml`：
+    - 仅在解锁铁路（蒸汽动力）后于具备铺设铁路能力的军事工程师上显示按钮，与原版「铺设铁路」一同出现、解锁前隐藏。
+    - 实现两点区块选择模式（选起点 A → 悬停实时高亮预览最小移动力路线、新铺格数、铁煤消耗与预计回合数 → 左键选终点 B 确认；右键退回上一步/取消，ESC 安全退出），路线包含起点与终点闭区间并自动从离工程师较近一端开铺，沿途已有铁路自动跳过。
+    - 采用纯 UI 串行异步状态机调用官方联机同步操作（`BUILD_ROUTE` / `MOVE_TO` / `SKIP_TURN`），带递增 Token 的 0.2s 节流派发与 2.5s 防卡死看门狗；施工中途移动力不足进入下一格时自动 `SKIP_TURN` 免打扰，跨回合自动续铺；全部铺设完成（或资源不足/路径受阻暂停）后立即退出自动化并释放待机状态，由原版正常提醒需要移动；支持手动移动/指令自动取消与多工程师并行管理。
+    - 完整处理 `LocalPlayerTurnEnd` / `LocalPlayerChanged` / `UnitRemovedFromMap` 与 `OnShutdown` 清理（反注册全部事件、清空 `UILens` 与 `ExposedMembers.MPPack_AutoRailroad`、回收兜底控件），零空闲轮询。
+  - 修改 `MP_QoL_Pack/modules/perf/UnitPanel_MPPack_Perf.lua`：在 `GetUnitActionsTable` 末尾轻量注入「批量自动铺设铁路 / 取消自动铺设铁路」按钮至 `"BUILD"` 动作栏并紧邻原版 `UNITOPERATION_BUILD_ROUTE`（铺设铁路）按钮同框展示；通过单槽位回调与 `MPPack_AutoRailroad` 协同刷新，未启用本 Hook 时由 `MPPack_AutoRailroad` 自动降级挂载兜底按钮。
+  - 更新 `MP_QoL_Pack/MP_QoL_Pack.modinfo` 注册上述 4 个新文件（`<UpdateText>`、`<ImportFiles>`、`<AddUserInterfaces>`、`<Files>`）。
+- **修改原因**：解决中后期军事工程师逐格手动铺设铁路繁琐的痛点，实现规划两点后沿最小移动力路线全自动铺设、铺完自动回归待机提醒的体验。
+- **联机影响**：无（100% 纯 UI 模块，零 Gameplay 脚本、零数据库修改、零 `GameConfiguration`/`PlayerConfigurations` 写入，所有移动与铺路均通过原版官方 `UnitManager.RequestOperation` 同步队列执行；若对局中途读档/重载，本地内存中的待铺队列会清空且工程师恢复待机，已铺铁路不受影响）。
+- **分支 / 提交**：`feat/auto-railroad`
+
+## 2026-12-29 15:52 — 修复独立合并审核发现的吸血鬼与泛滥平原模块全部问题
+
+- **修改内容**：
+  - `MP_QoL_Pack/modules/vampire_qol/MPPack_Vampire_Charges.sql` / `_GP.lua`：由玩家级 `COLLECTION_PLAYER_UNITS` 改为单体单位级 `COLLECTION_OWNER` + 32 槽位一次性永久 `UnitAbilities`（杜绝跨吸血鬼串扰与同 ModifierId 去重风险）；新增 `MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED_PROP` 动态绑定解锁 `IMPROVEMENT_VAMPIRE_CASTLE` 的血色契约二阶晋升，防止一阶远古击杀提前给 0 劳吸血鬼发劳动力。
+  - `MP_QoL_Pack/modules/harvestable/MPPack_ClearDistrictFloodplains.sql` / `_GP.lua` / `_UI.lua`：同样改为单体单位级 16 槽位 `UnitAbilities`（`Amount = -1`），多劳建造者**先扣劳并严格校验 `chargesAfter < chargesBefore` 后才执行 `TerrainBuilder.SetFeatureType`**（彻底杜绝免费白嫖）；补全 `Building_ValidFeatures` 与 `BUILDING_GREAT_BATH` / `BUILDING_ETEMENANKI` 显式保护；补全服务端 `IsTurnActive()` 校验、UI 挂栈 `ReprocessAnchoring()`、移动力/切城/拆区/所有权事件与安全的 `OnShutdown` 回收。
+  - `MP_QoL_Pack/modules/builder_charges/UnitFlagManager_BuilderCharges.lua`：维护活跃吸血鬼注册表，场上无吸血鬼时 `O(1)` 返回避免战斗高频全图扫描；上限展示改用 `math.max(3, charges)` 防出现 `4/3`。
+  - `MP_QoL_Pack/modules/vampire_qol/MPPack_VampireStatus.xml` / `.lua` 与 `MPPack_Text.xml`：改用 `Anchor="R,B"` 静态偏移避免受 `UnitPanelSlide` 滑入动画错位，补充 `SystemUpdateUI`/`InterfaceModeChanged` 与 `UnitPanel` 隐藏跟随，补全二阶解锁前状态提示与 `math.max(3, charges)` 上限显示。
+  - 4 个 `*_Text.sql` 与 `MPPack_Harvest_Strategic.sql`：统一使用 `CASE WHEN TRIM(COALESCE(Text, '')) = ''` 防空串前导空格，补齐 `_EXPANSION1_DESCRIPTION` 兼容，并将古迹（`CIVIC_NATURAL_HISTORY`）与沉船（`CIVIC_CULTURAL_HERITAGE`）说明拆分到各自准确的人文条目。
+- **修改原因**：响应独立审核 Agent 对 `feat/vampire-qol-and-floodplains-clear` 的审核报告，逐项修复 3 项 Blocker/High、3 项 Medium 及 1 项 Low 级问题。
+- **联机影响**：有（进一步提升 Gameplay 扣劳/加劳确定性与防白嫖安全，消除跨单位污染与高频 UI 扫描；联机需全员更新）。
+- **分支 / 提交**：`feat/vampire-qol-and-floodplains-clear`
+
+## 2026-12-29 15:35 — 吸血鬼吸收计数显示、劳动力共享恢复机制、灌溉清除泛滥平原与科技树动态说明
+
+- **修改内容**：
+  - `MP_QoL_Pack/modules/builder_charges/UnitFlagManager_BuilderCharges.lua`：为 `UNIT_VAMPIRE` 常驻显示吸收附近死亡单位数（含 `0`），复用单位旗帜晋升数字角标并在旗帜悬浮提示追加鲜血汲取与剩余劳动力摘要；补充战斗/死亡/回合/切换玩家刷新事件与 `Unsubscribe()` 完整反注册。
+  - 新增 `MP_QoL_Pack/modules/vampire_qol/MPPack_VampireStatus.xml` / `.lua`：选中本地玩家吸血鬼时，紧贴右下角 `UnitPanel` 单位信息区显示「已吸收战力 / 剩余劳动力（含 0/3）/ 帝国共享恢复进度」，不覆盖 `UnitPanel.xml`，支持 `OnShutdown` 清理与 `LocalPlayerChanged`。
+  - 新增 `MP_QoL_Pack/modules/vampire_qol/MPPack_Vampire_Charges.sql`、`MPPack_Vampire_Charges_GP.lua`、`MPPack_Vampire_Text.sql`：默认开启的帝国共享吸血鬼劳动力恢复机制——全帝国共享进度，每在未掠夺己方/无主吸血鬼城堡累计驻守 10 回合（标准速度，按游戏速度缩放，每回合最多 +1）或吸血鬼累计击败 5 个单位，所有当前劳动力低于 3 点的吸血鬼同步恢复 +1 劳动力（单只封顶 3 点，不改原版城堡数量上限）；使用临时能力 + 一次性永久 Modifier 精准控上限且无秘密结社模式时自动跳过零报错；同步将规则说明幂等追加至吸血鬼城堡与吸血鬼说明文本。
+  - 修改 `MP_QoL_Pack/modules/harvestable/MPPack_Remove_Features.sql`：将泛滥平原（沙漠/草原/平原）清除前置科技提前至「灌溉（`TECH_IRRIGATION`）」，礁石保留「工程学（`TECH_ENGINEERING`）」，保持 `Features_XP2.ValidDistrictPlacement = 1`（建区域不自动清泛滥平原）。
+  - 新增 `MP_QoL_Pack/modules/harvestable/MPPack_ClearDistrictFloodplains.sql`、`_GP.lua`、`_UI.xml` / `.lua`（受建房开关 `EnableRemoveFeatures` 控制）：建造者站在己方带有非堤坝/非泛滥依赖奇观区域的泛滥平原上时，在 `UnitPanel` 动作栏显示原版风格「清除区域下的泛滥平原」按钮（未研发灌溉或无移动力时置灰并标红提示门槛），点击经 `PlayerOperations.EXECUTE_SCRIPT` 联机同步清除泛滥平原并消耗 1 点劳动力与剩余移动力。
+  - 新增 `MP_QoL_Pack/modules/harvestable/MPPack_Remove_Features_Text.sql`、`MPPack_Harvest_Luxury_Text.sql`、`MPPack_Harvest_Strategic_Text.sql` 并更新 `MPPack_Harvest_Luxury.sql` / `MPPack_Harvest_Strategic.sql`：通过 `.modinfo` 各自独立的 `criteria`（`EnableRemoveFeatures` / `EnableHarvestLuxury` / `EnableHarvestStrategic`），在科技树对应科技与「自然历史」人文说明中按开关动态显示中英文清除/收获说明，关闭对应开关时完全不显示。
+  - 更新 `MP_QoL_Pack/Text/MPPack_Text.xml` 与 `MP_QoL_Pack/MP_QoL_Pack.modinfo` 注册全部新增文件、本地化键与动作。
+- **修改原因**：优化吸血鬼结社信息可读性与误砍树永久掉劳体验；解决在泛滥平原上建区域后无法再清泛滥平原的痛点，并将泛滥平原清除门槛从工程学提前到更顺手的灌溉；同时在科技树中按开关清晰展示各项清除与收获能力。
+- **联机影响**：有（新增吸血鬼劳动力恢复与区域下清除泛滥平原 Gameplay 规则与数据库改动，严格遵循确定性锁步规范，无 `Game.GetLocalPlayer()` 依赖、单位按 ID 升序遍历、加载期即注册 `GameEvents`；联机需全员更新至同一版本整合包）。
+- **分支 / 提交**：`feat/vampire-qol-and-floodplains-clear`
+
 ## 2026-12-27 09:58 — 修复性能模块合并审核发现的 5 项边界与生命周期问题
 
 - **修改内容**：
@@ -13,6 +111,56 @@
 - **修改原因**：根据独立合并审核 Agent 报告修复功能边界、潜在乱码泄露、跨平台判空与热重载清理缺陷。
 - **联机影响**：无（进一步加固纯 UI 生命周期安全与跨平台兼容性，零同步状态写入）。
 - **分支 / 提交**：`feat/perf-optimization`
+
+## 2026-12-27 01:18 — 修复二轮独立复审发现的资料片 UI 回退链与生产面板延迟键名问题
+
+- **修改内容**：
+  - `MP_QoL_Pack/modules/bugfixes/ui/CityBannerManager_MPPack_Fix.lua`：改为按 `CityBannerManager_BarbarianClansMode.lua`（开启蛮族部落模式时）→ `_Expansion2` → `_Expansion1` → `CityBannerManager.lua` 顺序回退加载，防止跳过蛮族部落营地横幅逻辑。
+  - `MP_QoL_Pack/modules/bugfixes/ui/EspionageChooser_MPPack_Fix.lua`、`EspionageOverview_MPPack_Fix.lua`、`EspionagePopup_MPPack_Fix.lua`：统一改为 `_Expansion2` → `_Expansion1` → 基础脚本回退加载链，保留迭起兴衰/风云变幻扩展间谍界面功能。
+  - `MP_QoL_Pack/modules/perf/ProductionPanel_MPPack_Perf.lua`：修正 `LAZY_LIST_KEYS` 补齐原版 `GetData()` 真实键名（`DistrictItems`/`BuildingItems`/`UnitItems`/`ProjectItems`/`DistrictPurchases`/`BuildingPurchases`/`UnitPurchases`/`Buildings`），在 `ResolveStrayTokens` 中仅跳过条目 `ToolTip` 保持完整延迟求值；新增按 `listIM` 隔离的 `s_imGen` 代际校验防止复用实例时 `inst.Disabled` 串写旧 Tooltip；将 `OnShutdown` 提升为全局函数以支持更高 LoadOrder 的 Mod 链式调用。
+  - `MP_QoL_Pack/modules/perf/UnitPanel_MPPack_Perf.lua` 与 `MP_QoL_Pack/modules/bugfixes/ui/ChooseArtifact_MPPack_Fix.lua`：统一定义全局 `function OnShutdown()` 并注册至 `ContextPtr:SetShutdown(OnShutdown)`。
+  - `MP_QoL_Pack/modules/bugfixes/sql/MPPack_Bugfixes_Base.sql` 与 `Tokugawa.sql`：补充 `DynamicModifiers` 存在性守卫以兼容标准规则集。
+- **修改原因**：响应第二轮独立合并复审发现的 2 项严重问题（资料片/蛮族部落 UI 回退链）、2 项中等问题（生产面板延迟键名与实例代际串写）及 2 项防御性建议。
+- **联机影响**：无新增风险（纯 UI 兼容与 SQL 守卫加固，零联机红线触碰）。
+- **分支 / 提交**：`dev`
+
+## 2026-12-27 00:55 — 修复 dev 分支独立审核发现的性能优化与 Bug 修复模块问题
+
+- **修改内容**：
+  - `MP_QoL_Pack/modules/bugfixes/ui/DiplomacyActionView_SecretSocietyRow.lua`：修正文件名大小写以匹配原版 Ethiopia DLC（防止 Linux / 大小写敏感 macOS VFS 静默未覆盖），并同步更新 `.modinfo`。
+  - `MP_QoL_Pack/modules/bugfixes/ui/ChooseArtifact_MPPack_Fix.lua`：链式保存并调用原版 `OnShutdown`（防重载事件泄漏），并对 `Controls.Button2:GetText()` 增加空值兜底。
+  - `MP_QoL_Pack/modules/bugfixes/ui/CityBannerManager_MPPack_Fix.lua`：优先调用 `GetCityBanner(playerID, cityID):UpdateStats()` 局部刷新，保留全局 `UpdateStats` 作为兜底。
+  - `MP_QoL_Pack/modules/bugfixes/ui/EspionageChooser_MPPack_Fix.lua`：补齐间谍派遣界面的 5 级以上称号显示修复，覆盖全部 3 个间谍界面。
+  - `MP_QoL_Pack/modules/bugfixes/sql/MPPack_Bugfixes_Base.sql` / `XP2.sql` / `Tokugawa.sql`：
+    - 法国间谍修复 `UNIQUE_LEADER_SPIES_START_PROMOTED` 显式置 `Permanent = 0`，防止法国城市被占领后敌方永久继承间谍免费晋升。
+    - 德川家康修复改为自包含定义 `MPPACK_REQUIRES_PLAYER_HAS_FLIGHT` / `MPPACK_PLAYER_HAS_FLIGHT`，并将 `ModifierArguments` 更新与 `ModifierType` 变更做原子守卫，避免空 RequirementSet 或半迁移状态。
+    - 那烂陀清理补全 `DELETE FROM ModifierArguments`；高卢矿山删除 `GAUL_MINE_TOURISM` 增加 `Improvement_Tourism` 存在且系数生效守卫；`Theodora*`/`NzingaCivics`/`SuliemanCivics` 增加 `AiListTypes` 外键守卫。
+  - `MP_QoL_Pack/modules/perf/ProductionPanel_MPPack_Perf.lua`：未选中城市（`s_activeCityID == -1`）时标准单位 Tooltip 透传原版避免变空；增加 `s_inPopulateList` 与 `ResolveStrayTokens` 兜底彻底杜绝 `\1MPTT:N\2` 原始占位符泄露；`Button` 悬停补回 `UI.PlaySound("Main_Menu_Mouse_Over")`。
+  - `MP_QoL_Pack/modules/perf/UnitPanel_MPPack_Perf.lua`：`CanStartOperation` 非拦截路径清空残留状态、`AddActionToTable` 检查列表长度增量后再挂元信息、补回悬停音效并在切回非建造者单位时重置 `RecommendedActionButton` 回调。
+  - `MP_QoL_Pack/modules/perf/LoadSaveMenu_Shared.lua`：为 `Challenges.IsNullChallengeUuid` 增加空值兼容防护。
+  - `MP_QoL_Pack/MP_QoL_Pack.modinfo`、`Text/MPPack_Text.xml`、`modules/bugfixes/text/MPPack_Bugfixes_Text.xml`：调整 `MPPack_Perf_Panels_Import` `LoadOrder` 为 `490`（早于 `ReplaceUIScript` 的 `500`）；将纯 UI 文本 `LOC_MPPACK_CHOOSE_ARTIFACT_DIFF_ERA` 移至公共文本，并将 `MPPack_Bugfixes_Text` 改为 `EnableVanillaBugfixes_Gameplay` 以在启用 BBG 时自动让出。
+- **修改原因**：根据独立合并审核 Agent 对 `main...dev` 的全面审计报告，逐项消除全部 6 项严重问题、5 项中等问题及 2 项边界隐患。
+- **联机影响**：无新增风险（修复重载清理链与法国城市易手永久附着问题后联机稳定性进一步提升；联机需全员保持同一版本）。
+- **分支 / 提交**：`dev`
+
+## 2026-12-27 00:26 — 新增原版 Bug 修复模块（无争议 P0-P1 修复集，建房开关默认开启）
+
+- **修改内容**：
+  - 建房高级选项开关：在 `MP_QoL_Pack/Config/MPPack_LobbyConfig.sql` 与 `MP_QoL_Pack/Text/MPPack_Text.xml` 新增 `MPPACK_VANILLA_BUGFIXES`（「原版 Bug 修复（无争议 P0-P1 修复集）」，默认开启），并通过 `ActionCriteria` 在检测到 `BBG` 时自动让出玩法 SQL 修改以避免冲突。
+  - 纯 SQL 核心 Bug 修复（`MP_QoL_Pack/modules/bugfixes/sql/MPPack_Bugfixes_{Base,XP1,XP2,Tokugawa,Saladin}.sql`）：
+    - **P0 联机漏洞**：修复卫城与外交区（贴市中心）掠夺修复无限刷使者、日本电子厂（+4 文化）与机库/机场（+1 飞机槽位）掠夺修复无限叠加、那烂陀反复宗主+大佛寺无限白嫖科技、法国间谍切换城市重复获赠晋升。
+    - **P0 规则与判定错误**：修复战略空军政策对现代/原子能飞机无效、伊本·赫勒敦宜居度加成减半（2/4→4/8）、圣索菲亚给非宗教单位加次数、法西斯（+20→-15）与背刺紧急事件目标胜利奖励（+50→-50）厌战度符号写反、德川家康 6 格城市特色区域旅游判定（并排除非特色区域/奇观）、远程单位「炮台（Emplacement）」晋升不生效。
+    - **P1 规则、标签与 AI 拼写修复**：修复印尼吉塔迦宗教单位免费上下船泄露、丹下健三对新建区域失效与信仰相邻旅游减半、世界议会贸易政策 A 方向写反、拜占庭/网络战/法西斯缺空军/GDR/武僧标签、哥萨克/最辉煌时刻跨边界攻击、北条时宗远程海岸与「驻防（Garrison）」主客体地块写反、高卢矿山 200% 旅游双算、大将军/统帅 `CLASS_ALL_ERAS` 光环（武僧/尼杭/吸血鬼）、保护区缺 `CityStrengthModifier=2`、棉花堡对跑马场/街头狂欢节无效、箭雨/劫掠误作用于区域、反骑兵梯队缺骑射、骑射缺马厩/兵工厂/军校经验与马其顿皇家学院误给攻城经验、大工/大先知缺平民标签、战车/武僧缺马特洪峰高山训练、堤坝掠夺不回血与公共交通残留旧 Modifier、南马都尔排除世界奇观与努比亚金字塔飞行旅游、巴比伦 DLC 巨作产出、领事馆 `CityStatesOnly`、以及恩津加/自然学家/GS 科技胜利列表/萨拉丁议程等原版 AI 拼写与绑定错误。
+  - 纯 UI 修复与双语文本修正（`MP_QoL_Pack/modules/bugfixes/ui/` 与 `text/MPPack_Bugfixes_Text.xml`）：
+    - `CityBannerManager_MPPack_Fix.lua`（增量 `ReplaceUIScript`）：监听市民调配、地块归属、砍树/收获与改良变化即时刷新本地城市横幅，并在 `OnShutdown` 完整反注册。
+    - `diplomacyactionview_secretsocietyrow.lua`（仅秘密结社模式启用）：修复外交面板错查 `pSelectedPlayer:GetGovernors()` 导致的未知结社泄露并补全 `OnShutdown`。
+    - `ChooseArtifact_MPPack_Fix.lua`（增量 `ReplaceUIScript`）：跨时代考古文物第二选项增加红字时代提示并补全 `OnShutdown`。
+    - `EspionageOverview_MPPack_Fix.lua` / `EspionagePopup_MPPack_Fix.lua`（增量 `ReplaceUIScript`）：修复 4 级以上高阶间谍显示为“新兵”的问题。
+    - `MPPack_Bugfixes_Text.xml`：同步修正中英文事实描述错误（梵蒂冈 6 格范围、兵营反骑兵、圣科雷大学、沃林海军能力名等）。
+  - 更新 `MP_QoL_Pack/MP_QoL_Pack.modinfo` 注册全部新文件、`ActionCriteria` 与动作。
+- **修改原因**：系统修复《文明 6》原版无争议的 P0-P1 级联机漏洞、反向/失效规则、AI 拼写错误及界面显示问题；跳过有争议的平衡性或机制改动（如溢出锤、维克多间谍、蛮族增强等），并支持建房一键开关。
+- **联机影响**：有（开启开关时修改玩法数据库，所有语句均为确定性纯 SQL，零 Gameplay Lua、零 UI 配置写入与广播；联机需全员更新至同一版本整合包）。
+- **分支 / 提交**：`fix/vanilla-bug-fixes`
 
 ## 2026-12-26 23:28 — 新增跨平台性能优化模块（加载 SQL 索引、存读档缓存、工人/生产面板延迟提示）
 

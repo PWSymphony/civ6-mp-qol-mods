@@ -26,10 +26,10 @@
       <Text>可收获奢侈品资源</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_HARVEST_LUXURY_DESC" Language="en_US">
-      <Text>Allow Builders to harvest Luxury resources after researching their improvement technology (Irrigation for Plantations, Mining for Mines/Quarries, Animal Husbandry for Camps, Sailing for Sea resources).</Text>
+      <Text>Allow Builders to harvest Luxury resources after researching their improvement technology (Irrigation for Plantations, Mining for Mines, Masonry for Quarries, Animal Husbandry for Camps, Sailing for Sea resources).</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_HARVEST_LUXURY_DESC" Language="zh_Hans_CN">
-      <Text>允许工人收获奢侈品资源（需先研发对应改良科技：种植园类需灌溉、矿山/采石场类需采矿、营地类需畜牧业、海上类需航海术，且地块未建造改良）。</Text>
+      <Text>允许工人收获奢侈品资源（需先研发对应改良科技：种植园类需灌溉、矿山类需采矿、采石场类需砌砖、营地类需畜牧业、海上类需航海术，且地块未建造改良）。</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_HARVEST_STRATEGIC_NAME" Language="en_US">
       <Text>Harvestable Strategic &amp; Artifact Resources</Text>
@@ -50,10 +50,28 @@
       <Text>可移除特殊地貌（泛滥平原、礁石）</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_REMOVE_FEATURES_DESC" Language="en_US">
-      <Text>Allow Builders to remove Floodplains (Desert, Grassland, Plains) and Reefs upon researching Engineering.</Text>
+      <Text>Allow Builders to remove Floodplains (Desert, Grassland, Plains; including under non-Dam districts) upon researching Irrigation, and Reefs upon researching Engineering.</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_REMOVE_FEATURES_DESC" Language="zh_Hans_CN">
-      <Text>允许工人在研发「工程学」后移除泛滥平原（沙漠、草原、平原）与礁石。</Text>
+      <Text>允许工人在研发「灌溉」后移除泛滥平原（沙漠、草原、平原，包含非堤坝区域下的泛滥平原），并在研发「工程学」后移除礁石。</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VANILLA_BUGFIXES_NAME" Language="en_US">
+      <Text>Vanilla Bug Fixes (Non-Controversial P0-P1)</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VANILLA_BUGFIXES_NAME" Language="zh_Hans_CN">
+      <Text>原版 Bug 修复（无争议 P0-P1 修复集）</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VANILLA_BUGFIXES_DESC" Language="en_US">
+      <Text>Fixes verified non-controversial vanilla Civ VI exploits, broken modifiers, AI typos, and UI glitches (e.g., pillage-repair envoy/culture/air-slot loops, Nalanda infinite tech, France spy promotion loop, Fascism/Backstab war weariness sign bug, Strategic Air Force, Ibn Khaldun, Hagia Sophia, Emplacement/Garrison/Cossack/Hojo/Tokugawa, Pamukkale, Preserve defense, City Banner refresh, Secret Society leak, Spy rank display). Gameplay SQL automatically yields if BBG is active.</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VANILLA_BUGFIXES_DESC" Language="zh_Hans_CN">
+      <Text>修复原版无争议的 P0-P1 级联机漏洞、规则错误、AI 拼写错误与界面 Bug（如卫城/外交区/电子厂/机库机场掠夺修复刷取、那烂陀反复宗主刷科技、法间谍切城刷晋升、法西斯/背刺厌战度符号写反、战略空军、伊本·赫勒敦、圣索菲亚、炮台/驻防/哥萨克/北条/德川、棉花堡、保护区城防、城市横幅即时刷新、秘密结社外交泄露、高阶间谍称号错乱等）。若房间启用 BBG 将自动让出玩法库修改以避免冲突。</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_CHOOSE_ARTIFACT_DIFF_ERA" Language="en_US">
+      <Text>Warning: This artifact is from a different era ({1_EraName}).</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_CHOOSE_ARTIFACT_DIFF_ERA" Language="zh_Hans_CN">
+      <Text>注意：该文物属于不同时代（{1_EraName}）。</Text>
     </Replace>
 
     <!-- Multiplayer Quick Remap (Host Streamlined Edition) -->
@@ -140,6 +158,82 @@
     </Replace>
     <Replace Tag="LOC_MPPACK_REMAP_CHAT_SYNCING" Language="zh_Hans_CN">
       <Text>[一键跳水] 房主新图已就绪（地图种子：{1_MapSeed} / 游戏种子：{2_GameSeed}），正在自动同步全部玩家…</Text>
+    </Replace>
+
+    <!-- Vampire QoL: Flag Tooltip & UnitPanel Status Dock -->
+    <Replace Tag="LOC_MPPACK_VAMP_FLAG_TOOLTIP" Language="en_US">
+      <Text>Blood Drain: +{1_Stacks} [ICON_Strength]  |  Charges: {2_Charges}/{3_MaxCharges}</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_FLAG_TOOLTIP" Language="zh_Hans_CN">
+      <Text>鲜血汲取：+{1_Stacks} [ICON_Strength]  |  剩余劳动力：{2_Charges}/{3_MaxCharges}</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_PANEL_TITLE" Language="en_US">
+      <Text>SANGUINE PACT STATUS</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_PANEL_TITLE" Language="zh_Hans_CN">
+      <Text>吸血鬼状态</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_PANEL_STRENGTH" Language="en_US">
+      <Text>[ICON_Strength] Absorbed Strength: +{1_Stacks}</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_PANEL_STRENGTH" Language="zh_Hans_CN">
+      <Text>[ICON_Strength] 已吸收战力：+{1_Stacks}</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_PANEL_CHARGES" Language="en_US">
+      <Text>[ICON_Charges] Build Charges: {1_Charges} / {2_MaxCharges}</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_PANEL_CHARGES" Language="zh_Hans_CN">
+      <Text>[ICON_Charges] 剩余劳动力：{1_Charges} / {2_MaxCharges}</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_PANEL_PROGRESS" Language="en_US">
+      <Text>Shared Recovery: Castle {1_Turns}/{2_ReqTurns}T · Kills {3_Kills}/{4_ReqKills}</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_PANEL_PROGRESS" Language="zh_Hans_CN">
+      <Text>共享恢复：城堡 {1_Turns}/{2_ReqTurns} 回合 · 击杀 {3_Kills}/{4_ReqKills}</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_PANEL_PROGRESS_FULL" Language="en_US">
+      <Text>Shared Recovery (Full): Castle {1_Turns}/{2_ReqTurns}T · Kills {3_Kills}/{4_ReqKills}</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_PANEL_PROGRESS_FULL" Language="zh_Hans_CN">
+      <Text>共享恢复（已满）：城堡 {1_Turns}/{2_ReqTurns} 回合 · 击杀 {3_Kills}/{4_ReqKills}</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_PANEL_PROGRESS_LOCKED" Language="en_US">
+      <Text>Shared Recovery: Unlocks with Vampire Castle (Tier 2)</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_PANEL_PROGRESS_LOCKED" Language="zh_Hans_CN">
+      <Text>共享恢复：解锁吸血鬼城堡（二阶）后启用</Text>
+    </Replace>
+
+    <!-- Clear Floodplains Under Districts (Builder Action) -->
+    <Replace Tag="LOC_MPPACK_CLEAR_FP_BUTTON_TITLE" Language="en_US">
+      <Text>Clear Floodplains (Under District)</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_CLEAR_FP_BUTTON_TITLE" Language="zh_Hans_CN">
+      <Text>清除区域下的泛滥平原</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_CLEAR_FP_BUTTON_DESC" Language="en_US">
+      <Text>Spend 1 [ICON_Charges] Build Charge and remaining [ICON_Movement] Movement to remove Floodplains beneath this district (requires Irrigation; Dams, Great Bath, and Etemenanki are protected).</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_CLEAR_FP_BUTTON_DESC" Language="zh_Hans_CN">
+      <Text>消耗 1 点 [ICON_Charges] 劳动力与剩余 [ICON_Movement] 移动力，清除该区域下的泛滥平原（需研发「灌溉」；堤坝、大浴场与埃特曼安吉神庙受保护不可清除）。</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_CLEAR_FP_NEED_IRRIGATION" Language="en_US">
+      <Text>Requires Technology: Irrigation</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_CLEAR_FP_NEED_IRRIGATION" Language="zh_Hans_CN">
+      <Text>需要研发科技：灌溉</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_CLEAR_FP_NEED_CHARGES" Language="en_US">
+      <Text>Requires at least 1 Build Charge</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_CLEAR_FP_NEED_CHARGES" Language="zh_Hans_CN">
+      <Text>需要至少 1 点剩余劳动力</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_CLEAR_FP_NEED_MOVES" Language="en_US">
+      <Text>Requires remaining Movement</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_CLEAR_FP_NEED_MOVES" Language="zh_Hans_CN">
+      <Text>需要剩余移动力</Text>
     </Replace>
   </LocalizedText>
 </GameData>

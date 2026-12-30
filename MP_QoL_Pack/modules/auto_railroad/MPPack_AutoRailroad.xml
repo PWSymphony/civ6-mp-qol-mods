@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MPPack_AutoRailroad.xml — Auto Railroad Selection Banner, Timers, and Fallback UnitPanel Button -->
+<Context Name="MPPack_AutoRailroad">
+    <!-- Top Selection / Preview / Status Banner -->
+    <Grid ID="AutoRailroadBanner"
+          Anchor="C,T"
+          Offset="0,58"
+          Size="auto,auto"
+          MinSize="440,56"
+          AutoSizePadding="18,10"
+          Texture="Controls_ItemContainer"
+          SliceCorner="8,8"
+          SliceSize="1,1"
+          SliceTextureSize="16,16"
+          Color="14,22,34,235"
+          ConsumeMouse="1"
+          Hidden="1">
+        <Stack ID="BannerContentStack" Anchor="C,C" StackGrowth="Right" Padding="12">
+            <Stack ID="BannerTextStack" Anchor="L,C" StackGrowth="Down" Padding="3">
+                <Label ID="BannerTitle" Style="FontFlair14" ColorSet="ResScienceLabelCS" String="LOC_MPPACK_AUTORAIL_BANNER_TITLE"/>
+                <Label ID="BannerMessage" Style="FontNormal14" Color="238,242,248,255" WrapWidth="640"/>
+            </Stack>
+            <Stack ID="BannerButtonStack" Anchor="R,C" StackGrowth="Right" Padding="6">
+                <GridButton ID="BannerLocateButton"
+                            Size="74,28"
+                            Style="MainButton"
+                            String="LOC_MPPACK_AUTORAIL_BTN_LOCATE"
+                            Hidden="1"/>
+                <GridButton ID="BannerCancelButton"
+                            Size="74,28"
+                            Style="MainButton"
+                            String="LOC_MPPACK_AUTORAIL_BTN_CLOSE"/>
+            </Stack>
+        </Stack>
+    </Grid>
+
+    <!-- Fallback UnitPanel button (only mounted if UnitPanel hook is disabled by a panel overhaul mod) -->
+    <Grid ID="AutoRailroadFallbackGrid"
+          Anchor="R,B"
+          Size="auto,41"
+          AutoSizePadding="6,0"
+          Texture="SelectionPanel_ActionGroupSlot"
+          SliceCorner="5,19"
+          SliceSize="1,1"
+          SliceTextureSize="12,41"
+          ConsumeMouse="1"
+          Alpha="1"
+          Hidden="1">
+        <Button ID="AutoRailroadFallbackButton" Anchor="C,B" Size="44,53" Texture="UnitPanel_ActionButton">
+            <Image ID="AutoRailroadFallbackIcon" Anchor="C,C" Offset="0,-2" Size="38,38"
+                   Icon="ICON_UNITOPERATION_BUILD_ROUTE"/>
+        </Button>
+    </Grid>
+
+    <!-- Tokenized Async Timers (Hidden="0" ensures ForgeUI always ticks animations) -->
+    <!-- DispatchTimer: ~0.2s pacing between serialized operations / turn-start wakeups -->
+    <SlideAnim ID="DispatchTimer" Size="0,0" Start="0,0" End="0,0" Speed="5.0" Function="Root" Cycle="Once" Hidden="0" Stopped="1"/>
+    <!-- StepTimer: ~4.0s watchdog for in-flight MP network operations (tolerant of late-game jitter) -->
+    <SlideAnim ID="StepTimer" Size="0,0" Start="0,0" End="0,0" Speed="0.25" Function="Root" Cycle="Once" Hidden="0" Stopped="1"/>
+    <!-- ToastTimer: ~5.0s auto-dismiss for informational status banners -->
+    <SlideAnim ID="ToastTimer" Size="0,0" Start="0,0" End="0,0" Speed="0.2" Function="Root" Cycle="Once" Hidden="0" Stopped="1"/>
+</Context>
