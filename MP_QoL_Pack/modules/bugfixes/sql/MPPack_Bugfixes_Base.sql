@@ -49,72 +49,78 @@ WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_ACROPOLIS')
 
 INSERT OR IGNORE INTO TraitModifiers (TraitType, ModifierId)
 SELECT 'TRAIT_CIVILIZATION_DISTRICT_ACROPOLIS', 'MPPACK_ACROPOLIS_ENVOY_ATTACH'
-WHERE EXISTS (SELECT 1 FROM Traits WHERE TraitType = 'TRAIT_CIVILIZATION_DISTRICT_ACROPOLIS');
+WHERE EXISTS (SELECT 1 FROM Traits WHERE TraitType = 'TRAIT_CIVILIZATION_DISTRICT_ACROPOLIS')
+  AND EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_ACROPOLIS_ENVOY_ATTACH');
 
 -- ===========================================================================
 -- [P0-A2] Diplomatic Quarter adjacent to City Center pillage-repair infinite Envoy
--- Replace DistrictModifiers trigger with a City-level permanent RunOnce check:
--- City has Diplomatic Quarter AND City Center plot is adjacent to Diplomatic Quarter.
+-- Replace DistrictModifiers trigger with a player-owned permanent District
+-- attachment (Permanent=1) checking DISTRICT_DIPLOMATIC_QUARTER adjacent to
+-- ANY City Center (including another owned city's City Center). Because the
+-- outer MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER is Permanent=1 and the
+-- inner grant is RunOnce=1, Permanent=1, pillaging and repairing the district
+-- cannot re-trigger the Envoy grant.
 -- ===========================================================================
 DELETE FROM DistrictModifiers
 WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER'
   AND ModifierId = 'DIPLOMATIC_QUARTER_AWARD_ONE_INFLUENCE_TOKEN';
 
 INSERT OR IGNORE INTO Requirements (RequirementId, RequirementType)
-SELECT 'MPPACK_REQUIRES_CITY_HAS_DIPLO_QUARTER', 'REQUIREMENT_CITY_HAS_DISTRICT'
+SELECT 'MPPACK_REQUIRES_IS_DIPLO_QUARTER', 'REQUIREMENT_DISTRICT_TYPE_MATCHES'
 WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
 
 INSERT OR IGNORE INTO Requirements (RequirementId, RequirementType)
-SELECT 'MPPACK_REQUIRES_PLOT_ADJ_DIPLO_QUARTER', 'REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES'
+SELECT 'MPPACK_REQUIRES_PLOT_ADJ_CITY_CENTER', 'REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES'
 WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
 
 INSERT OR IGNORE INTO RequirementArguments (RequirementId, Name, Value)
-SELECT 'MPPACK_REQUIRES_CITY_HAS_DIPLO_QUARTER', 'DistrictType', 'DISTRICT_DIPLOMATIC_QUARTER'
-WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
+SELECT 'MPPACK_REQUIRES_IS_DIPLO_QUARTER', 'DistrictType', 'DISTRICT_DIPLOMATIC_QUARTER'
+WHERE EXISTS (SELECT 1 FROM Requirements WHERE RequirementId = 'MPPACK_REQUIRES_IS_DIPLO_QUARTER');
 
 INSERT OR IGNORE INTO RequirementArguments (RequirementId, Name, Value)
-SELECT 'MPPACK_REQUIRES_PLOT_ADJ_DIPLO_QUARTER', 'DistrictType', 'DISTRICT_DIPLOMATIC_QUARTER'
-WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
+SELECT 'MPPACK_REQUIRES_PLOT_ADJ_CITY_CENTER', 'DistrictType', 'DISTRICT_CITY_CENTER'
+WHERE EXISTS (SELECT 1 FROM Requirements WHERE RequirementId = 'MPPACK_REQUIRES_PLOT_ADJ_CITY_CENTER');
 
 INSERT OR IGNORE INTO RequirementSets (RequirementSetId, RequirementSetType)
-SELECT 'MPPACK_CITY_HAS_ADJ_DIPLO_QUARTER', 'REQUIREMENTSET_TEST_ALL'
+SELECT 'MPPACK_DIPLO_QUARTER_ADJ_CC', 'REQUIREMENTSET_TEST_ALL'
 WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
 
 INSERT OR IGNORE INTO RequirementSetRequirements (RequirementSetId, RequirementId)
-SELECT 'MPPACK_CITY_HAS_ADJ_DIPLO_QUARTER', 'MPPACK_REQUIRES_CITY_HAS_DIPLO_QUARTER'
-WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
+SELECT 'MPPACK_DIPLO_QUARTER_ADJ_CC', 'MPPACK_REQUIRES_IS_DIPLO_QUARTER'
+WHERE EXISTS (SELECT 1 FROM RequirementSets WHERE RequirementSetId = 'MPPACK_DIPLO_QUARTER_ADJ_CC');
 
 INSERT OR IGNORE INTO RequirementSetRequirements (RequirementSetId, RequirementId)
-SELECT 'MPPACK_CITY_HAS_ADJ_DIPLO_QUARTER', 'MPPACK_REQUIRES_PLOT_ADJ_DIPLO_QUARTER'
-WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
+SELECT 'MPPACK_DIPLO_QUARTER_ADJ_CC', 'MPPACK_REQUIRES_PLOT_ADJ_CITY_CENTER'
+WHERE EXISTS (SELECT 1 FROM RequirementSets WHERE RequirementSetId = 'MPPACK_DIPLO_QUARTER_ADJ_CC');
 
 INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType)
 SELECT 'MPPACK_DIPLO_QUARTER_ENVOY_GAME', 'MODIFIER_ALL_PLAYERS_ATTACH_MODIFIER'
-WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
+WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER')
+  AND EXISTS (SELECT 1 FROM DynamicModifiers WHERE ModifierType = 'MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER');
 
 INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, Permanent, SubjectRequirementSetId)
-SELECT 'MPPACK_DIPLO_QUARTER_ENVOY_CITY', 'MODIFIER_PLAYER_CITIES_ATTACH_MODIFIER', 1, 'MPPACK_CITY_HAS_ADJ_DIPLO_QUARTER'
-WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
+SELECT 'MPPACK_DIPLO_QUARTER_ENVOY_DISTRICT', 'MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER', 1, 'MPPACK_DIPLO_QUARTER_ADJ_CC'
+WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_DIPLO_QUARTER_ENVOY_GAME');
 
 INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent)
 SELECT 'MPPACK_DIPLO_QUARTER_GRANT_ENVOY', 'MODIFIER_PLAYER_GRANT_INFLUENCE_TOKEN', 1, 1
-WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
+WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_DIPLO_QUARTER_ENVOY_DISTRICT');
 
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
-SELECT 'MPPACK_DIPLO_QUARTER_ENVOY_GAME', 'ModifierId', 'MPPACK_DIPLO_QUARTER_ENVOY_CITY'
-WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
+SELECT 'MPPACK_DIPLO_QUARTER_ENVOY_GAME', 'ModifierId', 'MPPACK_DIPLO_QUARTER_ENVOY_DISTRICT'
+WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_DIPLO_QUARTER_ENVOY_DISTRICT');
 
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
-SELECT 'MPPACK_DIPLO_QUARTER_ENVOY_CITY', 'ModifierId', 'MPPACK_DIPLO_QUARTER_GRANT_ENVOY'
-WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
+SELECT 'MPPACK_DIPLO_QUARTER_ENVOY_DISTRICT', 'ModifierId', 'MPPACK_DIPLO_QUARTER_GRANT_ENVOY'
+WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_DIPLO_QUARTER_GRANT_ENVOY');
 
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
 SELECT 'MPPACK_DIPLO_QUARTER_GRANT_ENVOY', 'Amount', '1'
-WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
+WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_DIPLO_QUARTER_GRANT_ENVOY');
 
 INSERT OR IGNORE INTO GameModifiers (ModifierId)
 SELECT 'MPPACK_DIPLO_QUARTER_ENVOY_GAME'
-WHERE EXISTS (SELECT 1 FROM Districts WHERE DistrictType = 'DISTRICT_DIPLOMATIC_QUARTER');
+WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_DIPLO_QUARTER_ENVOY_GAME');
 
 -- ===========================================================================
 -- [P0-A3 & A4] Electronics Factory (+4 Culture) & Hangar/Airport (+1 Air Slot)
@@ -170,31 +176,63 @@ WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_NALANDA_MAHAVIH
 
 -- ===========================================================================
 -- [P0-A7] France Spy extra free promotion on changing cities
+-- Grant an inactive unit-scoped permanent UnitAbility (RunOnce=1, Permanent=1)
+-- to all French Spies (covers trained, purchased, AND Catherine's free Castles
+-- Spy), while preventing re-trigger on city transfer and preventing enemy
+-- inheritance when French cities are captured.
 -- ===========================================================================
-INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
-SELECT 'MPPACK_FRANCE_SPIES_START_PROMOTED_CITY', 'MODIFIER_CITY_TRAINED_UNITS_ADJUST_GRANT_EXPERIENCE', 'UNIT_IS_SPY'
+INSERT OR IGNORE INTO Types (Type, Kind)
+SELECT 'MPPACK_MODIFIER_SINGLE_UNIT_GRANT_EXPERIENCE', 'KIND_MODIFIER'
 WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'UNIQUE_LEADER_SPIES_START_PROMOTED')
-  AND EXISTS (SELECT 1 FROM RequirementSets WHERE RequirementSetId = 'UNIT_IS_SPY')
-  AND EXISTS (SELECT 1 FROM DynamicModifiers WHERE ModifierType = 'MODIFIER_CITY_TRAINED_UNITS_ADJUST_GRANT_EXPERIENCE');
+  AND EXISTS (SELECT 1 FROM DynamicModifiers WHERE ModifierType = 'MODIFIER_PLAYER_UNITS_GRANT_ABILITY');
+
+INSERT OR IGNORE INTO DynamicModifiers (ModifierType, CollectionType, EffectType)
+SELECT 'MPPACK_MODIFIER_SINGLE_UNIT_GRANT_EXPERIENCE', 'COLLECTION_OWNER', 'EFFECT_ADJUST_UNIT_GRANT_EXPERIENCE'
+WHERE EXISTS (SELECT 1 FROM Types WHERE Type = 'MPPACK_MODIFIER_SINGLE_UNIT_GRANT_EXPERIENCE');
+
+INSERT OR IGNORE INTO Types (Type, Kind)
+SELECT 'ABILITY_MPPACK_FRANCE_SPY_PROMO', 'KIND_ABILITY'
+WHERE EXISTS (SELECT 1 FROM DynamicModifiers WHERE ModifierType = 'MPPACK_MODIFIER_SINGLE_UNIT_GRANT_EXPERIENCE');
+
+INSERT OR IGNORE INTO TypeTags (Type, Tag)
+SELECT 'ABILITY_MPPACK_FRANCE_SPY_PROMO', Tag
+FROM TypeTags
+WHERE Type = 'UNIT_SPY'
+  AND EXISTS (SELECT 1 FROM Types WHERE Type = 'ABILITY_MPPACK_FRANCE_SPY_PROMO');
+
+INSERT OR IGNORE INTO UnitAbilities (UnitAbilityType, Name, Description, Inactive, ShowFloatTextWhenEarned)
+SELECT 'ABILITY_MPPACK_FRANCE_SPY_PROMO', NULL, NULL, 1, 0
+WHERE EXISTS (SELECT 1 FROM Types WHERE Type = 'ABILITY_MPPACK_FRANCE_SPY_PROMO');
+
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent)
+SELECT 'MPPACK_FRANCE_SPY_FREE_PROMO_ONCE', 'MPPACK_MODIFIER_SINGLE_UNIT_GRANT_EXPERIENCE', 1, 1
+WHERE EXISTS (SELECT 1 FROM UnitAbilities WHERE UnitAbilityType = 'ABILITY_MPPACK_FRANCE_SPY_PROMO');
 
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
-SELECT 'MPPACK_FRANCE_SPIES_START_PROMOTED_CITY', 'Amount', '-1'
-WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_FRANCE_SPIES_START_PROMOTED_CITY');
+SELECT 'MPPACK_FRANCE_SPY_FREE_PROMO_ONCE', 'Amount', '-1'
+WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_FRANCE_SPY_FREE_PROMO_ONCE');
+
+INSERT OR IGNORE INTO UnitAbilityModifiers (UnitAbilityType, ModifierId)
+SELECT 'ABILITY_MPPACK_FRANCE_SPY_PROMO', 'MPPACK_FRANCE_SPY_FREE_PROMO_ONCE'
+WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_FRANCE_SPY_FREE_PROMO_ONCE');
 
 UPDATE Modifiers
-SET ModifierType = 'MODIFIER_PLAYER_CITIES_ATTACH_MODIFIER',
-    Permanent = 0,
-    SubjectRequirementSetId = NULL
+SET ModifierType = 'MODIFIER_PLAYER_UNITS_GRANT_ABILITY',
+    Permanent = 1,
+    SubjectRequirementSetId = 'UNIT_IS_SPY'
 WHERE ModifierId = 'UNIQUE_LEADER_SPIES_START_PROMOTED'
-  AND EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_FRANCE_SPIES_START_PROMOTED_CITY');
+  AND EXISTS (SELECT 1 FROM UnitAbilities WHERE UnitAbilityType = 'ABILITY_MPPACK_FRANCE_SPY_PROMO')
+  AND EXISTS (SELECT 1 FROM RequirementSets WHERE RequirementSetId = 'UNIT_IS_SPY');
 
 DELETE FROM ModifierArguments
 WHERE ModifierId = 'UNIQUE_LEADER_SPIES_START_PROMOTED'
-  AND EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_FRANCE_SPIES_START_PROMOTED_CITY');
+  AND EXISTS (SELECT 1 FROM UnitAbilities WHERE UnitAbilityType = 'ABILITY_MPPACK_FRANCE_SPY_PROMO')
+  AND EXISTS (SELECT 1 FROM RequirementSets WHERE RequirementSetId = 'UNIT_IS_SPY');
 
 INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
-SELECT 'UNIQUE_LEADER_SPIES_START_PROMOTED', 'ModifierId', 'MPPACK_FRANCE_SPIES_START_PROMOTED_CITY'
-WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_FRANCE_SPIES_START_PROMOTED_CITY');
+SELECT 'UNIQUE_LEADER_SPIES_START_PROMOTED', 'AbilityType', 'ABILITY_MPPACK_FRANCE_SPY_PROMO'
+WHERE EXISTS (SELECT 1 FROM UnitAbilities WHERE UnitAbilityType = 'ABILITY_MPPACK_FRANCE_SPY_PROMO')
+  AND EXISTS (SELECT 1 FROM RequirementSets WHERE RequirementSetId = 'UNIT_IS_SPY');
 
 -- ===========================================================================
 -- [P1-A8] Indonesia (Gitarja) religious unit free embark leaking to other units
@@ -202,7 +240,8 @@ WHERE EXISTS (SELECT 1 FROM Modifiers WHERE ModifierId = 'MPPACK_FRANCE_SPIES_ST
 UPDATE Modifiers
 SET ModifierType = 'MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_SHORES',
     Permanent = 1
-WHERE ModifierId = 'GITARJA_RELIGIOUS_NO_EMBARK_DISEMBARK_COST';
+WHERE ModifierId = 'GITARJA_RELIGIOUS_NO_EMBARK_DISEMBARK_COST'
+  AND EXISTS (SELECT 1 FROM DynamicModifiers WHERE ModifierType = 'MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_SHORES');
 
 -- ===========================================================================
 -- [P0-B2] Ibn Khaldun Amenity bonus halved (+2%/+4% -> +4%/+8%)
@@ -222,19 +261,19 @@ WHERE Name = 'Amount'
 -- Restrict to Missionaries and Apostles as stated in the wonder description.
 -- ===========================================================================
 INSERT OR IGNORE INTO Requirements (RequirementId, RequirementType) VALUES
-('REQUIRES_UNIT_IS_MISSIONARY', 'REQUIREMENT_UNIT_TYPE_MATCHES'),
-('REQUIRES_UNIT_IS_APOSTLE',    'REQUIREMENT_UNIT_TYPE_MATCHES');
+('MPPACK_REQUIRES_UNIT_IS_MISSIONARY', 'REQUIREMENT_UNIT_TYPE_MATCHES'),
+('MPPACK_REQUIRES_UNIT_IS_APOSTLE',    'REQUIREMENT_UNIT_TYPE_MATCHES');
 
 INSERT OR IGNORE INTO RequirementArguments (RequirementId, Name, Value) VALUES
-('REQUIRES_UNIT_IS_MISSIONARY', 'UnitType', 'UNIT_MISSIONARY'),
-('REQUIRES_UNIT_IS_APOSTLE',    'UnitType', 'UNIT_APOSTLE');
+('MPPACK_REQUIRES_UNIT_IS_MISSIONARY', 'UnitType', 'UNIT_MISSIONARY'),
+('MPPACK_REQUIRES_UNIT_IS_APOSTLE',    'UnitType', 'UNIT_APOSTLE');
 
 INSERT OR IGNORE INTO RequirementSets (RequirementSetId, RequirementSetType) VALUES
 ('MPPACK_HAGIA_SOPHIA_UNITS', 'REQUIREMENTSET_TEST_ANY');
 
 INSERT OR IGNORE INTO RequirementSetRequirements (RequirementSetId, RequirementId) VALUES
-('MPPACK_HAGIA_SOPHIA_UNITS', 'REQUIRES_UNIT_IS_MISSIONARY'),
-('MPPACK_HAGIA_SOPHIA_UNITS', 'REQUIRES_UNIT_IS_APOSTLE');
+('MPPACK_HAGIA_SOPHIA_UNITS', 'MPPACK_REQUIRES_UNIT_IS_MISSIONARY'),
+('MPPACK_HAGIA_SOPHIA_UNITS', 'MPPACK_REQUIRES_UNIT_IS_APOSTLE');
 
 UPDATE Modifiers
 SET SubjectRequirementSetId = 'MPPACK_HAGIA_SOPHIA_UNITS'
@@ -439,10 +478,10 @@ WHERE DistrictType = 'DISTRICT_PRESERVE'
 -- [P1-B18] 'Arrow Storm' & 'Marauding' ('Urban Raider') erroneously working vs Districts
 -- ===========================================================================
 INSERT OR IGNORE INTO Requirements (RequirementId, RequirementType, Inverse) VALUES
-('OPPONENT_IS_NOT_DISTRICT', 'REQUIREMENT_OPPONENT_IS_DISTRICT', 1);
+('MPPACK_OPPONENT_IS_NOT_DISTRICT', 'REQUIREMENT_OPPONENT_IS_DISTRICT', 1);
 
 INSERT OR IGNORE INTO RequirementSetRequirements (RequirementSetId, RequirementId)
-SELECT RequirementSetId, 'OPPONENT_IS_NOT_DISTRICT'
+SELECT RequirementSetId, 'MPPACK_OPPONENT_IS_NOT_DISTRICT'
 FROM RequirementSets
 WHERE RequirementSetId IN ('ARROW_STORM_REQUIREMENTS', 'URBAN_RAIDER_REQUIREMENTS');
 
@@ -542,11 +581,24 @@ WHERE EXISTS (SELECT 1 FROM Improvements WHERE ImprovementType = 'IMPROVEMENT_PY
 
 -- ===========================================================================
 -- [P1-B25] Babylon DLC Great Works of Art wrong Tourism yield (should be 2)
+-- Matches the 3 Babylon Pack Great Artists (Behzad, Hasegawa Tohaku, Kandinsky)
+-- by GreatPersonIndividualType and GreatWorkType prefix.
 -- ===========================================================================
 UPDATE GreatWorks
 SET Tourism = 2
-WHERE GreatWorkObjectType IN ('GREATWORKOBJECT_LANDSCAPE', 'GREATWORKOBJECT_PORTRAIT')
-  AND Image LIKE 'ICON_GREATWORK_BABYLON%';
+WHERE GreatWorkObjectType IN ('GREATWORKOBJECT_LANDSCAPE', 'GREATWORKOBJECT_PORTRAIT', 'GREATWORKOBJECT_RELIGIOUS', 'GREATWORKOBJECT_SCULPTURE')
+  AND Tourism != 2
+  AND (
+      GreatPersonIndividualType IN (
+          'GREAT_PERSON_INDIVIDUAL_KAMAL_UD_DIN_BEHZAD',
+          'GREAT_PERSON_INDIVIDUAL_HASEGAWA_TOHAKU',
+          'GREAT_PERSON_INDIVIDUAL_WASSILY_KANDINSKY'
+      )
+      OR GreatWorkType LIKE 'GREATWORK_BEHZAD_%'
+      OR GreatWorkType LIKE 'GREATWORK_TOHAKU_%'
+      OR GreatWorkType LIKE 'GREATWORK_HASEGAWA_%'
+      OR GreatWorkType LIKE 'GREATWORK_KANDINSKY_%'
+  );
 
 -- ===========================================================================
 -- [P1-B29] Database typos, missing Types, and Consulate CityStatesOnly
@@ -586,15 +638,21 @@ WHERE ModifierId = 'SKYSCRAPERS_INDUSTRIALINFORMATION'
 -- ===========================================================================
 -- [P1-D1, D3, D5] Non-controversial AI typo & build-tag fixes (from Real Fixes)
 -- ===========================================================================
-UPDATE AiFavoredItems SET Item = 'CIVIC_NAVAL_TRADITION'     WHERE Item = 'CIVIC_NAVAL_TRADITIION';
-UPDATE AiFavoredItems SET Item = 'ALLIANCE_RESEARCH'         WHERE ListType = 'MatthiasAlliances' AND Item = 'ALLIANCE_SCIENTIFIC';
-UPDATE AiFavoredItems SET Item = 'CIVIC_CLASS_STRUGGLE'      WHERE ListType = 'TokugawaCivics'    AND Item = 'CIVIC_CLASS_STRUGLE';
-UPDATE AiFavoredItems SET Item = 'BUILDING_VENETIAN_ARSENAL' WHERE Item = 'BUILDING_VENTIAN_ARSENAL';
-UPDATE AiFavoredItems SET Item = 'CIVIC_DRAMA_POETRY'        WHERE Item = 'CIVIC_DRAMA_AND_POETRY';
+UPDATE OR IGNORE AiFavoredItems SET Item = 'CIVIC_NAVAL_TRADITION'     WHERE Item = 'CIVIC_NAVAL_TRADITIION';
+DELETE FROM AiFavoredItems WHERE Item = 'CIVIC_NAVAL_TRADITIION';
+UPDATE OR IGNORE AiFavoredItems SET Item = 'ALLIANCE_RESEARCH'         WHERE ListType = 'MatthiasAlliances' AND Item = 'ALLIANCE_SCIENTIFIC';
+DELETE FROM AiFavoredItems WHERE ListType = 'MatthiasAlliances' AND Item = 'ALLIANCE_SCIENTIFIC';
+UPDATE OR IGNORE AiFavoredItems SET Item = 'CIVIC_CLASS_STRUGGLE'      WHERE ListType = 'TokugawaCivics'    AND Item = 'CIVIC_CLASS_STRUGLE';
+DELETE FROM AiFavoredItems WHERE ListType = 'TokugawaCivics' AND Item = 'CIVIC_CLASS_STRUGLE';
+UPDATE OR IGNORE AiFavoredItems SET Item = 'BUILDING_VENETIAN_ARSENAL' WHERE Item = 'BUILDING_VENTIAN_ARSENAL';
+DELETE FROM AiFavoredItems WHERE Item = 'BUILDING_VENTIAN_ARSENAL';
+UPDATE OR IGNORE AiFavoredItems SET Item = 'CIVIC_DRAMA_POETRY'        WHERE Item = 'CIVIC_DRAMA_AND_POETRY';
+DELETE FROM AiFavoredItems WHERE Item = 'CIVIC_DRAMA_AND_POETRY';
 
-DELETE FROM AiFavoredItems WHERE ListType = 'BaseListTest' AND Item = 'CIVIC_IMPERIALISM';
-DELETE FROM AiLists        WHERE ListType = 'BaseListTest';
-DELETE FROM AiListTypes    WHERE ListType = 'BaseListTest';
+DELETE FROM Strategy_Priorities WHERE ListType = 'BaseListTest';
+DELETE FROM AiFavoredItems      WHERE ListType = 'BaseListTest';
+DELETE FROM AiLists             WHERE ListType = 'BaseListTest';
+DELETE FROM AiListTypes         WHERE ListType = 'BaseListTest';
 
 INSERT OR IGNORE INTO Strategy_Priorities (StrategyType, ListType)
 SELECT 'STRATEGY_MEDIEVAL_CHANGES', 'MedievalSettlements'
@@ -625,7 +683,11 @@ FROM Types WHERE Type = 'TRAIT_LEADER_THEODORA'
 
 UPDATE AiLists SET LeaderType = 'CULTURE_KILLS_TRAIT' WHERE LeaderType = 'TRAIT_AGENDA_WITH_SHIELD';
 
-UPDATE AiFavoredItems SET ListType = 'NzingaCivics'
+UPDATE OR IGNORE AiFavoredItems SET ListType = 'NzingaCivics'
+WHERE ListType = 'NzingaWonders'
+  AND Item IN ('CIVIC_DRAMA_POETRY', 'CIVIC_GUILDS')
+  AND EXISTS (SELECT 1 FROM AiListTypes WHERE ListType = 'NzingaCivics');
+DELETE FROM AiFavoredItems
 WHERE ListType = 'NzingaWonders'
   AND Item IN ('CIVIC_DRAMA_POETRY', 'CIVIC_GUILDS')
   AND EXISTS (SELECT 1 FROM AiListTypes WHERE ListType = 'NzingaCivics');

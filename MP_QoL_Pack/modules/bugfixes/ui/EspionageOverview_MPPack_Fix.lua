@@ -12,7 +12,7 @@ local MPPack_EspOverviewFiles = {
 };
 for _, file in ipairs(MPPack_EspOverviewFiles) do
 	include(file);
-	if Initialize ~= nil then
+	if GetSpyRankNameByLevel ~= nil or Initialize ~= nil then
 		break;
 	end
 end

@@ -36,6 +36,7 @@ local PHASE_LAYING          = "LAYING"
 local OP_NONE          = nil
 local OP_MOVE_TO_START = "MOVE_TO_START"
 local OP_BUILD_ROUTE   = "BUILD_ROUTE"
+local OP_REPAIR_ROUTE  = "REPAIR_ROUTE"
 local OP_MOVE_STEP     = "MOVE_STEP"
 
 local HOVER_POLL_INTERVAL = 3
@@ -48,7 +49,11 @@ local m_RailroadIndex         = -1
 local m_RailroadPrereqTechIdx = nil
 local m_RailroadUnitTypes     = {}  -- unitTypeIndex -> true
 local m_RailroadResourceCosts = {}  -- array of { index, amount, name, iconString }
+local m_RouteSupportsBridges  = {}  -- routeIndex -> boolean
+local m_MountainTunnelImpIdx  = -1
+local m_HarborDistrictIdx     = -1
 local m_BuildRouteOpHash      = nil
+local m_RepairOpHash          = nil
 local m_MoveToOpHash          = nil
 local m_SkipTurnOpHash        = nil
 local m_CancelCmdHash         = nil
@@ -195,9 +200,25 @@ local function BuildDatabaseCache()
         end
     end
 
+    -- Route bridge support, Mountain Tunnel & Harbor indices
+    m_RouteSupportsBridges = {}
+    if GameInfo.Routes then
+        for row in GameInfo.Routes() do
+            if row.Index ~= nil then
+                m_RouteSupportsBridges[row.Index] = (row.SupportsBridges == true or tonumber(row.SupportsBridges) == 1)
+            end
+        end
+    end
+    local tunnelRow = GameInfo.Improvements and GameInfo.Improvements["IMPROVEMENT_MOUNTAIN_TUNNEL"] or nil
+    m_MountainTunnelImpIdx = (tunnelRow ~= nil and tunnelRow.Index) or -1
+    local harborRow = GameInfo.Districts and GameInfo.Districts["DISTRICT_HARBOR"] or nil
+    m_HarborDistrictIdx = (harborRow ~= nil and harborRow.Index) or -1
+
     -- Operation / Command Hashes
     m_BuildRouteOpHash = (UnitOperationTypes and UnitOperationTypes.BUILD_ROUTE)
         or (GameInfo.UnitOperations and GameInfo.UnitOperations["UNITOPERATION_BUILD_ROUTE"] and GameInfo.UnitOperations["UNITOPERATION_BUILD_ROUTE"].Hash)
+    m_RepairOpHash = (UnitOperationTypes and UnitOperationTypes.REPAIR)
+        or (GameInfo.UnitOperations and GameInfo.UnitOperations["UNITOPERATION_REPAIR"] and GameInfo.UnitOperations["UNITOPERATION_REPAIR"].Hash)
     m_MoveToOpHash = (UnitOperationTypes and UnitOperationTypes.MOVE_TO)
         or (GameInfo.UnitOperations and GameInfo.UnitOperations["UNITOPERATION_MOVE_TO"] and GameInfo.UnitOperations["UNITOPERATION_MOVE_TO"].Hash)
     m_SkipTurnOpHash = (UnitOperationTypes and UnitOperationTypes.SKIP_TURN)
@@ -313,57 +334,6 @@ local function CheckRailroadResources(playerID, tilesToBuild)
     return ok, missingList, table.concat(summaryParts, "  ")
 end
 
--- Count remaining tiles still needing a Railroad in `task.route`
-local function GetTaskProgress(task)
-    if task == nil or task.route == nil then
-        return 0, 0, 0
-    end
-    local total = #task.route
-    local done = 0
-    local remainBuild = 0
-    for i = 1, total do
-        local pPlot = Map.GetPlotByIndex(task.route[i])
-        if pPlot ~= nil and pPlot:GetRouteType() == m_RailroadIndex then
-            done = done + 1
-        else
-            remainBuild = remainBuild + 1
-        end
-    end
-    return done, total, remainBuild
-end
-
--- Detect whether another unit on `pPlot` blocks `pUnit` from entering
-local function IsPlotBlockedByUnit(pPlot, pUnit, playerID)
-    if pPlot == nil or pUnit == nil or Units == nil or Units.GetUnitsInPlot == nil then
-        return false
-    end
-    local unitInfo = GameInfo.Units[pUnit:GetUnitType()]
-    local myFormation = unitInfo and unitInfo.FormationClass or nil
-
-    local unitsInPlot = Units.GetUnitsInPlot(pPlot)
-    if unitsInPlot == nil then
-        return false
-    end
-    for _, other in ipairs(unitsInPlot) do
-        if other ~= nil and other:GetID() ~= pUnit:GetID() then
-            local otherOwner = other:GetOwner()
-            local otherInfo = GameInfo.Units[other:GetUnitType()]
-            if otherOwner ~= playerID then
-                -- Any foreign unit except Traders (MakeTradeRoute) blocks ending movement on this tile
-                if not (otherInfo ~= nil and otherInfo.MakeTradeRoute == true) then
-                    return true
-                end
-            else
-                -- Own unit of same formation class (e.g. another Support unit / Military Engineer) cannot stack
-                if otherInfo ~= nil and myFormation ~= nil and otherInfo.FormationClass == myFormation then
-                    return true
-                end
-            end
-        end
-    end
-    return false
-end
-
 local function GetActivePlotRoute(pPlot)
     if pPlot == nil then
         return -1
@@ -378,13 +348,163 @@ local function GetActivePlotRoute(pPlot)
     return r
 end
 
+local function HasActiveRailroad(pPlot)
+    return m_RailroadIndex >= 0 and GetActivePlotRoute(pPlot) == m_RailroadIndex
+end
+
+local function IsPillagedRailroad(pPlot)
+    if pPlot == nil or m_RailroadIndex < 0 then
+        return false
+    end
+    return pPlot:GetRouteType() == m_RailroadIndex
+        and pPlot.IsRoutePillaged ~= nil
+        and pPlot:IsRoutePillaged()
+end
+
+local function IsMountainTunnelPlot(pPlot)
+    if pPlot == nil then return false end
+    if m_MountainTunnelImpIdx >= 0 and pPlot:GetImprovementType() == m_MountainTunnelImpIdx then
+        return true
+    end
+    if pPlot.IsMountain ~= nil and pPlot:IsMountain() then
+        return true
+    end
+    return false
+end
+
+local function IsEmbarkDisembarkFreePlot(pPlot)
+    if pPlot == nil then return false end
+    if pPlot.IsCity ~= nil and pPlot:IsCity() then
+        return true
+    end
+    if m_HarborDistrictIdx >= 0 and pPlot.GetDistrictType ~= nil then
+        local dIdx = pPlot:GetDistrictType()
+        if dIdx == m_HarborDistrictIdx then
+            return true
+        end
+        if dIdx ~= nil and dIdx >= 0 and GameInfo and GameInfo.DistrictReplaces and GameInfo.Districts then
+            local dRow = GameInfo.Districts[dIdx]
+            if dRow ~= nil then
+                for rep in GameInfo.DistrictReplaces() do
+                    if rep.CivUniqueDistrictType == dRow.DistrictType and rep.ReplacesDistrictType == "DISTRICT_HARBOR" then
+                        return true
+                    end
+                end
+            end
+        end
+    end
+    return false
+end
+
+-- Count remaining tiles still needing an active (unpillaged) Railroad in `task.route`
+local function GetTaskProgress(task)
+    if task == nil or task.route == nil then
+        return 0, 0, 0
+    end
+    local total = #task.route
+    local done = 0
+    local remainBuild = 0
+    for i = 1, total do
+        local pPlot = Map.GetPlotByIndex(task.route[i])
+        if HasActiveRailroad(pPlot) then
+            done = done + 1
+        else
+            remainBuild = remainBuild + 1
+        end
+    end
+    return done, total, remainBuild
+end
+
+local function HasRemainingWork(task, fromIdx)
+    if task == nil or task.route == nil then
+        return false
+    end
+    local startIdx = fromIdx or task.cursor or 1
+    for i = startIdx, #task.route do
+        local pid = task.route[i]
+        if pid ~= task.skipBuildPlot then
+            local pPlot = Map.GetPlotByIndex(pid)
+            if pPlot ~= nil and not HasActiveRailroad(pPlot) then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+local function IsNonCombatGroundFormation(formationClass)
+    return formationClass == "FORMATION_CLASS_SUPPORT" or formationClass == "FORMATION_CLASS_CIVILIAN"
+end
+
+-- Detect whether another unit on `pPlot` blocks `pUnit` from entering (Civ 6 1UPT rules)
+local function IsPlotBlockedByUnit(pPlot, pUnit, playerID)
+    if pPlot == nil or pUnit == nil or Units == nil or Units.GetUnitsInPlot == nil then
+        return false
+    end
+    local unitInfo = GameInfo.Units[pUnit:GetUnitType()]
+    local myFormation = unitInfo and unitInfo.FormationClass or nil
+    local pLocal = (Players ~= nil and playerID ~= nil and playerID >= 0) and Players[playerID] or nil
+    local pDiplo = (pLocal ~= nil and pLocal.GetDiplomacy ~= nil) and pLocal:GetDiplomacy() or nil
+
+    local unitsInPlot = Units.GetUnitsInPlot(pPlot)
+    if unitsInPlot == nil then
+        return false
+    end
+    for _, other in ipairs(unitsInPlot) do
+        if other ~= nil and other:GetID() ~= pUnit:GetID() then
+            local otherOwner = other:GetOwner()
+            local otherInfo = GameInfo.Units[other:GetUnitType()]
+            local isTrader = (otherInfo ~= nil and otherInfo.MakeTradeRoute == true)
+            local isSpy = (otherInfo ~= nil and otherInfo.Spy == true)
+            local otherFormation = otherInfo and otherInfo.FormationClass or nil
+            local isAir = (otherFormation == "FORMATION_CLASS_AIR")
+            local isReligious = (otherInfo ~= nil and (tonumber(otherInfo.ReligiousStrength) or 0) > 0)
+
+            -- Traders, Spies, and Air units never occupy the land non-combat stacking slot
+            if not isTrader and not isSpy and not isAir then
+                if otherOwner ~= playerID then
+                    -- Non-hostile foreign religious units occupy the separate religious layer
+                    local atWar = (pDiplo ~= nil and pDiplo.IsAtWarWith ~= nil and pDiplo:IsAtWarWith(otherOwner))
+                    if atWar or not isReligious then
+                        return true
+                    end
+                else
+                    -- Own non-religious Support + Civilian units share the same non-combat 1UPT slot
+                    if not isReligious and otherFormation ~= nil and myFormation ~= nil then
+                        if otherFormation == myFormation
+                            or (IsNonCombatGroundFormation(myFormation) and IsNonCombatGroundFormation(otherFormation))
+                        then
+                            return true
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return false
+end
+
 -- Compute approximate movement point cost for entering adjacent `nextPlot` from `curPlot`
 local function GetActualStepMP(curPlot, nextPlot, maxMoves)
     if curPlot == nil or nextPlot == nil then
         return 1
     end
+    local maxMP = tonumber(maxMoves) or 2
+
+    -- Embarkation / disembarkation outside City Center or Harbor consumes up to 3 MP / remaining MP
+    if curPlot.IsWater ~= nil and nextPlot.IsWater ~= nil and curPlot:IsWater() ~= nextPlot:IsWater() then
+        if not IsEmbarkDisembarkFreePlot(curPlot) and not IsEmbarkDisembarkFreePlot(nextPlot) then
+            return math.max(3, maxMP)
+        end
+        return 1
+    end
+
     local fromRoute = GetActivePlotRoute(curPlot)
     local toRoute = GetActivePlotRoute(nextPlot)
+    local isRiver = (curPlot.IsRiverCrossingToPlot ~= nil and curPlot:IsRiverCrossingToPlot(nextPlot))
+    local hasBridge = (fromRoute >= 0 and toRoute >= 0 and m_RouteSupportsBridges[fromRoute] == true and m_RouteSupportsBridges[toRoute] == true)
+    local riverMinMP = (maxMP >= 3) and 3 or maxMP
+
     if m_RailroadIndex >= 0 and fromRoute == m_RailroadIndex and toRoute == m_RailroadIndex then
         return 0.25
     end
@@ -393,7 +513,11 @@ local function GetActualStepMP(curPlot, nextPlot, maxMoves)
         local toRow = GameInfo.Routes and GameInfo.Routes[toRoute] or nil
         local fromCost = (fromRow ~= nil and tonumber(fromRow.MovementCost)) or 1
         local toCost = (toRow ~= nil and tonumber(toRow.MovementCost)) or 1
-        return math.max(fromCost, toCost)
+        local baseRouteCost = math.max(fromCost, toCost)
+        if isRiver and not hasBridge then
+            return math.max(baseRouteCost, riverMinMP)
+        end
+        return baseRouteCost
     end
     local tRow = GameInfo.Terrains and GameInfo.Terrains[nextPlot:GetTerrainType()] or nil
     local tCost = (tRow ~= nil and tonumber(tRow.MovementCost)) or 1
@@ -403,9 +527,8 @@ local function GetActualStepMP(curPlot, nextPlot, maxMoves)
         fCost = tonumber(GameInfo.Features[fIdx].MovementCost) or 0
     end
     local total = math.max(1, tCost + fCost)
-    if curPlot.IsRiverCrossingToPlot ~= nil and curPlot:IsRiverCrossingToPlot(nextPlot) then
-        -- River crossing without road/bridge requires remaining movement
-        return math.max(total, tonumber(maxMoves) or 2)
+    if isRiver then
+        return math.max(total, riverMinMP)
     end
     return total
 end
@@ -745,7 +868,7 @@ end
 -- ===========================================================================
 -- Plot Selection Mode (Start A -> End B)
 -- ===========================================================================
-ExitSelectionMode = function(restoreSelectionInterface)
+ExitSelectionMode = function(restoreSelectionInterface, preserveSelectLayer)
     StopHoverTracking()
     local wasSelecting = (m_SelectStage ~= STAGE_NONE)
     m_SelectStage = STAGE_NONE
@@ -756,8 +879,10 @@ ExitSelectionMode = function(restoreSelectionInterface)
     m_LastPreviewErr = nil
 
     if m_SelectLayerOn and m_SelectLensLayer ~= nil then
-        UILens.ClearLayerHexes(m_SelectLensLayer)
-        UILens.ToggleLayerOff(m_SelectLensLayer)
+        if not preserveSelectLayer then
+            UILens.ClearLayerHexes(m_SelectLensLayer)
+            UILens.ToggleLayerOff(m_SelectLensLayer)
+        end
         m_SelectLayerOn = false
     end
 
@@ -824,22 +949,47 @@ local function StartAutoRailroadTask(pUnit, path)
     end
 
     local curPlotId = pUnit:GetPlotId()
-    local phase = (curPlotId == route[1]) and PHASE_LAYING or PHASE_TRAVEL_TO_START
+
+    -- Skip leading tiles that already have an active unpillaged Railroad (e.g. City Center A -> City Center B)
+    local firstWorkCursor = nil
+    for i = 1, #route do
+        local pPlot = Map.GetPlotByIndex(route[i])
+        if pPlot ~= nil and not HasActiveRailroad(pPlot) then
+            firstWorkCursor = i
+            break
+        end
+    end
+    if firstWorkCursor == nil then
+        UI.PlaySound("Confirm_Tech")
+        ShowStatusToast(Locale.Lookup("LOC_MPPACK_AUTORAIL_COMPLETED"), unitID, true)
+        RefreshSelectedUnitHighlight()
+        RefreshUnitPanelUI()
+        return
+    end
+
+    local targetStartPlotId = route[firstWorkCursor]
+    local phase = (curPlotId == targetStartPlotId) and PHASE_LAYING or PHASE_TRAVEL_TO_START
 
     m_Tasks[unitID] = {
-        ownerID      = ownerID,
-        unitID       = unitID,
-        route        = route,
-        cursor       = 1,
-        phase        = phase,
-        pendingOp    = OP_NONE,
-        pendingPlot  = nil,
-        retryCount      = 0,
-        blockedTurns    = 0,
-        doneThisTurn    = false,
-        skippedTurn     = -1,
-        skipBuildPlot   = -1,
-        expectCancelCmd = 0,
+        ownerID            = ownerID,
+        unitID             = unitID,
+        route              = route,
+        cursor             = firstWorkCursor,
+        phase              = phase,
+        pendingOp          = OP_NONE,
+        pendingPlot        = nil,
+        lateExpectedOp     = nil,
+        lateExpectedOpHash = nil,
+        lateExpectedPlot   = nil,
+        retryCount         = 0,
+        blockedTurns       = 0,
+        doneThisTurn       = false,
+        skippedTurn        = -1,
+        skipBuildPlot      = -1,
+        expectCancelCmd    = 0,
+        travelVisited      = {},
+        lastTravelFromPlot = -1,
+        travelSteps        = 0,
     }
 
     UI.PlaySound("Confirm_Tech")
@@ -1001,6 +1151,19 @@ local function RequestBuildRailroad(pUnit)
     return ok
 end
 
+local function RequestRepairRailroad(pUnit)
+    if pUnit == nil or m_RepairOpHash == nil then
+        return false
+    end
+    if not UnitManager.CanStartOperation(pUnit, m_RepairOpHash, nil, false) then
+        return false
+    end
+    m_IsIssuingOp = true
+    local ok = pcall(UnitManager.RequestOperation, pUnit, m_RepairOpHash)
+    m_IsIssuingOp = false
+    return ok
+end
+
 local function RequestMoveStep(pUnit, targetPlot)
     if pUnit == nil or targetPlot == nil or m_MoveToOpHash == nil then
         return false
@@ -1081,18 +1244,30 @@ local function CancelTaskByUser(unitID, silent)
     ScheduleDispatch()
 end
 
--- Find next 1-hex plot when traveling from current position to task.route[1]
-local function GetNextApproachPlot(pUnit, targetPlotId)
+-- Find next 1-hex plot when traveling from current position to task.route[task.cursor]
+local function GetNextApproachPlot(pUnit, targetPlotId, task)
     local curPlotId = pUnit:GetPlotId()
     local pid = pUnit:GetOwner()
     if curPlotId == targetPlotId then
         return nil
     end
 
-    -- Prefer land A* path first
+    local visited = (task ~= nil) and task.travelVisited or nil
+    local lastFrom = (task ~= nil) and task.lastTravelFromPlot or -1
+
+    -- Pass 1: Land A* avoiding both blocking units AND previously visited travel plots (stops X <-> C ping-pong)
     local path = PF.FindRailroadPath(curPlotId, targetPlotId, pid, {
         railroadIndex = m_RailroadIndex,
         baseMoves = pUnit:GetMaxMoves() or 2,
+        avoidPlotFn = function(adjPlot, adjId)
+            if IsPlotBlockedByUnit(adjPlot, pUnit, pid) then
+                return true
+            end
+            if visited ~= nil and visited[adjId] == true then
+                return true
+            end
+            return false
+        end,
     })
     if path ~= nil and #path.plots >= 2 then
         local candidate = Map.GetPlotByIndex(path.plots[2])
@@ -1101,18 +1276,58 @@ local function GetNextApproachPlot(pUnit, targetPlotId)
         end
     end
 
-    -- Fallback to engine GetMoveToPath (handles stepping around friendly Support units or embarking)
+    -- Pass 2: Land A* avoiding only currently blocking units (skip immediate backtrack to lastFrom)
+    local path2 = PF.FindRailroadPath(curPlotId, targetPlotId, pid, {
+        railroadIndex = m_RailroadIndex,
+        baseMoves = pUnit:GetMaxMoves() or 2,
+        avoidPlotFn = function(adjPlot, adjId)
+            return IsPlotBlockedByUnit(adjPlot, pUnit, pid)
+        end,
+    })
+    if path2 ~= nil and #path2.plots >= 2 then
+        local candidate = Map.GetPlotByIndex(path2.plots[2])
+        if candidate ~= nil
+            and candidate:GetIndex() ~= lastFrom
+            and not IsPlotBlockedByUnit(candidate, pUnit, pid)
+        then
+            return candidate
+        end
+    end
+
+    -- Pass 3: Fallback to engine GetMoveToPath (handles embarking across water or mountain tunnels)
     if UnitManager.GetMoveToPath ~= nil then
         local movePlots = UnitManager.GetMoveToPath(pUnit, targetPlotId)
         if movePlots ~= nil and #movePlots >= 2 then
             local p2 = Map.GetPlotByIndex(movePlots[2])
-            if p2 ~= nil and not IsPlotBlockedByUnit(p2, pUnit, pid) then
+            if p2 ~= nil
+                and p2:GetIndex() ~= lastFrom
+                and not IsPlotBlockedByUnit(p2, pUnit, pid)
+            then
                 return p2
             end
         end
     end
 
     return nil
+end
+
+local function GetExpectedOpHash(pendingOp)
+    if pendingOp == OP_BUILD_ROUTE then
+        return m_BuildRouteOpHash
+    elseif pendingOp == OP_REPAIR_ROUTE then
+        return m_RepairOpHash
+    elseif pendingOp == OP_MOVE_STEP or pendingOp == OP_MOVE_TO_START then
+        return m_MoveToOpHash
+    end
+    return nil
+end
+
+local function ClearLateExpectation(task)
+    if task ~= nil then
+        task.lateExpectedOp = nil
+        task.lateExpectedOpHash = nil
+        task.lateExpectedPlot = nil
+    end
 end
 
 -- ===========================================================================
@@ -1129,6 +1344,7 @@ local function OnStepWatchdogTimeout(unitID)
         if task ~= nil then
             task.pendingOp = OP_NONE
             task.pendingPlot = nil
+            ClearLateExpectation(task)
         end
         ScheduleDispatch()
         return
@@ -1151,19 +1367,26 @@ local function OnStepWatchdogTimeout(unitID)
     local moves = tonumber(pUnit:GetMovesRemaining()) or 0
     local maxMoves = tonumber(pUnit:GetMaxMoves()) or 2
 
-    if op == OP_BUILD_ROUTE then
-        if curPlot ~= nil and curPlot:GetRouteType() == m_RailroadIndex then
-            -- Build succeeded (event just arrived late or missed)
+    if op == OP_BUILD_ROUTE or op == OP_REPAIR_ROUTE then
+        if HasActiveRailroad(curPlot) then
+            -- Build/repair succeeded (event just arrived late or missed)
+            ClearLateExpectation(task)
             task.retryCount = 0
             task.blockedTurns = 0
             ScheduleDispatch()
             return
         end
-        -- Check resource shortage first
-        local hasRes, missingList = CheckRailroadResources(m_LocalPlayerID, 1)
-        if not hasRes then
-            FinishTask(unitID, Locale.Lookup("LOC_MPPACK_AUTORAIL_PAUSED_NO_RESOURCES", table.concat(missingList, ", ")), false)
-            return
+        -- Record late expectation so a delayed MP host echo (>4s jitter) won't be misclassified as user cancel
+        task.lateExpectedOp = op
+        task.lateExpectedOpHash = GetExpectedOpHash(op)
+        task.lateExpectedPlot = expectedPlot
+
+        if op == OP_BUILD_ROUTE then
+            local hasRes, missingList = CheckRailroadResources(m_LocalPlayerID, 1)
+            if not hasRes then
+                FinishTask(unitID, Locale.Lookup("LOC_MPPACK_AUTORAIL_PAUSED_NO_RESOURCES", table.concat(missingList, ", ")), false)
+                return
+            end
         end
         if moves <= 0 then
             task.doneThisTurn = true
@@ -1175,8 +1398,8 @@ local function OnStepWatchdogTimeout(unitID)
             ScheduleDispatch()
             return
         end
-        -- Unbuildable special tile: mark this tile skipped so StepUnitTask moves on to route[cursor + 1]
-        if task.cursor >= #task.route then
+        -- Unbuildable/unrepairable special tile: mark skipped and advance
+        if task.cursor >= #task.route or not HasRemainingWork(task, task.cursor + 1) then
             FinishTask(unitID, Locale.Lookup("LOC_MPPACK_AUTORAIL_COMPLETED"), false)
         else
             task.retryCount = 0
@@ -1188,17 +1411,25 @@ local function OnStepWatchdogTimeout(unitID)
 
     if op == OP_MOVE_STEP or op == OP_MOVE_TO_START then
         if expectedPlot ~= nil and curPlotId == expectedPlot then
+            ClearLateExpectation(task)
             task.retryCount = 0
             task.blockedTurns = 0
             if op == OP_MOVE_STEP and task.route[task.cursor + 1] == curPlotId then
                 task.cursor = task.cursor + 1
-            elseif op == OP_MOVE_TO_START and curPlotId == task.route[1] then
+            elseif op == OP_MOVE_TO_START and curPlotId == task.route[task.cursor] then
                 task.phase = PHASE_LAYING
-                task.cursor = 1
+                task.travelVisited = {}
+                task.lastTravelFromPlot = -1
+                task.travelSteps = 0
             end
             ScheduleDispatch()
             return
         end
+        -- Record late expectation in case MP host echo for MOVE_TO arrives shortly after watchdog
+        task.lateExpectedOp = op
+        task.lateExpectedOpHash = m_MoveToOpHash
+        task.lateExpectedPlot = expectedPlot
+
         -- Unit did not enter expectedPlot (e.g. ZOC, higher movement cost, or obstacle)
         TryCancelUnitQueue(pUnit, task)
         if moves <= 0 then
@@ -1241,12 +1472,8 @@ local function StepUnitTask(task)
         return false
     end
 
-    -- Check immediate completion even if moves just dropped to 0 on the final tile
-    if task.phase == PHASE_LAYING
-        and task.cursor >= #task.route
-        and curPlotId == task.route[#task.route]
-        and curPlot:GetRouteType() == m_RailroadIndex
-    then
+    -- Check immediate completion even if moves just dropped to 0 on the final needed tile
+    if task.phase == PHASE_LAYING and not HasRemainingWork(task, task.cursor) then
         FinishTask(unitID, Locale.Lookup("LOC_MPPACK_AUTORAIL_COMPLETED"), false)
         return false
     end
@@ -1259,15 +1486,28 @@ local function StepUnitTask(task)
     end
 
     -- -----------------------------------------------------------------------
-    -- Phase 1: Travel to start endpoint route[1] without building
+    -- Phase 1: Travel to first unbuilt route plot task.route[task.cursor]
     -- -----------------------------------------------------------------------
     if task.phase == PHASE_TRAVEL_TO_START then
-        if curPlotId == task.route[1] then
+        local targetPlotId = task.route[task.cursor]
+        if curPlotId == targetPlotId then
             task.phase = PHASE_LAYING
-            task.cursor = 1
             task.blockedTurns = 0
+            task.travelVisited = {}
+            task.lastTravelFromPlot = -1
+            task.travelSteps = 0
         else
-            local nextPlot = GetNextApproachPlot(pUnit, task.route[1])
+            local targetPlot = Map.GetPlotByIndex(targetPlotId)
+            local maxTravelSteps = 60
+            if targetPlot ~= nil then
+                maxTravelSteps = math.max(20, Map.GetPlotDistance(curPlot:GetX(), curPlot:GetY(), targetPlot:GetX(), targetPlot:GetY()) * 3 + 12)
+            end
+            if (task.travelSteps or 0) >= maxTravelSteps then
+                FinishTask(unitID, Locale.Lookup("LOC_MPPACK_AUTORAIL_PAUSED_BLOCKED"), false)
+                return false
+            end
+
+            local nextPlot = GetNextApproachPlot(pUnit, targetPlotId, task)
             if nextPlot == nil then
                 task.blockedTurns = task.blockedTurns + 1
                 if task.blockedTurns >= MAX_BLOCKED_TURNS then
@@ -1283,6 +1523,12 @@ local function StepUnitTask(task)
                 RequestSkipTurn(pUnit, task)
                 return false
             end
+
+            ClearLateExpectation(task)
+            task.travelVisited = task.travelVisited or {}
+            task.travelVisited[curPlotId] = true
+            task.lastTravelFromPlot = curPlotId
+            task.travelSteps = (task.travelSteps or 0) + 1
 
             m_InFlightUnitID = unitID
             task.pendingOp = OP_MOVE_TO_START
@@ -1326,38 +1572,61 @@ local function StepUnitTask(task)
         end
     end
 
-    -- Step 2a: Build Railroad on current tile if not already present (and not marked unbuildable)
-    if curPlot:GetRouteType() ~= m_RailroadIndex and task.skipBuildPlot ~= curPlotId then
-        local hasRes, missingList = CheckRailroadResources(m_LocalPlayerID, 1)
-        if not hasRes then
-            FinishTask(unitID, Locale.Lookup("LOC_MPPACK_AUTORAIL_PAUSED_NO_RESOURCES", table.concat(missingList, ", ")), false)
-            return false
-        end
-
-        m_InFlightUnitID = unitID
-        task.pendingOp = OP_BUILD_ROUTE
-        task.pendingPlot = curPlotId
-        if RequestBuildRailroad(pUnit) then
-            if m_InFlightUnitID == unitID and task.pendingOp == OP_BUILD_ROUTE then
-                StartStepTimer(function() OnStepWatchdogTimeout(unitID) end)
+    -- Step 2a: Repair pillaged Railroad (free) or Build new Railroad on current tile
+    if not HasActiveRailroad(curPlot) and task.skipBuildPlot ~= curPlotId then
+        if IsPillagedRailroad(curPlot) then
+            ClearLateExpectation(task)
+            m_InFlightUnitID = unitID
+            task.pendingOp = OP_REPAIR_ROUTE
+            task.pendingPlot = curPlotId
+            if RequestRepairRailroad(pUnit) then
+                if m_InFlightUnitID == unitID and task.pendingOp == OP_REPAIR_ROUTE then
+                    StartStepTimer(function() OnStepWatchdogTimeout(unitID) end)
+                end
+                return true
             end
-            return true
-        end
-        m_InFlightUnitID = nil
-        task.pendingOp = OP_NONE
-        task.pendingPlot = nil
+            m_InFlightUnitID = nil
+            task.pendingOp = OP_NONE
+            task.pendingPlot = nil
 
-        -- Could not start BUILD_ROUTE even with moves > 0 & resources OK:
-        -- If at full MP, treat this tile as unbuildable (e.g. special district) and continue;
-        -- if partial MP, wait for next turn.
-        if moves < maxMoves then
-            RequestSkipTurn(pUnit, task)
-            return false
+            if moves < maxMoves then
+                RequestSkipTurn(pUnit, task)
+                return false
+            end
+            task.skipBuildPlot = curPlotId
+        else
+            local hasRes, missingList = CheckRailroadResources(m_LocalPlayerID, 1)
+            if not hasRes then
+                FinishTask(unitID, Locale.Lookup("LOC_MPPACK_AUTORAIL_PAUSED_NO_RESOURCES", table.concat(missingList, ", ")), false)
+                return false
+            end
+
+            ClearLateExpectation(task)
+            m_InFlightUnitID = unitID
+            task.pendingOp = OP_BUILD_ROUTE
+            task.pendingPlot = curPlotId
+            if RequestBuildRailroad(pUnit) then
+                if m_InFlightUnitID == unitID and task.pendingOp == OP_BUILD_ROUTE then
+                    StartStepTimer(function() OnStepWatchdogTimeout(unitID) end)
+                end
+                return true
+            end
+            m_InFlightUnitID = nil
+            task.pendingOp = OP_NONE
+            task.pendingPlot = nil
+
+            -- Could not start BUILD_ROUTE even with moves > 0 & resources OK:
+            -- If at full MP, mark this tile unbuildable and continue; if partial MP, wait for next turn.
+            if moves < maxMoves then
+                RequestSkipTurn(pUnit, task)
+                return false
+            end
+            task.skipBuildPlot = curPlotId
         end
     end
 
-    -- Step 2b: Check completion (final endpoint B now has Railroad!)
-    if task.cursor >= #task.route then
+    -- Step 2b: Check completion (all remaining tiles on the route already have active Railroads!)
+    if task.cursor >= #task.route or not HasRemainingWork(task, task.cursor + 1) then
         -- Do NOT call SKIP_TURN: unit immediately returns to native idle state
         -- so the game alerts "Unit Needs Orders" if MP remains now or next turn!
         FinishTask(unitID, Locale.Lookup("LOC_MPPACK_AUTORAIL_COMPLETED"), false)
@@ -1369,7 +1638,7 @@ local function StepUnitTask(task)
     local nextPlot = Map.GetPlotByIndex(nextPlotId)
     local pVis = (PlayersVisibility ~= nil and m_LocalPlayerID >= 0) and PlayersVisibility[m_LocalPlayerID] or nil
 
-    -- If borders closed or terrain became impassable mid-route, try dynamic reroute to final endpoint
+    -- If borders closed or terrain became impassable mid-route, try dynamic reroute to final needed plot
     if not PF.IsPlotValidForRailroad(nextPlot, m_LocalPlayerID, pVis) then
         local finalPlotId = task.route[#task.route]
         local newPath = PF.FindRailroadPath(curPlotId, finalPlotId, m_LocalPlayerID, {
@@ -1411,6 +1680,7 @@ local function StepUnitTask(task)
         return false
     end
 
+    ClearLateExpectation(task)
     m_InFlightUnitID = unitID
     task.pendingOp = OP_MOVE_STEP
     task.pendingPlot = nextPlotId
@@ -1498,7 +1768,7 @@ local function CheckInFlightBuildComplete(unitID)
         return
     end
     local task = m_Tasks[unitID]
-    if task == nil or task.pendingOp ~= OP_BUILD_ROUTE then
+    if task == nil or (task.pendingOp ~= OP_BUILD_ROUTE and task.pendingOp ~= OP_REPAIR_ROUTE) then
         return
     end
     local pUnit = GetLocalUnit(unitID)
@@ -1508,11 +1778,12 @@ local function CheckInFlightBuildComplete(unitID)
         return
     end
     local curPlot = Map.GetPlotByIndex(pUnit:GetPlotId())
-    if curPlot ~= nil and curPlot:GetRouteType() == m_RailroadIndex then
+    if HasActiveRailroad(curPlot) then
         CancelStepTimer()
         m_InFlightUnitID = nil
         task.pendingOp = OP_NONE
         task.pendingPlot = nil
+        ClearLateExpectation(task)
         task.retryCount = 0
         task.blockedTurns = 0
         RefreshSelectedUnitHighlight()
@@ -1541,6 +1812,7 @@ local function OnUnitMoveComplete(playerID, unitID, x, y)
         local expected = task.pendingPlot
         task.pendingOp = OP_NONE
         task.pendingPlot = nil
+        ClearLateExpectation(task)
         task.retryCount = 0
         task.blockedTurns = 0
 
@@ -1553,23 +1825,54 @@ local function OnUnitMoveComplete(playerID, unitID, x, y)
                 return
             end
         elseif op == OP_MOVE_TO_START then
-            if newPlotId == task.route[1] then
+            if newPlotId == task.route[task.cursor] then
                 task.phase = PHASE_LAYING
-                task.cursor = 1
+                task.travelVisited = {}
+                task.lastTravelFromPlot = -1
+                task.travelSteps = 0
             elseif expected ~= nil and newPlotId ~= expected then
-                ClearTask(unitID)
-                ScheduleDispatch()
-                return
+                -- Allow Mountain Tunnel traversal (entering tunnel entrance lands on tunnel exit)
+                local expPlot = Map.GetPlotByIndex(expected)
+                if not IsMountainTunnelPlot(expPlot) then
+                    ClearTask(unitID)
+                    ScheduleDispatch()
+                    return
+                end
             end
         end
 
         RefreshSelectedUnitHighlight()
         RefreshUnitPanelUI()
         ScheduleDispatch()
-    else
-        -- Manual player movement while task was idle/waiting: cancel automation cleanly
-        CancelTaskByUser(unitID, true)
+        return
     end
+
+    -- Late MP host echo arriving after watchdog timeout: absorb gracefully instead of cancelling
+    if task.lateExpectedOp == OP_MOVE_STEP or task.lateExpectedOp == OP_MOVE_TO_START then
+        local lateOp = task.lateExpectedOp
+        local lateExpected = task.lateExpectedPlot
+        local expPlot = (lateExpected ~= nil) and Map.GetPlotByIndex(lateExpected) or nil
+        if lateExpected ~= nil and (newPlotId == lateExpected or (lateOp == OP_MOVE_TO_START and IsMountainTunnelPlot(expPlot))) then
+            ClearLateExpectation(task)
+            task.retryCount = 0
+            task.blockedTurns = 0
+            if lateOp == OP_MOVE_STEP and newPlotId == task.route[task.cursor + 1] then
+                task.cursor = task.cursor + 1
+            elseif lateOp == OP_MOVE_TO_START and newPlotId == task.route[task.cursor] then
+                task.phase = PHASE_LAYING
+                task.travelVisited = {}
+                task.lastTravelFromPlot = -1
+                task.travelSteps = 0
+            end
+            RefreshSelectedUnitHighlight()
+            RefreshUnitPanelUI()
+            ScheduleDispatch()
+            return
+        end
+    end
+
+    -- Manual player movement while task was idle/waiting: cancel automation cleanly
+    CancelTaskByUser(unitID, true)
 end
 
 local function OnRouteAddedToMap(plotX, plotY, routeType)
@@ -1577,7 +1880,7 @@ local function OnRouteAddedToMap(plotX, plotY, routeType)
         return
     end
     local task = m_Tasks[m_InFlightUnitID]
-    if task == nil or task.pendingOp ~= OP_BUILD_ROUTE then
+    if task == nil or (task.pendingOp ~= OP_BUILD_ROUTE and task.pendingOp ~= OP_REPAIR_ROUTE) then
         return
     end
     local pPlot = Map.GetPlot(plotX, plotY)
@@ -1631,8 +1934,22 @@ local function OnUnitOperationStarted(playerID, unitID, hOperation)
     if task == nil then
         return
     end
-    -- Ignore our own in-flight operations and our SKIP_TURN
+    -- Allow our own in-flight operation echo, but cancel if user manually started a different operation
     if m_InFlightUnitID == unitID then
+        local expectedHash = GetExpectedOpHash(task.pendingOp)
+        if hOperation == expectedHash or (hOperation == m_SkipTurnOpHash and task.doneThisTurn) then
+            return
+        end
+        CancelTaskByUser(unitID, true)
+        return
+    end
+    -- Absorb delayed MP host echo of an operation that previously hit the watchdog timeout
+    if task.lateExpectedOpHash ~= nil and hOperation == task.lateExpectedOpHash then
+        task.lateExpectedOpHash = nil
+        if task.lateExpectedOp == OP_BUILD_ROUTE or task.lateExpectedOp == OP_REPAIR_ROUTE then
+            ClearLateExpectation(task)
+            ScheduleDispatch()
+        end
         return
     end
     if hOperation == m_SkipTurnOpHash and task.doneThisTurn then
@@ -1693,7 +2010,10 @@ end
 
 local function OnInterfaceModeChanged(oldMode, newMode)
     if m_SelectStage ~= STAGE_NONE and newMode ~= InterfaceModeTypes.WB_SELECT_PLOT then
-        ExitSelectionMode(false)
+        -- When returning to SELECTION with a unit selected, SelectedUnit.lua may have already
+        -- painted Hex_Coloring_Movement; avoid wiping its freshly restored movement highlight.
+        local keepLayer = (newMode == InterfaceModeTypes.SELECTION and UI.GetHeadSelectedUnit() ~= nil)
+        ExitSelectionMode(false, keepLayer)
         RefreshSelectedUnitHighlight()
     end
 end
@@ -1710,8 +2030,13 @@ local function OnLocalPlayerTurnBegin()
             task.doneThisTurn = false
             task.pendingOp = OP_NONE
             task.pendingPlot = nil
+            ClearLateExpectation(task)
             task.retryCount = 0
             task.expectCancelCmd = 0
+            if task.phase == PHASE_TRAVEL_TO_START then
+                task.travelVisited = {}
+                task.lastTravelFromPlot = -1
+            end
         end
     end
 
@@ -1736,6 +2061,7 @@ local function OnLocalPlayerTurnEnd()
     for _, task in pairs(m_Tasks) do
         if task ~= nil then
             task.expectCancelCmd = 0
+            ClearLateExpectation(task)
         end
     end
     HideBanner()
@@ -1827,8 +2153,8 @@ local function RefreshFallbackStackLayout(pStack)
 end
 
 local function GetFallbackParentStack()
-    return ContextPtr:LookUpControl("/InGame/UnitPanel/BuildActionsStack")
-        or ContextPtr:LookUpControl("/InGame/UnitPanel/StandardActionsStack")
+    return ContextPtr:LookUpControl("/InGame/UnitPanel/StandardActionsStack")
+        or ContextPtr:LookUpControl("/InGame/UnitPanel/BuildActionsStack")
 end
 
 RefreshFallbackButton = function()
@@ -1905,7 +2231,6 @@ local function Initialize()
     if m_Initialized then
         return
     end
-    m_Initialized = true
     m_LocalPlayerID = Game.GetLocalPlayer()
 
     BuildDatabaseCache()
@@ -1915,6 +2240,7 @@ local function Initialize()
         -- Gathering Storm Railroads not present in this ruleset; remain dormant
         return
     end
+    m_Initialized = true
 
     m_SelectLensLayer = UILens.CreateLensLayerHash("Hex_Coloring_Movement")
     m_ActiveLensLayer = UILens.CreateLensLayerHash("Hex_Coloring_Great_People")
@@ -2031,7 +2357,7 @@ local function OnShutdown()
     if m_FallbackMounted and Controls ~= nil and Controls.AutoRailroadFallbackGrid ~= nil then
         local pParent = Controls.AutoRailroadFallbackGrid:GetParent()
         if pParent ~= nil then
-            pParent:DestroyChild(Controls.AutoRailroadFallbackGrid)
+            pcall(function() pParent:DestroyChild(Controls.AutoRailroadFallbackGrid) end)
             RefreshFallbackStackLayout(pParent)
         end
         m_FallbackMounted = false

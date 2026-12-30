@@ -29,13 +29,21 @@ INSERT OR IGNORE INTO TypeTags (Type, Tag)
 SELECT 'UNIT_VAMPIRE', 'CLASS_MPPACK_VAMPIRE_CHARGE'
 WHERE EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
 
--- 32 indexed one-shot permanent +1 BuildCharge abilities for UNIT_VAMPIRE
+-- 96 indexed one-shot permanent +1 BuildCharge abilities for UNIT_VAMPIRE
 CREATE TEMP TABLE MPPack_VampChargeSlots (Slot TEXT PRIMARY KEY);
 INSERT INTO MPPack_VampChargeSlots (Slot) VALUES
 ('01'),('02'),('03'),('04'),('05'),('06'),('07'),('08'),
 ('09'),('10'),('11'),('12'),('13'),('14'),('15'),('16'),
 ('17'),('18'),('19'),('20'),('21'),('22'),('23'),('24'),
-('25'),('26'),('27'),('28'),('29'),('30'),('31'),('32');
+('25'),('26'),('27'),('28'),('29'),('30'),('31'),('32'),
+('33'),('34'),('35'),('36'),('37'),('38'),('39'),('40'),
+('41'),('42'),('43'),('44'),('45'),('46'),('47'),('48'),
+('49'),('50'),('51'),('52'),('53'),('54'),('55'),('56'),
+('57'),('58'),('59'),('60'),('61'),('62'),('63'),('64'),
+('65'),('66'),('67'),('68'),('69'),('70'),('71'),('72'),
+('73'),('74'),('75'),('76'),('77'),('78'),('79'),('80'),
+('81'),('82'),('83'),('84'),('85'),('86'),('87'),('88'),
+('89'),('90'),('91'),('92'),('93'),('94'),('95'),('96');
 
 INSERT OR IGNORE INTO Types (Type, Kind)
 SELECT 'ABILITY_MPPACK_VAMP_CHARGE_' || Slot, 'KIND_ABILITY'
@@ -81,4 +89,19 @@ SELECT DISTINCT gpm.GovernorPromotionType, 'MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED
 FROM GovernorPromotionModifiers gpm
 INNER JOIN ModifierArguments ma ON ma.ModifierId = gpm.ModifierId
 WHERE ma.Value = 'IMPROVEMENT_VAMPIRE_CASTLE'
+  AND EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
+
+-- Also cover 1-hop nested attachment modifiers unlocking IMPROVEMENT_VAMPIRE_CASTLE
+INSERT OR IGNORE INTO GovernorPromotionModifiers (GovernorPromotionType, ModifierId)
+SELECT DISTINCT gpm.GovernorPromotionType, 'MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED_PROP'
+FROM GovernorPromotionModifiers gpm
+INNER JOIN ModifierArguments m1 ON m1.ModifierId = gpm.ModifierId AND m1.Name = 'ModifierId'
+INNER JOIN ModifierArguments m2 ON m2.ModifierId = m1.Value
+WHERE m2.Value = 'IMPROVEMENT_VAMPIRE_CASTLE'
+  AND EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
+
+-- Explicit fallback for official Sanguine Pact Tier 2 promotion
+INSERT OR IGNORE INTO GovernorPromotionModifiers (GovernorPromotionType, ModifierId)
+SELECT 'GOVERNOR_PROMOTION_SANGUINE_PACT_2', 'MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED_PROP'
+WHERE EXISTS (SELECT 1 FROM GovernorPromotions WHERE GovernorPromotionType = 'GOVERNOR_PROMOTION_SANGUINE_PACT_2')
   AND EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');

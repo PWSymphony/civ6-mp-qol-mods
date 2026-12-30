@@ -31,17 +31,98 @@ end
 local VAMPIRE_UNIT_INDEX    = VAMPIRE_UNIT_INFO.Index
 local CASTLE_IMP_INDEX      = CASTLE_IMP_INFO.Index
 
-local PROP_CASTLE_UNLOCKED  = "PROP_MPPACK_VAMP_CASTLE_UNLOCKED"
-local PROP_CASTLE_TURNS     = "PROP_MPPACK_VAMP_CASTLE_TURNS"
-local PROP_KILLS            = "PROP_MPPACK_VAMP_KILLS"
-local PROP_UNIT_GRANT_SLOT  = "PROP_MPPACK_VAMP_GRANT_SLOT"
+local PROP_CASTLE_UNLOCKED         = "PROP_MPPACK_VAMP_CASTLE_UNLOCKED"
+local PROP_CASTLE_UNLOCKED_LATCHED = "PROP_MPPACK_VAMP_CASTLE_UNLOCKED_LATCHED"
+local PROP_CASTLE_TURNS            = "PROP_MPPACK_VAMP_CASTLE_TURNS"
+local PROP_LAST_CASTLE_TURN        = "PROP_MPPACK_VAMP_LAST_CASTLE_TURN"
+local PROP_KILLS                   = "PROP_MPPACK_VAMP_KILLS"
+local PROP_UNIT_GRANT_SLOT         = "PROP_MPPACK_VAMP_GRANT_SLOT"
 
-local ABILITY_PREFIX        = "ABILITY_MPPACK_VAMP_CHARGE_"
-local MAX_ABILITY_SLOTS     = 32
+local ABILITY_PREFIX               = "ABILITY_MPPACK_VAMP_CHARGE_"
+local MAX_ABILITY_SLOTS            = 96
 
-local MAX_VAMPIRE_CHARGES   = 3
-local BASE_CASTLE_TURNS     = 10
-local REQUIRED_KILLS        = 5
+local MAX_VAMPIRE_CHARGES          = 3
+local BASE_CASTLE_TURNS            = 10
+local REQUIRED_KILLS               = 5
+
+local CASTLE_UNLOCK_PROMO_INDICES  = {}
+
+local function BuildCastleUnlockPromotions()
+    CASTLE_UNLOCK_PROMO_INDICES = {}
+    local seen = {}
+    local function AddPromoByType(promoType)
+        if promoType == nil or seen[promoType] then return end
+        local row = GameInfo and GameInfo.GovernorPromotions and GameInfo.GovernorPromotions[promoType] or nil
+        if row ~= nil and row.Index ~= nil then
+            seen[promoType] = true
+            CASTLE_UNLOCK_PROMO_INDICES[#CASTLE_UNLOCK_PROMO_INDICES + 1] = row.Index
+        end
+    end
+
+    AddPromoByType("GOVERNOR_PROMOTION_SANGUINE_PACT_2")
+
+    if GameInfo and GameInfo.ModifierArguments and GameInfo.GovernorPromotionModifiers then
+        local directMods = {}
+        for row in GameInfo.ModifierArguments() do
+            if row.Value == "IMPROVEMENT_VAMPIRE_CASTLE" and row.ModifierId ~= nil then
+                directMods[row.ModifierId] = true
+            end
+        end
+        local parentMods = {}
+        for row in GameInfo.ModifierArguments() do
+            if row.Name == "ModifierId" and row.Value ~= nil and directMods[row.Value] and row.ModifierId ~= nil then
+                parentMods[row.ModifierId] = true
+            end
+        end
+        for row in GameInfo.GovernorPromotionModifiers() do
+            if row.ModifierId ~= nil and (directMods[row.ModifierId] or parentMods[row.ModifierId]) then
+                AddPromoByType(row.GovernorPromotionType)
+            end
+        end
+    end
+end
+
+local function HasCastleUnlockPromotion(pPlayer)
+    if pPlayer == nil or pPlayer.GetGovernors == nil or #CASTLE_UNLOCK_PROMO_INDICES == 0 then
+        return false
+    end
+    local okGovs, pGovs = pcall(function() return pPlayer:GetGovernors() end)
+    if not okGovs or pGovs == nil or pGovs.GetGovernorList == nil then
+        return false
+    end
+    local okList, hasGovs, govList = pcall(function() return pGovs:GetGovernorList() end)
+    if not okList or not hasGovs or govList == nil then
+        return false
+    end
+    for _, pGov in ipairs(govList) do
+        if pGov ~= nil and pGov.HasPromotion ~= nil then
+            for _, promoIndex in ipairs(CASTLE_UNLOCK_PROMO_INDICES) do
+                if pGov:HasPromotion(promoIndex) then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
+local function IsValidOwnOrNeutralCastlePlot(pPlot, playerID)
+    if pPlot == nil then return false end
+    if pPlot:GetImprovementType() ~= CASTLE_IMP_INDEX then return false end
+    if pPlot:IsImprovementPillaged() then return false end
+    local plotOwner = pPlot:GetOwner()
+    if plotOwner == playerID then
+        return true
+    end
+    if plotOwner == -1 then
+        if pPlot.GetImprovementOwner ~= nil then
+            local impOwner = pPlot:GetImprovementOwner()
+            return impOwner == playerID or impOwner == -1
+        end
+        return true
+    end
+    return false
+end
 
 local function GetRequiredCastleTurns()
     local speedType = GameConfiguration and GameConfiguration.GetGameSpeedType and GameConfiguration.GetGameSpeedType() or nil
@@ -67,21 +148,38 @@ local function GetSortedVampires(pPlayer)
 end
 
 -- Recovery activates only once the player has unlocked Sanguine Pact Tier 2
--- (Vampire Castles). Checking any Vampire having charges > 0 serves as an
--- additional safe fallback if another mod grants charges directly.
+-- (Vampire Castles). Multi-source deterministic check + persistent latch so
+-- spending all charges down to 0 never reverts the unlocked state.
 local function HasUnlockedVampireCastles(pPlayer, vampires)
     if pPlayer == nil then return false end
-    if (tonumber(pPlayer:GetProperty(PROP_CASTLE_UNLOCKED)) or 0) > 0 then
+    if (tonumber(pPlayer:GetProperty(PROP_CASTLE_UNLOCKED_LATCHED)) or 0) > 0 then
         return true
     end
-    if vampires ~= nil then
+
+    local unlocked = false
+    if (tonumber(pPlayer:GetProperty(PROP_CASTLE_UNLOCKED)) or 0) > 0 then
+        unlocked = true
+    elseif HasCastleUnlockPromotion(pPlayer) then
+        unlocked = true
+    elseif vampires ~= nil then
+        local playerID = pPlayer:GetID()
         for _, pUnit in ipairs(vampires) do
             if (tonumber(pUnit:GetBuildCharges()) or 0) > 0 then
-                return true
+                unlocked = true
+                break
+            end
+            local pPlot = Map.GetPlot(pUnit:GetX(), pUnit:GetY())
+            if IsValidOwnOrNeutralCastlePlot(pPlot, playerID) then
+                unlocked = true
+                break
             end
         end
     end
-    return false
+
+    if unlocked then
+        pPlayer:SetProperty(PROP_CASTLE_UNLOCKED_LATCHED, 1)
+    end
+    return unlocked
 end
 
 local function FormatSlotAbility(slotIndex)
@@ -94,18 +192,31 @@ local function GrantOneChargeToUnit(pUnit)
 
     local nextSlot = (tonumber(pUnit:GetProperty(PROP_UNIT_GRANT_SLOT)) or 0) + 1
     if nextSlot > MAX_ABILITY_SLOTS then
-        nextSlot = 1
+        print("[MPPack VampireCharges] Info: Unit " .. tostring(pUnit:GetID()) .. " reached max " .. tostring(MAX_ABILITY_SLOTS) .. " recovery grants.")
+        return false
     end
-    pUnit:SetProperty(PROP_UNIT_GRANT_SLOT, nextSlot)
 
+    local chargesBefore = tonumber(pUnit:GetBuildCharges()) or 0
     local abilityType = FormatSlotAbility(nextSlot)
-    local curCount = pAbility:GetAbilityCount(abilityType)
-    if curCount ~= nil and curCount > 0 then
-        -- Only reached if a single Vampire somehow recovered > 32 times.
+    local curCount = pAbility:GetAbilityCount(abilityType) or 0
+    if curCount > 0 then
         pAbility:ChangeAbilityCount(abilityType, -curCount)
     end
     pAbility:ChangeAbilityCount(abilityType, 1)
-    return true
+
+    local chargesAfter = tonumber(pUnit:GetBuildCharges()) or 0
+    if chargesAfter > chargesBefore then
+        pUnit:SetProperty(PROP_UNIT_GRANT_SLOT, nextSlot)
+        return true
+    end
+
+    -- Grant did not take effect: revert cleanly without advancing slot or consuming progress.
+    local postCount = pAbility:GetAbilityCount(abilityType) or 0
+    if postCount > 0 then
+        pAbility:ChangeAbilityCount(abilityType, -postCount)
+    end
+    print("[MPPack VampireCharges] Warning: +1 build charge modifier did not increment charges (before=" .. tostring(chargesBefore) .. ", after=" .. tostring(chargesAfter) .. ").")
+    return false
 end
 
 local function GrantOneChargeToEligibleVampires(pPlayer, vampires)
@@ -133,6 +244,12 @@ local function OnPlayerTurnStarted(playerID)
     if #vampires == 0 then return end
     if not HasUnlockedVampireCastles(pPlayer, vampires) then return end
 
+    -- Same-turn idempotency guard (prevents double-count on dynamic turn switches / reload)
+    local curGameTurn = (Game.GetCurrentGameTurn ~= nil) and Game.GetCurrentGameTurn() or -1
+    if curGameTurn >= 0 and (tonumber(pPlayer:GetProperty(PROP_LAST_CASTLE_TURN)) or -1) == curGameTurn then
+        return
+    end
+
     local hasEligible = false
     local hasVampireInCastle = false
 
@@ -143,14 +260,8 @@ local function OnPlayerTurnStarted(playerID)
         end
         if not hasVampireInCastle then
             local pPlot = Map.GetPlot(pUnit:GetX(), pUnit:GetY())
-            if pPlot ~= nil
-                and pPlot:GetImprovementType() == CASTLE_IMP_INDEX
-                and not pPlot:IsImprovementPillaged()
-            then
-                local plotOwner = pPlot:GetOwner()
-                if plotOwner == playerID or plotOwner == -1 then
-                    hasVampireInCastle = true
-                end
+            if IsValidOwnOrNeutralCastlePlot(pPlot, playerID) then
+                hasVampireInCastle = true
             end
         end
     end
@@ -159,11 +270,18 @@ local function OnPlayerTurnStarted(playerID)
         return
     end
 
+    if curGameTurn >= 0 then
+        pPlayer:SetProperty(PROP_LAST_CASTLE_TURN, curGameTurn)
+    end
+
     local reqTurns = GetRequiredCastleTurns()
     local curTurns = (tonumber(pPlayer:GetProperty(PROP_CASTLE_TURNS)) or 0) + 1
     if curTurns >= reqTurns then
-        pPlayer:SetProperty(PROP_CASTLE_TURNS, curTurns - reqTurns)
-        GrantOneChargeToEligibleVampires(pPlayer, vampires)
+        if GrantOneChargeToEligibleVampires(pPlayer, vampires) then
+            pPlayer:SetProperty(PROP_CASTLE_TURNS, math.max(0, curTurns - reqTurns))
+        else
+            pPlayer:SetProperty(PROP_CASTLE_TURNS, math.min(curTurns, reqTurns))
+        end
     else
         pPlayer:SetProperty(PROP_CASTLE_TURNS, curTurns)
     end
@@ -198,8 +316,11 @@ local function OnUnitKilledInCombat(killedPlayerID, killedUnitID, killerPlayerID
 
     local curKills = (tonumber(pKillerPlayer:GetProperty(PROP_KILLS)) or 0) + 1
     if curKills >= REQUIRED_KILLS then
-        pKillerPlayer:SetProperty(PROP_KILLS, curKills - REQUIRED_KILLS)
-        GrantOneChargeToEligibleVampires(pKillerPlayer, vampires)
+        if GrantOneChargeToEligibleVampires(pKillerPlayer, vampires) then
+            pKillerPlayer:SetProperty(PROP_KILLS, math.max(0, curKills - REQUIRED_KILLS))
+        else
+            pKillerPlayer:SetProperty(PROP_KILLS, math.min(curKills, REQUIRED_KILLS))
+        end
     else
         pKillerPlayer:SetProperty(PROP_KILLS, curKills)
     end
@@ -209,6 +330,7 @@ local g_Initialized = false
 local function Initialize()
     if g_Initialized then return end
     g_Initialized = true
+    BuildCastleUnlockPromotions()
     GameEvents.PlayerTurnStarted.Add(OnPlayerTurnStarted)
     Events.UnitKilledInCombat.Add(OnUnitKilledInCombat)
 end

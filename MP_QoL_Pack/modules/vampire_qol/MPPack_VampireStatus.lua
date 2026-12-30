@@ -13,18 +13,95 @@
 local VAMPIRE_UNIT_INFO       = GameInfo and GameInfo.Units and GameInfo.Units["UNIT_VAMPIRE"] or nil;
 local VAMPIRE_UNIT_INDEX      = VAMPIRE_UNIT_INFO and VAMPIRE_UNIT_INFO.Index or nil;
 
-local VAMPIRE_STRENGTH_PROP   = "COMBAT_STRENGTH_FOR_VAMPIRISM";
-local PROP_CASTLE_UNLOCKED    = "PROP_MPPACK_VAMP_CASTLE_UNLOCKED";
-local PROP_CASTLE_TURNS       = "PROP_MPPACK_VAMP_CASTLE_TURNS";
-local PROP_KILLS              = "PROP_MPPACK_VAMP_KILLS";
+local VAMPIRE_STRENGTH_PROP        = "COMBAT_STRENGTH_FOR_VAMPIRISM";
+local PROP_CASTLE_UNLOCKED         = "PROP_MPPACK_VAMP_CASTLE_UNLOCKED";
+local PROP_CASTLE_UNLOCKED_LATCHED = "PROP_MPPACK_VAMP_CASTLE_UNLOCKED_LATCHED";
+local PROP_CASTLE_TURNS            = "PROP_MPPACK_VAMP_CASTLE_TURNS";
+local PROP_KILLS                   = "PROP_MPPACK_VAMP_KILLS";
 
-local MAX_VAMPIRE_CHARGES     = 3;
-local BASE_CASTLE_TURNS       = 10;
-local REQUIRED_KILLS          = 5;
-local PANEL_FALLBACK_RIGHT_X  = 470;
-local PANEL_FALLBACK_BOTTOM_Y = 14;
+local MAX_VAMPIRE_CHARGES          = 3;
+local BASE_CASTLE_TURNS            = 10;
+local REQUIRED_KILLS               = 5;
+local PANEL_FALLBACK_RIGHT_X       = 470;
+local PANEL_FALLBACK_BOTTOM_Y      = 14;
 
-local m_Initialized           = false;
+local CASTLE_UNLOCK_PROMO_INDICES  = {};
+local m_Initialized                = false;
+local m_Mounted                    = false;
+
+local function BuildCastleUnlockPromotions()
+    CASTLE_UNLOCK_PROMO_INDICES = {};
+    local seen = {};
+    local function AddPromoByType(promoType)
+        if promoType == nil or seen[promoType] then return; end
+        local row = GameInfo and GameInfo.GovernorPromotions and GameInfo.GovernorPromotions[promoType] or nil;
+        if row ~= nil and row.Index ~= nil then
+            seen[promoType] = true;
+            CASTLE_UNLOCK_PROMO_INDICES[#CASTLE_UNLOCK_PROMO_INDICES + 1] = row.Index;
+        end
+    end
+
+    AddPromoByType("GOVERNOR_PROMOTION_SANGUINE_PACT_2");
+
+    if GameInfo and GameInfo.ModifierArguments and GameInfo.GovernorPromotionModifiers then
+        local directMods = {};
+        for row in GameInfo.ModifierArguments() do
+            if row.Value == "IMPROVEMENT_VAMPIRE_CASTLE" and row.ModifierId ~= nil then
+                directMods[row.ModifierId] = true;
+            end
+        end
+        local parentMods = {};
+        for row in GameInfo.ModifierArguments() do
+            if row.Name == "ModifierId" and row.Value ~= nil and directMods[row.Value] and row.ModifierId ~= nil then
+                parentMods[row.ModifierId] = true;
+            end
+        end
+        for row in GameInfo.GovernorPromotionModifiers() do
+            if row.ModifierId ~= nil and (directMods[row.ModifierId] or parentMods[row.ModifierId]) then
+                AddPromoByType(row.GovernorPromotionType);
+            end
+        end
+    end
+end
+
+local function HasCastleUnlockPromotion(pPlayer)
+    if pPlayer == nil or pPlayer.GetGovernors == nil or #CASTLE_UNLOCK_PROMO_INDICES == 0 then
+        return false;
+    end
+    local okGovs, pGovs = pcall(function() return pPlayer:GetGovernors(); end);
+    if not okGovs or pGovs == nil or pGovs.GetGovernorList == nil then
+        return false;
+    end
+    local okList, hasGovs, govList = pcall(function() return pGovs:GetGovernorList(); end);
+    if not okList or not hasGovs or govList == nil then
+        return false;
+    end
+    for _, pGov in ipairs(govList) do
+        if pGov ~= nil and pGov.HasPromotion ~= nil then
+            for _, promoIndex in ipairs(CASTLE_UNLOCK_PROMO_INDICES) do
+                if pGov:HasPromotion(promoIndex) then
+                    return true;
+                end
+            end
+        end
+    end
+    return false;
+end
+
+local function EnsureMountedToUnitPanel()
+    if Controls == nil or Controls.VampireStatusPanel == nil then
+        return false;
+    end
+    local unitPanelRoot = ContextPtr:LookUpControl("/InGame/UnitPanel");
+    if unitPanelRoot == nil then
+        return false;
+    end
+    if not m_Mounted or Controls.VampireStatusPanel:GetParent() ~= unitPanelRoot then
+        Controls.VampireStatusPanel:ChangeParent(unitPanelRoot);
+        m_Mounted = true;
+    end
+    return true;
+end
 
 local function GetRequiredCastleTurns()
     local speedType = GameConfiguration and GameConfiguration.GetGameSpeedType and GameConfiguration.GetGameSpeedType() or nil;
@@ -34,7 +111,11 @@ local function GetRequiredCastleTurns()
 end
 
 local function InspectPlayerVampires(pPlayer)
-    local hasUnlocked = (pPlayer ~= nil and (tonumber(pPlayer:GetProperty(PROP_CASTLE_UNLOCKED)) or 0) > 0);
+    local hasUnlocked = (pPlayer ~= nil and (
+        (tonumber(pPlayer:GetProperty(PROP_CASTLE_UNLOCKED)) or 0) > 0
+        or (tonumber(pPlayer:GetProperty(PROP_CASTLE_UNLOCKED_LATCHED)) or 0) > 0
+        or HasCastleUnlockPromotion(pPlayer)
+    ));
     local hasEligible = false;
     if pPlayer ~= nil and VAMPIRE_UNIT_INDEX ~= nil then
         local pUnits = pPlayer:GetUnits();
@@ -119,7 +200,12 @@ local function Refresh()
         return;
     end
 
-    if not IsUnitPanelVisible() then
+    EnsureMountedToUnitPanel();
+
+    -- When mounted directly under /InGame/UnitPanel, hiding on fullscreen screens
+    -- is inherited automatically from UnitPanel's own visibility. Still hide if
+    -- UnitPanelBaseContainer itself is hidden (unless not mounted yet).
+    if not m_Mounted and not IsUnitPanelVisible() then
         HidePanel();
         return;
     end
@@ -178,6 +264,8 @@ local function Initialize()
         return;
     end
     m_Initialized = true;
+    BuildCastleUnlockPromotions();
+    EnsureMountedToUnitPanel();
 
     Events.UnitSelectionChanged.Add(Refresh);
     Events.CitySelectionChanged.Add(Refresh);
@@ -190,6 +278,9 @@ local function Initialize()
     Events.LocalPlayerTurnBegin.Add(Refresh);
     Events.LocalPlayerTurnEnd.Add(OnLocalPlayerTurnEnd);
     Events.LocalPlayerChanged.Add(Refresh);
+    if Events.GovernorPromoted ~= nil then
+        Events.GovernorPromoted.Add(Refresh);
+    end
 
     Refresh();
 end
@@ -208,9 +299,20 @@ local function OnShutdown()
         Events.LocalPlayerTurnBegin.Remove(Refresh);
         Events.LocalPlayerTurnEnd.Remove(OnLocalPlayerTurnEnd);
         Events.LocalPlayerChanged.Remove(Refresh);
+        if Events.GovernorPromoted ~= nil then
+            Events.GovernorPromoted.Remove(Refresh);
+        end
     end
     Events.LoadGameViewStateDone.Remove(Initialize);
     HidePanel();
+
+    if m_Mounted and Controls ~= nil and Controls.VampireStatusPanel ~= nil then
+        local unitPanelRoot = ContextPtr:LookUpControl("/InGame/UnitPanel");
+        if unitPanelRoot ~= nil and Controls.VampireStatusPanel:GetParent() == unitPanelRoot then
+            pcall(function() unitPanelRoot:DestroyChild(Controls.VampireStatusPanel); end);
+        end
+        m_Mounted = false;
+    end
 end
 
 local function OnInit(isReload)

@@ -4,6 +4,25 @@
 
 ---
 
+## 2026-12-30 14:28 — 修复三路独立合并审核发现的全部 9 项 High、12 项 Medium 及多项 Low 边界问题
+
+- **修改内容**：
+  - **原版 Bug 修复与 Perf（`modules/bugfixes/`、`modules/perf/`）**：
+    - `MPPack_Bugfixes_Base.sql` / `XP2.sql`：修正巴比伦 DLC 巨作匹配条件（按 `GreatPersonIndividualType` 及准确 `GreatWorkType` 前缀匹配 3 位大艺术家与 4 位大作家）；`PatronOfArtsDiscussions` 与 `BaseListTest` 清理补全子表 `Strategy_Priorities` / `AiLists` 删除顺序防外键报错；调整 `STRATEGICAIRFORCE_ATOMIC_NAVALCARRIER_PRODUCTION` 删除顺序；外交区贴市中心改用玩家级永久区域附着（`MODIFIER_PLAYER_DISTRICTS_ATTACH_MODIFIER`, `Permanent=1`）支持贴邻任意己方市中心且防掠夺修复刷取；法国间谍改用一次性永久 `UnitAbility`（`ABILITY_MPPACK_FRANCE_SPY_PROMO`）兼容凯瑟琳城堡免费间谍且防切城重触及敌方继承；补全吉塔迦/卫城存在性守卫、`AiFavoredItems` `UPDATE OR IGNORE` 防主键冲突及 `MPPACK_` 需求前缀。
+    - `EspionageChooser/Overview/Popup_MPPack_Fix.lua`：回退加载循环改为 `GetSpyRankNameByLevel ~= nil or Initialize ~= nil`，防止 `local Initialize` 导致双重 `include` 覆盖资料片脚本。
+    - `UnitPanel_MPPack_Perf.lua`：`OnAutoRailroadRefreshUnitPanel` 校验 `pcall(Refresh, ...)` 返回值并在失败时回退 `OnRefresh()`。
+  - **吸血鬼 QoL、角标与泛滥平原（`modules/vampire_qol/`、`modules/harvestable/`、`modules/builder_charges/`、`Text/MPPack_Text.xml`）**：
+    - `MPPack_ClearDistrictFloodplains_GP.lua` / `_UI.lua` / `.sql`：建造中/未识别奇观（`GetWonderType() == -1` 或 `IsWonderComplete() == false`）改为 Fail-Closed 保护，杜绝清掉建造中大浴场/埃特曼安吉神庙地基；显式加入 `DISTRICT_DAM` 及其 `DistrictReplaces` 保护；建造者扣劳槽位扩至 32 并与 UI 同步校验；UI 补全 `Events.WonderCompleted` 监听、按钮悬停音效与 `pcall(DestroyChild)`。
+    - `MPPack_Vampire_Charges.sql` / `_GP.lua` / `MPPack_VampireStatus.lua` / `MPPack_Vampire_Text.sql`：吸血鬼恢复槽位扩至 96 且不再回绕，改为校验 `chargesAfter > chargesBefore` 后才扣减进度防吞进度；二阶解锁判定补充 `GovernorPromotions` 显式/嵌套 SQL 绑定、`pPlayer:GetGovernors()` 直接校验及持久锁存键 `PROP_MPPACK_VAMP_CASTLE_UNLOCKED_LATCHED`，确保 0 劳场景永不回退；无主城堡增加 `GetImprovementOwner()` 校验与同回合 `PROP_MPPACK_VAMP_LAST_CASTLE_TURN` 防重入；`MPPack_VampireStatus` 挂载至 `/InGame/UnitPanel` 根节点自动跟随全屏界面显隐并监听 `Events.GovernorPromoted`；对齐单位描述中的速度缩放说明。
+    - `UnitFlagManager_BuilderCharges.lua`：吸血鬼濒死撤回首都时仅在 `pUnit == nil or pUnit:IsDead()` 时移出活跃注册表。
+    - `Text/MPPack_Text.xml`：修正奢侈品收获提示中的采石场前置科技（砌砖）及区域下清泛滥平原提示补齐埃特曼安吉神庙。
+  - **自动铺铁路与海克斯传送交互（`modules/auto_railroad/`、`modules/haikesi/UI/Haikesi_Teleport.lua`）**：
+    - `MPPack_AutoRailroad.lua` / `_Pathfinder.lua` / `.xml`：修复 1UPT 堆叠判定（拦己方非宗教平民/支援单位防强制换位、放行非交战外国宗教/空中/间谍单位）；看门狗放宽至 4.0s 并记录超时延迟期望操作/落点，吸收联机高延迟迟到回包防误取消，同时在途窗口校验操作哈希拦截手动干预；为 `PHASE_TRAVEL_TO_START` 引入避障+防回访 A\* 与步数上限消除 `X ↔ C` 震荡，修复跨海登船/登陆 MP 估算与山脉隧道跳格；统一封装 `HasActiveRailroad` 并对沿途已掠夺铁路优先尝试 `REPAIR` 免费修复；支持首尾已有铁路自动跳过/提前完工；寻路与步耗区分 `SupportsBridges` 与高移速跨河（3 MP），并增加 `GetArea()` 跨大陆 O(1) 剪枝；CQUI 兜底按钮改优先挂载 `StandardActionsStack`；修复 ESC 退出选格不误清原版移动范围高亮与无 GS 规则集初始化状态。
+    - `Haikesi_Teleport.lua`：进入 `WB_SELECT_PLOT` 前先切 `SELECTION`，消除「自动铺铁路 → 海克斯传送」反向切换双重监听冲突。
+- **修改原因**：响应合入 `main` 前 3 个独立审核 Agent 的全面联机与边界审计报告，修复全部 High/Medium 及关键 Low 问题。
+- **联机影响**：有（同步修复了 Gameplay SQL/Lua 与纯 UI 联机高延迟/边界逻辑，保持 100% 确定性与联机防重载红线；联机需全员更新）。
+- **分支 / 提交**：`dev`
+
 ## 2026-12-29 21:29 — 补齐二轮复审发现的自动铺铁路两项边界修复
 
 - **修改内容**：

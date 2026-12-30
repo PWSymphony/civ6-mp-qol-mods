@@ -26,7 +26,7 @@ local TECH_IRRIGATION_INDEX = TECH_IRRIGATION_INFO and TECH_IRRIGATION_INFO.Inde
 
 local PROP_SPEND_SLOT       = "PROP_MPPACK_BUILDER_SPEND_SLOT"
 local ABILITY_PREFIX        = "ABILITY_MPPACK_BUILDER_SPEND_"
-local MAX_SPEND_SLOTS       = 16
+local MAX_SPEND_SLOTS       = 32
 
 local FLOODPLAIN_FEATURES = {}
 local FLOODPLAIN_INDEX_LIST = {}
@@ -98,6 +98,26 @@ local function BuildProtectedRequirements()
             end
         end
     end
+    -- Explicit fallback protection for Dam and any unique district replacing Dam
+    local damRow = GameInfo and GameInfo.Districts and GameInfo.Districts["DISTRICT_DAM"] or nil
+    if damRow ~= nil then
+        for _, fIdx in ipairs(FLOODPLAIN_INDEX_LIST) do
+            DISTRICT_PROTECTED_FEATURE[damRow.Index .. ":" .. fIdx] = true
+        end
+    end
+    if GameInfo and GameInfo.DistrictReplaces then
+        for row in GameInfo.DistrictReplaces() do
+            if row.ReplacesDistrictType == "DISTRICT_DAM" then
+                local d = GameInfo.Districts[row.CivUniqueDistrictType]
+                if d ~= nil then
+                    for _, fIdx in ipairs(FLOODPLAIN_INDEX_LIST) do
+                        DISTRICT_PROTECTED_FEATURE[d.Index .. ":" .. fIdx] = true
+                    end
+                end
+            end
+        end
+    end
+
     -- Explicit fallback protection for Floodplains-dependent wonders
     local explicitWonders = { "BUILDING_GREAT_BATH", "BUILDING_ETEMENANKI" }
     for _, bType in ipairs(explicitWonders) do
@@ -180,9 +200,18 @@ local function OnClearDistrictFloodplains(playerID, params)
     end
 
     -- Protect Great Bath, Etemenanki, and any wonder requiring/whitelisting Floodplains.
+    -- Fail-closed on unfinished / unidentified wonder plots (GetWonderType() == -1
+    -- or IsWonderComplete() == false) so newly placed Great Bath / Etemenanki foundations
+    -- can never have their Floodplains cleared.
     if DISTRICT_WONDER_INDEX ~= nil and districtIndex == DISTRICT_WONDER_INDEX then
         local wonderIndex = pPlot:GetWonderType()
-        if wonderIndex ~= nil and wonderIndex ~= -1 and WONDER_PROTECTED_FEATURE[wonderIndex .. ":" .. featureIndex] then
+        if wonderIndex == nil or wonderIndex == -1 then
+            return
+        end
+        if pPlot.IsWonderComplete ~= nil and not pPlot:IsWonderComplete() then
+            return
+        end
+        if WONDER_PROTECTED_FEATURE[wonderIndex .. ":" .. featureIndex] then
             return
         end
     end

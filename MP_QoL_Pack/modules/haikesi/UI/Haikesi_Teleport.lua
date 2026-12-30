@@ -107,6 +107,10 @@ end
 -- 进入/退出传送选择模式
 local function FixTeleUI()
     if isTeleportActive then
+        -- 若其他模块（如自动铺铁路）已占用 WB_SELECT_PLOT，先切回 SELECTION 通知其安全退出
+        if UI.GetInterfaceMode() == InterfaceModeTypes.WB_SELECT_PLOT then
+            UI.SetInterfaceMode(InterfaceModeTypes.SELECTION)
+        end
         UI.SetInterfaceMode(InterfaceModeTypes.WB_SELECT_PLOT)
         if #targetPlots ~= 0 then
             UILens.ToggleLayerOn(g_HaikesiTeleportLens)

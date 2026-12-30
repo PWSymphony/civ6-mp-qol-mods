@@ -132,7 +132,13 @@ local function OnUnitAddedToMapForVampire(playerID, unitID)
 end
 
 local function OnUnitRemovedFromMapForVampire(playerID, unitID)
-    UntrackVampire(playerID, unitID);
+    local pPlayer = Players[playerID];
+    local pUnits = pPlayer and pPlayer:GetUnits() or nil;
+    local pUnit = pUnits and pUnits:FindID(unitID) or nil;
+    -- Vampires retreating to capital at 1 HP remain alive; only untrack if truly removed/dead.
+    if pUnit == nil or (pUnit.IsDead ~= nil and pUnit:IsDead()) then
+        UntrackVampire(playerID, unitID);
+    end
     RefreshTrackedVampireFlags();
 end
 

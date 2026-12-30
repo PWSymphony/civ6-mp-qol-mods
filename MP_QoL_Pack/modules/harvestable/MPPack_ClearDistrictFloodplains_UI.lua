@@ -16,6 +16,9 @@
 local TECH_IRRIGATION_INFO  = GameInfo and GameInfo.Technologies and GameInfo.Technologies["TECH_IRRIGATION"] or nil
 local TECH_IRRIGATION_INDEX = TECH_IRRIGATION_INFO and TECH_IRRIGATION_INFO.Index or nil
 
+local PROP_SPEND_SLOT       = "PROP_MPPACK_BUILDER_SPEND_SLOT"
+local MAX_SPEND_SLOTS       = 32
+
 local FLOODPLAIN_FEATURES = {}
 local FLOODPLAIN_INDEX_LIST = {}
 local BUILDER_UNIT_INDICES = {}
@@ -87,6 +90,25 @@ local function BuildLookupTables()
             end
         end
     end
+    local damRow = GameInfo and GameInfo.Districts and GameInfo.Districts["DISTRICT_DAM"] or nil
+    if damRow ~= nil then
+        for _, fIdx in ipairs(FLOODPLAIN_INDEX_LIST) do
+            DISTRICT_PROTECTED_FEATURE[damRow.Index .. ":" .. fIdx] = true
+        end
+    end
+    if GameInfo and GameInfo.DistrictReplaces then
+        for row in GameInfo.DistrictReplaces() do
+            if row.ReplacesDistrictType == "DISTRICT_DAM" then
+                local d = GameInfo.Districts[row.CivUniqueDistrictType]
+                if d ~= nil then
+                    for _, fIdx in ipairs(FLOODPLAIN_INDEX_LIST) do
+                        DISTRICT_PROTECTED_FEATURE[d.Index .. ":" .. fIdx] = true
+                    end
+                end
+            end
+        end
+    end
+
     local explicitWonders = { "BUILDING_GREAT_BATH", "BUILDING_ETEMENANKI" }
     for _, bType in ipairs(explicitWonders) do
         local b = GameInfo and GameInfo.Buildings and GameInfo.Buildings[bType] or nil
@@ -127,6 +149,11 @@ local function EnsureMounted(onClickCallback)
         Controls.ClearDistrictFloodplainsGrid:ChangeParent(pStack)
         if Controls.ClearDistrictFloodplainsButton ~= nil and onClickCallback ~= nil then
             Controls.ClearDistrictFloodplainsButton:RegisterCallback(Mouse.eLClick, onClickCallback)
+            if Controls.ClearDistrictFloodplainsButton.RegisterMouseEnterCallback ~= nil then
+                Controls.ClearDistrictFloodplainsButton:RegisterMouseEnterCallback(function()
+                    UI.PlaySound("Main_Menu_Mouse_Over")
+                end)
+            end
         end
         m_Mounted = true
     end
@@ -175,9 +202,26 @@ local function EvaluateSelection()
     if DISTRICT_PROTECTED_FEATURE[districtIndex .. ":" .. featureIndex] then
         return false, false, nil
     end
+    -- Fail-closed on unfinished / unidentified wonder plots so newly placed Great Bath
+    -- or Etemenanki foundations cannot bypass Floodplains protection.
     if DISTRICT_WONDER_INDEX ~= nil and districtIndex == DISTRICT_WONDER_INDEX then
         local wonderIndex = pPlot:GetWonderType()
-        if wonderIndex ~= nil and wonderIndex ~= -1 and WONDER_PROTECTED_FEATURE[wonderIndex .. ":" .. featureIndex] then
+        if wonderIndex == nil or wonderIndex == -1 then
+            return false, false, nil
+        end
+        if pPlot.IsWonderComplete ~= nil and not pPlot:IsWonderComplete() then
+            return false, false, nil
+        end
+        if WONDER_PROTECTED_FEATURE[wonderIndex .. ":" .. featureIndex] then
+            return false, false, nil
+        end
+    end
+
+    -- Align with GP 32-slot limit for multi-charge Builders
+    local charges = tonumber(pUnit:GetBuildCharges()) or 0
+    if charges > 1 and pUnit.GetProperty ~= nil then
+        local usedSlots = tonumber(pUnit:GetProperty(PROP_SPEND_SLOT)) or 0
+        if usedSlots >= MAX_SPEND_SLOTS then
             return false, false, nil
         end
     end
@@ -188,7 +232,7 @@ local function EvaluateSelection()
     if pTechs == nil or not pTechs:HasTech(TECH_IRRIGATION_INDEX) then
         reasons[#reasons + 1] = Locale.Lookup("LOC_MPPACK_CLEAR_FP_NEED_IRRIGATION")
     end
-    if (tonumber(pUnit:GetBuildCharges()) or 0) <= 0 then
+    if charges <= 0 then
         reasons[#reasons + 1] = Locale.Lookup("LOC_MPPACK_CLEAR_FP_NEED_CHARGES")
     end
     if (tonumber(pUnit:GetMovesRemaining()) or 0) <= 0 then
@@ -296,6 +340,9 @@ local function Initialize()
     Events.ResearchCompleted.Add(Refresh)
     Events.DistrictAddedToMap.Add(Refresh)
     Events.DistrictRemovedFromMap.Add(Refresh)
+    if Events.WonderCompleted ~= nil then
+        Events.WonderCompleted.Add(Refresh)
+    end
     Events.FeatureRemovedFromMap.Add(Refresh)
     Events.PlotOwnershipChanged.Add(Refresh)
     Events.LocalPlayerTurnBegin.Add(Refresh)
@@ -319,6 +366,9 @@ local function OnShutdown()
         Events.ResearchCompleted.Remove(Refresh)
         Events.DistrictAddedToMap.Remove(Refresh)
         Events.DistrictRemovedFromMap.Remove(Refresh)
+        if Events.WonderCompleted ~= nil then
+            Events.WonderCompleted.Remove(Refresh)
+        end
         Events.FeatureRemovedFromMap.Remove(Refresh)
         Events.PlotOwnershipChanged.Remove(Refresh)
         Events.LocalPlayerTurnBegin.Remove(Refresh)
@@ -331,7 +381,7 @@ local function OnShutdown()
     local pStack = ContextPtr:LookUpControl("/InGame/UnitPanel/StandardActionsStack")
     if pStack ~= nil and Controls ~= nil and Controls.ClearDistrictFloodplainsGrid ~= nil then
         if Controls.ClearDistrictFloodplainsGrid:GetParent() == pStack then
-            pStack:DestroyChild(Controls.ClearDistrictFloodplainsGrid)
+            pcall(function() pStack:DestroyChild(Controls.ClearDistrictFloodplainsGrid) end)
             RefreshStackLayout()
         end
     end

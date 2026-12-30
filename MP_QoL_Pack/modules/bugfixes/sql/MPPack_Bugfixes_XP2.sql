@@ -3,9 +3,11 @@
 -- ===========================================================================
 
 -- [P0-B1] Strategic Air Force policy not boosting Modern & Atomic aircraft
-DELETE FROM ModifierArguments WHERE ModifierId = 'STRATEGICAIRFORCE_ATOMIC_NAVALCARRIER_PRODUCTION';
-DELETE FROM Modifiers         WHERE ModifierId = 'STRATEGICAIRFORCE_ATOMIC_NAVALCARRIER_PRODUCTION';
 DELETE FROM PolicyModifiers   WHERE PolicyType = 'POLICY_STRATEGIC_AIR_FORCE' AND ModifierId = 'STRATEGICAIRFORCE_ATOMIC_NAVALCARRIER_PRODUCTION';
+DELETE FROM ModifierArguments WHERE ModifierId = 'STRATEGICAIRFORCE_ATOMIC_NAVALCARRIER_PRODUCTION'
+  AND NOT EXISTS (SELECT 1 FROM PolicyModifiers WHERE ModifierId = 'STRATEGICAIRFORCE_ATOMIC_NAVALCARRIER_PRODUCTION');
+DELETE FROM Modifiers         WHERE ModifierId = 'STRATEGICAIRFORCE_ATOMIC_NAVALCARRIER_PRODUCTION'
+  AND NOT EXISTS (SELECT 1 FROM PolicyModifiers WHERE ModifierId = 'STRATEGICAIRFORCE_ATOMIC_NAVALCARRIER_PRODUCTION');
 
 UPDATE ModifierArguments
 SET Value = 'NO_ERA'
@@ -77,16 +79,48 @@ WHERE PolicyType = 'POLICY_PUBLIC_TRANSPORT'
   AND ModifierId = 'PUBLICTRANSPORT_FARMREPLACEGOLD';
 
 -- [P1-B25] Babylon DLC Great Works of Writing wrong yields in GS (2 Culture, 2 Tourism)
+-- Matches the 4 Babylon Pack Great Writers (Valmiki, Rumi, Beatrix Potter, Gabriela Mistral).
 UPDATE GreatWorks
 SET Tourism = 2
 WHERE GreatWorkObjectType = 'GREATWORKOBJECT_WRITING'
-  AND GreatWorkType LIKE 'GREATWORK_BABYLON%';
+  AND Tourism != 2
+  AND (
+      GreatPersonIndividualType IN (
+          'GREAT_PERSON_INDIVIDUAL_VALMIKI',
+          'GREAT_PERSON_INDIVIDUAL_RUMI',
+          'GREAT_PERSON_INDIVIDUAL_BEATRIX_POTTER',
+          'GREAT_PERSON_INDIVIDUAL_GABRIELA_MISTRAL'
+      )
+      OR GreatWorkType LIKE 'GREATWORK_VALMIKI_%'
+      OR GreatWorkType LIKE 'GREATWORK_RUMI_%'
+      OR GreatWorkType LIKE 'GREATWORK_BEATRIX_POTTER_%'
+      OR GreatWorkType LIKE 'GREATWORK_POTTER_%'
+      OR GreatWorkType LIKE 'GREATWORK_GABRIELA_MISTRAL_%'
+      OR GreatWorkType LIKE 'GREATWORK_MISTRAL_%'
+  );
 
 UPDATE GreatWork_YieldChanges
 SET YieldChange = 2
 WHERE YieldType = 'YIELD_CULTURE'
-  AND GreatWorkType LIKE 'GREATWORK_BABYLON%'
-  AND GreatWorkType IN (SELECT GreatWorkType FROM GreatWorks WHERE GreatWorkObjectType = 'GREATWORKOBJECT_WRITING');
+  AND YieldChange != 2
+  AND GreatWorkType IN (
+      SELECT GreatWorkType FROM GreatWorks
+      WHERE GreatWorkObjectType = 'GREATWORKOBJECT_WRITING'
+        AND (
+            GreatPersonIndividualType IN (
+                'GREAT_PERSON_INDIVIDUAL_VALMIKI',
+                'GREAT_PERSON_INDIVIDUAL_RUMI',
+                'GREAT_PERSON_INDIVIDUAL_BEATRIX_POTTER',
+                'GREAT_PERSON_INDIVIDUAL_GABRIELA_MISTRAL'
+            )
+            OR GreatWorkType LIKE 'GREATWORK_VALMIKI_%'
+            OR GreatWorkType LIKE 'GREATWORK_RUMI_%'
+            OR GreatWorkType LIKE 'GREATWORK_BEATRIX_POTTER_%'
+            OR GreatWorkType LIKE 'GREATWORK_POTTER_%'
+            OR GreatWorkType LIKE 'GREATWORK_GABRIELA_MISTRAL_%'
+            OR GreatWorkType LIKE 'GREATWORK_MISTRAL_%'
+        )
+  );
 
 -- [P1-B29] Missing DEAL_ITEM_FAVOR & Skyscrapers EndEra in GS
 INSERT OR IGNORE INTO Types (Type, Kind) VALUES ('DEAL_ITEM_FAVOR', 'KIND_DEAL_ITEM');
@@ -98,13 +132,19 @@ WHERE ModifierId = 'SKYSCRAPERS_INDUSTRIALINFORMATION'
   AND EXISTS (SELECT 1 FROM Eras WHERE EraType = 'ERA_FUTURE');
 
 -- [P1-D3, D4, D5] GS AI build tags, Science Victory list & Leader AI list typos
-DELETE FROM AiFavoredItems WHERE ListType = 'PatronOfArtsDiscussions';
-DELETE FROM AiListTypes    WHERE ListType = 'PatronOfArtsDiscussions';
+DELETE FROM Strategy_Priorities WHERE ListType = 'PatronOfArtsDiscussions';
+DELETE FROM AiFavoredItems      WHERE ListType = 'PatronOfArtsDiscussions';
+DELETE FROM AiLists             WHERE ListType = 'PatronOfArtsDiscussions';
+DELETE FROM AiListTypes         WHERE ListType = 'PatronOfArtsDiscussions';
 
 UPDATE AiLists SET LeaderType = 'TRAIT_LEADER_SUNDIATA_KEITA'
 WHERE ListType IN ('KeitaGreatWorks', 'KeitaCivics', 'KeitaTechs', 'KeitaWonders');
 
-UPDATE AiFavoredItems SET ListType = 'SuliemanCivics'
+UPDATE OR IGNORE AiFavoredItems SET ListType = 'SuliemanCivics'
+WHERE ListType = 'SuliemanTechs'
+  AND Item = 'CIVIC_GAMES_RECREATION'
+  AND EXISTS (SELECT 1 FROM AiListTypes WHERE ListType = 'SuliemanCivics');
+DELETE FROM AiFavoredItems
 WHERE ListType = 'SuliemanTechs'
   AND Item = 'CIVIC_GAMES_RECREATION'
   AND EXISTS (SELECT 1 FROM AiListTypes WHERE ListType = 'SuliemanCivics');

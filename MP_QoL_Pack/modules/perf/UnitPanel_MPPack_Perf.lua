@@ -158,9 +158,11 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
         if pUnit == nil then
             return;
         end
+        local refreshed = false;
         if Refresh ~= nil then
-            pcall(Refresh, pUnit:GetOwner(), pUnit:GetID());
-        elseif OnRefresh ~= nil then
+            refreshed = pcall(Refresh, pUnit:GetOwner(), pUnit:GetID());
+        end
+        if not refreshed and OnRefresh ~= nil then
             pcall(OnRefresh);
         end
     end

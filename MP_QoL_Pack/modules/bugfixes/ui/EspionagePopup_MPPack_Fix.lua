@@ -11,7 +11,7 @@ local MPPack_EspPopupFiles = {
 };
 for _, file in ipairs(MPPack_EspPopupFiles) do
 	include(file);
-	if Initialize ~= nil then
+	if GetSpyRankNameByLevel ~= nil or Initialize ~= nil then
 		break;
 	end
 end

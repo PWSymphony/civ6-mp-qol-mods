@@ -26,6 +26,7 @@ local s_CacheBuilt = false
 local s_TerrainMoveCost = {}
 local s_FeatureMoveCost = {}
 local s_RouteMoveCost = {}
+local s_RouteSupportsBridges = {}
 local s_RailroadIndex = -1
 
 local function EnsureCostCache()
@@ -37,6 +38,7 @@ local function EnsureCostCache()
     s_TerrainMoveCost = {}
     s_FeatureMoveCost = {}
     s_RouteMoveCost = {}
+    s_RouteSupportsBridges = {}
     s_RailroadIndex = -1
 
     if GameInfo == nil then
@@ -63,6 +65,7 @@ local function EnsureCostCache()
         for row in GameInfo.Routes() do
             if row.Index ~= nil then
                 s_RouteMoveCost[row.Index] = tonumber(row.MovementCost) or 1
+                s_RouteSupportsBridges[row.Index] = (row.SupportsBridges == true or tonumber(row.SupportsBridges) == 1)
                 if row.RouteType == "ROUTE_RAILROAD" then
                     s_RailroadIndex = row.Index
                 end
@@ -179,6 +182,12 @@ function PF.GetStepCost(fromPlot, toPlot, playerID, railroadIndex)
     local toRoute = toRouteActive and toPlot:GetRouteType() or -1
     local fromRoute = fromRouteActive and fromPlot:GetRouteType() or -1
 
+    local isRiverCrossing = false
+    if fromPlot.IsRiverCrossingToPlot ~= nil then
+        isRiverCrossing = fromPlot:IsRiverCrossingToPlot(toPlot)
+    end
+    local hasBridge = (fromRoute >= 0 and toRoute >= 0 and s_RouteSupportsBridges[fromRoute] == true and s_RouteSupportsBridges[toRoute] == true)
+
     local cost = 1.0
     if railroadIndex ~= nil and railroadIndex >= 0 and toRoute == railroadIndex then
         -- Prefer reusing existing unpillaged railroads (0.25 railroad-to-railroad, 0.50 entry)
@@ -187,13 +196,19 @@ function PF.GetStepCost(fromPlot, toPlot, playerID, railroadIndex)
         else
             cost = 0.50
         end
+        if isRiverCrossing and not hasBridge then
+            cost = cost + RIVER_CROSSING_PENALTY
+        end
     elseif toRoute >= 0 then
-        -- Existing unpillaged roads ignore terrain/feature extra cost and bridge rivers
+        -- Existing unpillaged roads ignore terrain/feature extra cost; only bridge if SupportsBridges=1
         local roadCost = s_RouteMoveCost[toRoute]
         if roadCost == nil or roadCost < MIN_EDGE_COST then
             roadCost = 1.0
         end
         cost = roadCost
+        if isRiverCrossing and not hasBridge then
+            cost = cost + RIVER_CROSSING_PENALTY
+        end
     else
         -- Unimproved route tile: Terrain + Feature + River Crossing penalty
         local terrainIdx = toPlot:GetTerrainType()
@@ -205,11 +220,7 @@ function PF.GetStepCost(fromPlot, toPlot, playerID, railroadIndex)
             cost = 1.0
         end
 
-        -- River crossing without a road/bridge on toPlot stalls movement
-        local isRiverCrossing = false
-        if fromPlot.IsRiverCrossingToPlot ~= nil then
-            isRiverCrossing = fromPlot:IsRiverCrossingToPlot(toPlot)
-        end
+        -- River crossing without a bridged road stalls movement
         if isRiverCrossing then
             cost = cost + RIVER_CROSSING_PENALTY
         end
@@ -316,21 +327,27 @@ function PF.EstimatePathStats(plots, totalCost, railroadIndex, baseMoves)
             local prevPlot = Map.GetPlotByIndex(plots[i - 1])
             local stepMP = 1
             if prevPlot ~= nil then
-                -- By the time the engineer steps from prevPlot (which will have a railroad built on it)
-                -- onto pPlot, railroad-to-railroad (0.25) applies if pPlot already has an unpillaged railroad.
+                -- By the time the engineer steps from prevPlot (which will have a railroad built on it,
+                -- supporting bridges) onto pPlot, railroad-to-railroad (0.25) applies if pPlot already
+                -- has an unpillaged railroad.
                 local toActive = IsPlotRouteActive(pPlot)
                 local toRoute = toActive and pPlot:GetRouteType() or -1
+                local isRiver = (prevPlot.IsRiverCrossingToPlot ~= nil and prevPlot:IsRiverCrossingToPlot(pPlot))
+                local riverMP = (moveBudget >= 3) and 3 or moveBudget
                 if railroadIndex >= 0 and toRoute == railroadIndex then
                     stepMP = 0.25
                 elseif toRoute >= 0 then
                     stepMP = s_RouteMoveCost[toRoute] or 1
+                    if isRiver and not s_RouteSupportsBridges[toRoute] then
+                        stepMP = math.max(stepMP, riverMP)
+                    end
                 else
                     local tCost = s_TerrainMoveCost[pPlot:GetTerrainType()] or 1
                     local fIdx = pPlot:GetFeatureType()
                     local fCost = (fIdx ~= nil and fIdx ~= -1 and s_FeatureMoveCost[fIdx]) or 0
                     stepMP = math.max(1, tCost + fCost)
-                    if prevPlot.IsRiverCrossingToPlot ~= nil and prevPlot:IsRiverCrossingToPlot(pPlot) then
-                        stepMP = moveBudget -- river crossing consumes remaining MP
+                    if isRiver then
+                        stepMP = math.max(stepMP, riverMP)
                     end
                 end
             end
@@ -341,7 +358,7 @@ function PF.EstimatePathStats(plots, totalCost, railroadIndex, baseMoves)
             remMP = math.max(0, remMP - stepMP)
         end
 
-        local hasRail = (pPlot ~= nil and railroadIndex >= 0 and pPlot:GetRouteType() == railroadIndex)
+        local hasRail = (pPlot ~= nil and railroadIndex >= 0 and IsPlotRouteActive(pPlot) and pPlot:GetRouteType() == railroadIndex)
         if hasRail then
             existingCount = existingCount + 1
         else
@@ -401,8 +418,18 @@ function PF.FindRailroadPath(startPlotIndex, endPlotIndex, playerID, options)
         return PF.EstimatePathStats({ startPlotIndex }, 0, railroadIndex, baseMoves), nil
     end
 
+    -- O(1) landmass prune: pure land railroad path cannot cross oceans between separate areas
+    if startPlot.GetArea ~= nil and endPlot.GetArea ~= nil then
+        local startArea = startPlot:GetArea()
+        local endArea = endPlot:GetArea()
+        if startArea ~= nil and endArea ~= nil and startArea ~= endArea then
+            return nil, "LOC_MPPACK_AUTORAIL_ERR_NO_PATH"
+        end
+    end
+
     local endX, endY = endPlot:GetX(), endPlot:GetY()
     local maxNodes = (options and options.maxNodes) or DEFAULT_MAX_NODES
+    local avoidPlotFn = options and options.avoidPlotFn or nil
 
     local openHeap = {}
     local gScore = {}
@@ -441,7 +468,10 @@ function PF.FindRailroadPath(startPlotIndex, endPlotIndex, playerID, options)
                     local adjPlot = Map.GetAdjacentPlot(cx, cy, dir)
                     if adjPlot ~= nil then
                         local adjId = adjPlot:GetIndex()
-                        if not closed[adjId] and PF.IsPlotValidForRailroad(adjPlot, playerID, pVis) then
+                        if not closed[adjId]
+                            and PF.IsPlotValidForRailroad(adjPlot, playerID, pVis)
+                            and (adjId == endPlotIndex or avoidPlotFn == nil or not avoidPlotFn(adjPlot, adjId))
+                        then
                             local stepCost = PF.GetStepCost(curPlot, adjPlot, playerID, railroadIndex)
                             local tentativeG = curG + stepCost
                             local prevG = gScore[adjId]

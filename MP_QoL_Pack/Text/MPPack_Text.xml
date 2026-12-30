@@ -26,10 +26,10 @@
       <Text>可收获奢侈品资源</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_HARVEST_LUXURY_DESC" Language="en_US">
-      <Text>Allow Builders to harvest Luxury resources after researching their improvement technology (Irrigation for Plantations, Mining for Mines/Quarries, Animal Husbandry for Camps, Sailing for Sea resources).</Text>
+      <Text>Allow Builders to harvest Luxury resources after researching their improvement technology (Irrigation for Plantations, Mining for Mines, Masonry for Quarries, Animal Husbandry for Camps, Sailing for Sea resources).</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_HARVEST_LUXURY_DESC" Language="zh_Hans_CN">
-      <Text>允许工人收获奢侈品资源（需先研发对应改良科技：种植园类需灌溉、矿山/采石场类需采矿、营地类需畜牧业、海上类需航海术，且地块未建造改良）。</Text>
+      <Text>允许工人收获奢侈品资源（需先研发对应改良科技：种植园类需灌溉、矿山类需采矿、采石场类需砌砖、营地类需畜牧业、海上类需航海术，且地块未建造改良）。</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_HARVEST_STRATEGIC_NAME" Language="en_US">
       <Text>Harvestable Strategic &amp; Artifact Resources</Text>
@@ -212,10 +212,10 @@
       <Text>清除区域下的泛滥平原</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_CLEAR_FP_BUTTON_DESC" Language="en_US">
-      <Text>Spend 1 [ICON_Charges] Build Charge and remaining [ICON_Movement] Movement to remove Floodplains beneath this district (requires Irrigation; Dams and Great Bath are protected).</Text>
+      <Text>Spend 1 [ICON_Charges] Build Charge and remaining [ICON_Movement] Movement to remove Floodplains beneath this district (requires Irrigation; Dams, Great Bath, and Etemenanki are protected).</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_CLEAR_FP_BUTTON_DESC" Language="zh_Hans_CN">
-      <Text>消耗 1 点 [ICON_Charges] 劳动力与剩余 [ICON_Movement] 移动力，清除该区域下的泛滥平原（需研发「灌溉」；堤坝与大浴场受保护不可清除）。</Text>
+      <Text>消耗 1 点 [ICON_Charges] 劳动力与剩余 [ICON_Movement] 移动力，清除该区域下的泛滥平原（需研发「灌溉」；堤坝、大浴场与埃特曼安吉神庙受保护不可清除）。</Text>
     </Replace>
     <Replace Tag="LOC_MPPACK_CLEAR_FP_NEED_IRRIGATION" Language="en_US">
       <Text>Requires Technology: Irrigation</Text>

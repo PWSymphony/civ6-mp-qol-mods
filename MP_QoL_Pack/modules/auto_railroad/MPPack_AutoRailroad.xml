@@ -55,8 +55,8 @@
     <!-- Tokenized Async Timers (Hidden="0" ensures ForgeUI always ticks animations) -->
     <!-- DispatchTimer: ~0.2s pacing between serialized operations / turn-start wakeups -->
     <SlideAnim ID="DispatchTimer" Size="0,0" Start="0,0" End="0,0" Speed="5.0" Function="Root" Cycle="Once" Hidden="0" Stopped="1"/>
-    <!-- StepTimer: ~2.5s watchdog for in-flight MP network operations -->
-    <SlideAnim ID="StepTimer" Size="0,0" Start="0,0" End="0,0" Speed="0.4" Function="Root" Cycle="Once" Hidden="0" Stopped="1"/>
+    <!-- StepTimer: ~4.0s watchdog for in-flight MP network operations (tolerant of late-game jitter) -->
+    <SlideAnim ID="StepTimer" Size="0,0" Start="0,0" End="0,0" Speed="0.25" Function="Root" Cycle="Once" Hidden="0" Stopped="1"/>
     <!-- ToastTimer: ~5.0s auto-dismiss for informational status banners -->
     <SlideAnim ID="ToastTimer" Size="0,0" Start="0,0" End="0,0" Speed="0.2" Function="Root" Cycle="Once" Hidden="0" Stopped="1"/>
 </Context>
