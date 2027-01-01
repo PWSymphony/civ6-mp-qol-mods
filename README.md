@@ -12,8 +12,8 @@
 | `WORKSHOP_DESCRIPTION.md` | Steam 创意工坊网页端介绍页 BBCode 完整文案（可直接粘贴到创意工坊编辑页；命令行上传也可使用 `--sync-metadata` 从 `.modinfo` 自动同步纯文本简介） |
 | `CHANGELOG.md` | 全量变更日志（精确到分钟，含每次修改内容、原因与联机影响） |
 | `AGENTS.md` | 仓库开发、联机防重载红线与独立 Agent 合并审核规范 |
-| `assets/workshop_preview.jpg` | Steam 创意工坊 16:9 封面预览图（`1280×720`，`< 1 MB`，发布脚本自动读取） |
-| `scripts/publish_steam.ps1` | Windows Steam 创意工坊发布脚本（支持 `steamcmd` 自动检测/下载、`.modinfo` 完整性校验、离线 ZIP 打包与本地 Mods 目录安装） |
+| `assets/workshop_preview.jpg` | Steam 创意工坊 16:9 封面预览图（`1280×720`，`< 1 MB`，默认不自动上传；加 `-WithPreview` / `--with-preview` 时读取） |
+| `scripts/publish_steam.ps1` | Windows Steam 创意工坊发布脚本（支持 `steamcmd` 自动检测/下载、`.modinfo` 完整性校验、离线 ZIP 打包与本地 Mods 目录安装，默认不覆盖工坊封面） |
 | `scripts/publish_steam.sh` | macOS Steam 创意工坊发布脚本（`.modinfo` 完整性校验、`steamcmd` 自动探测、`--dry-run` 预览、离线 ZIP 打包与本地 Mods 目录安装，默认不覆盖工坊封面） |
 | `scripts/publish_steam.bat` | `publish_steam.ps1` 的双击/CMD 快捷启动入口（自动绕过 PowerShell ExecutionPolicy） |
 | `Logs/`（已忽略） | 本地联机排障日志目录，已加入 `.gitignore`，不纳入 Git 追踪 |
@@ -188,7 +188,7 @@
      ```
 4. **Windows 发布到 Steam 创意工坊（`scripts/publish_steam.ps1` / `publish_steam.bat`）**：
    - 首次发布前请先用发布账号在浏览器确认 Steam 创意工坊法律协议：`https://steamcommunity.com/sharedfiles/workshoplegalagreement`。
-   - **交互式直接发布**（默认更新 `PublishedFileID = 3863402268`，若本机无 `steamcmd.exe` 会提示自动下载到 `steam_publish\steamcmd\`）：
+   - **交互式直接发布**（默认更新 `PublishedFileID = 3863402268`，**默认不上传封面图**以保留工坊现有封面；若本机无 `steamcmd.exe` 会提示自动下载到 `steam_publish\steamcmd\`）：
      - 直接双击 `scripts\publish_steam.bat`，或在 PowerShell 中运行：
        ```powershell
        .\scripts\publish_steam.ps1 -SteamUser "你的Steam登录账号" -SyncMetadata -ChangeNote "v1.3: 新增批量自动铺铁路、吸血鬼体验优化、灌溉清区域下泛滥平原、原版P0-P1 Bug修复与性能优化"
@@ -203,7 +203,8 @@
      ```
    - **可选参数**：
      - `-PublishedFileId 0`：创建全新创意工坊条目（而非更新 `3863402268`）
-     - `-PreviewFile "C:\path\to\cover.png"`：覆盖默认封面图（默认自动使用 `assets\workshop_preview.jpg`，须为 PNG/JPG/GIF 且 `< 1 MB`）
-     - `-NoPreview`：跳过封面图上传（保留创意工坊现有封面；若遇 `LegacyCloud` 报错可使用此开关，再在网页端手动上传 `assets\workshop_preview.jpg`）
+     - `-WithPreview`：显式上传默认封面图 `assets\workshop_preview.jpg`（默认不上传，避免 SteamCMD `LegacyCloud` 报错）
+     - `-PreviewFile "C:\path\to\cover.png"`：指定并上传自定义封面图（须为 PNG/JPG/GIF 且 `< 1 MB`）
+     - `-NoPreview`：不上传封面图（现为默认行为，保留参数以兼容旧命令）
      - `-SyncMetadata`：更新已有条目时，同步用 `MP_QoL_Pack.modinfo` 的中文标题与简介覆盖创意工坊页面文案
      - `-Visibility 0|1|2`：设置可见性（`0` 公开、`1` 仅好友、`2` 隐藏）

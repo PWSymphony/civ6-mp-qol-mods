@@ -10,7 +10,10 @@
       - Installs directly to the local Civ 6 Mods folder (use -InstallLocal)
 
 .EXAMPLE
-    .\scripts\publish_steam.ps1 -SteamUser "your_steam_login" -ChangeNote "v1.2: Fix Hextech AI desync"
+    .\scripts\publish_steam.ps1 -SteamUser "your_steam_login" -ChangeNote "v1.3: Release update"
+
+.EXAMPLE
+    .\scripts\publish_steam.ps1 -SteamUser "your_steam_login" -WithPreview -ChangeNote "v1.3: Update cover image"
 
 .EXAMPLE
     .\scripts\publish_steam.ps1 -DryRun
@@ -31,6 +34,7 @@ param(
     [string]$Visibility = "",
     [string]$SteamCmdPath = "",
     [switch]$SyncMetadata,
+    [switch]$WithPreview,
     [switch]$NoPreview,
     [switch]$PackageZip,
     [switch]$InstallLocal,
@@ -287,7 +291,7 @@ Write-Section "3. 生成 Steam Workshop VDF 配置"
 $resolvedPreview = ""
 if (-not $NoPreview) {
     $previewCandidate = $PreviewFile
-    if ([string]::IsNullOrWhiteSpace($previewCandidate) -and (Test-Path -LiteralPath $DefaultPreviewFile)) {
+    if ([string]::IsNullOrWhiteSpace($previewCandidate) -and $WithPreview) {
         $previewCandidate = $DefaultPreviewFile
     }
     if (-not [string]::IsNullOrWhiteSpace($previewCandidate)) {
@@ -376,7 +380,7 @@ if ($isNewItem) {
     Write-Host "发布模式  : 更新已有创意工坊条目 (PublishedFileID = $effectivePublishedId)"
 }
 if ([string]::IsNullOrWhiteSpace($resolvedPreview)) {
-    Write-Host "封面图    : 未指定（保留创意工坊现有封面，避免 LegacyCloud 报错）" -ForegroundColor DarkGray
+    Write-Host "封面图    : 跳过（默认不上传，保留创意工坊现有封面；如需上传请加 -WithPreview 或 -PreviewFile）" -ForegroundColor DarkGray
 } else {
     Write-Host "封面图    : $resolvedPreview"
 }
@@ -413,7 +417,7 @@ if ($exitCode -ne 0) {
     Write-Host "SteamCMD 返回非零退出码 ($exitCode)，上传可能失败。常见排查项：" -ForegroundColor Red
     Write-Host "  1. 首次发布或更新需先同意 Steam 创意工坊法律协议：" -ForegroundColor Yellow
     Write-Host "     https://steamcommunity.com/sharedfiles/workshoplegalagreement" -ForegroundColor Yellow
-    Write-Host "  2. 若报 LegacyCloud / Preview 错误：请加参数 -NoPreview 跳过封面上传，再在创意工坊网页端手动上传 assets\workshop_preview.jpg。" -ForegroundColor Yellow
+    Write-Host "  2. 若使用了 -WithPreview / -PreviewFile 且报 LegacyCloud / Preview 错误：请去掉封面参数跳过上传，再在创意工坊网页端手动上传 assets\workshop_preview.jpg。" -ForegroundColor Yellow
     Write-Host "  3. 若报 Access Denied / Limit Exceeded：请确认当前 Steam 账号拥有《文明 6》且是 PublishedFileID ($effectivePublishedId) 的作者。" -ForegroundColor Yellow
     Write-Host "  4. 若需创建全新条目，请加参数：-PublishedFileId 0" -ForegroundColor Yellow
     exit $exitCode

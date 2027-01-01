@@ -4,6 +4,15 @@
 
 ---
 
+## 2027-01-01 21:06 — Windows Steam 创意工坊发布脚本默认不上传封面图
+
+- **修改内容**：
+  - `scripts/publish_steam.ps1`：新增 `-WithPreview` 开关，改为默认不向 `workshop.vdf` 写入 `previewfile`（与 macOS 版 `scripts/publish_steam.sh` 行为一致）；保留 `-NoPreview` 参数兼容并优先跳过封面上传；同步更新脚本示例、终端提示与失败排查说明。
+  - `README.md`：同步更新 Windows 发布脚本默认不上传封面图及 `-WithPreview` / `-PreviewFile` / `-NoPreview` 参数说明。
+- **修改原因**：在 Windows 端使用 SteamCMD 发布时携带封面图会触发上传失败（LegacyCloud/Preview 错误），默认跳过封面图并保留创意工坊现有封面可避免发布中断。
+- **联机影响**：无（仅发布工具脚本与文档，不改动 `MP_QoL_Pack/` 内容）。
+- **分支 / 提交**：`main`
+
 ## 2026-12-30 14:42 — 合并 dev 至 main 并升级至 v1.3，补全 README 与创意工坊介绍页文案
 
 - **修改内容**：
