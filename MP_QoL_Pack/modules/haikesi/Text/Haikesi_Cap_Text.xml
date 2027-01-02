@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameData>
+    <LocalizedText>
+        <!-- ================================================================ -->
+        <!-- FrontEnd Lobby Parameter: Haikesi Max Relics Cap                 -->
+        <!-- ================================================================ -->
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_NAME" Language="zh_Hans_CN">
+            <Text>海克斯数量上限</Text>
+        </Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_DESC" Language="zh_Hans_CN">
+            <Text>每位玩家（含 AI）同时最多持有的海克斯数量。默认上限为 10 个。超过上限时必须舍弃旧海克斯或刚选的新海克斯：被舍弃海克斯的持续效果（产出、战力、电力等）将立即消除，之前已产生的一次性影响（已学科技、已获金币/信仰/单位等）保留。</Text>
+        </Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_NAME" Language="en_US">
+            <Text>Hextech Augment Limit</Text>
+        </Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_DESC" Language="en_US">
+            <Text>Maximum active Hextech Augments per player (including AI). Default is 10. Exceeding the cap requires discarding old or newly selected Augments: ongoing effects (yields, combat strength, power, etc.) are removed immediately while past one-time impacts (unlocked techs, gained gold/faith/units) are preserved.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_0_NAME" Language="zh_Hans_CN"><Text>无上限</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_0_DESC" Language="zh_Hans_CN"><Text>不限制海克斯数量（原版无限叠加模式）。</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_0_NAME" Language="en_US"><Text>Unlimited</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_0_DESC" Language="en_US"><Text>No limit on active Hextech Augments.</Text></Replace>
+
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_3_NAME" Language="zh_Hans_CN"><Text>3 个</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_3_DESC" Language="zh_Hans_CN"><Text>最多同时持有 3 个海克斯。</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_3_NAME" Language="en_US"><Text>3</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_3_DESC" Language="en_US"><Text>Up to 3 active Augments.</Text></Replace>
+
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_5_NAME" Language="zh_Hans_CN"><Text>5 个</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_5_DESC" Language="zh_Hans_CN"><Text>最多同时持有 5 个海克斯。</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_5_NAME" Language="en_US"><Text>5</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_5_DESC" Language="en_US"><Text>Up to 5 active Augments.</Text></Replace>
+
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_6_NAME" Language="zh_Hans_CN"><Text>6 个</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_6_DESC" Language="zh_Hans_CN"><Text>最多同时持有 6 个海克斯。</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_6_NAME" Language="en_US"><Text>6</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_6_DESC" Language="en_US"><Text>Up to 6 active Augments.</Text></Replace>
+
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_8_NAME" Language="zh_Hans_CN"><Text>8 个</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_8_DESC" Language="zh_Hans_CN"><Text>最多同时持有 8 个海克斯。</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_8_NAME" Language="en_US"><Text>8</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_8_DESC" Language="en_US"><Text>Up to 8 active Augments.</Text></Replace>
+
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_10_NAME" Language="zh_Hans_CN"><Text>10 个（默认）</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_10_DESC" Language="zh_Hans_CN"><Text>最多同时持有 10 个海克斯（推荐默认上限）。</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_10_NAME" Language="en_US"><Text>10 (Default)</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_10_DESC" Language="en_US"><Text>Up to 10 active Augments (recommended default).</Text></Replace>
+
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_12_NAME" Language="zh_Hans_CN"><Text>12 个</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_12_DESC" Language="zh_Hans_CN"><Text>最多同时持有 12 个海克斯。</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_12_NAME" Language="en_US"><Text>12</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_12_DESC" Language="en_US"><Text>Up to 12 active Augments.</Text></Replace>
+
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_15_NAME" Language="zh_Hans_CN"><Text>15 个</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_15_DESC" Language="zh_Hans_CN"><Text>最多同时持有 15 个海克斯。</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_15_NAME" Language="en_US"><Text>15</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_15_DESC" Language="en_US"><Text>Up to 15 active Augments.</Text></Replace>
+
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_20_NAME" Language="zh_Hans_CN"><Text>20 个</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_20_DESC" Language="zh_Hans_CN"><Text>最多同时持有 20 个海克斯。</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_20_NAME" Language="en_US"><Text>20</Text></Replace>
+        <Replace Tag="LOC_NW_HAIKESI_MAX_RELICS_20_DESC" Language="en_US"><Text>Up to 20 active Augments.</Text></Replace>
+
+        <!-- ================================================================ -->
+        <!-- In-Game UI: Slot Counter & Discard Selection Modal               -->
+        <!-- ================================================================ -->
+        <Replace Tag="LOC_HAIKESI_SLOT_STATUS" Language="zh_Hans_CN">
+            <Text>已拥有海克斯：{1_Cur} / {2_Max}</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_SLOT_STATUS" Language="en_US">
+            <Text>Active Augments: {1_Cur} / {2_Max}</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_SLOT_STATUS_FULL" Language="zh_Hans_CN">
+            <Text>[COLOR_FLOAT_GOLD]海克斯已达上限（{1_Cur} / {2_Max}）— 选定新海克斯后需舍弃超出部分[ENDCOLOR]</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_SLOT_STATUS_FULL" Language="en_US">
+            <Text>[COLOR_FLOAT_GOLD]Augment Cap Reached ({1_Cur} / {2_Max}) — You must discard excess Augments after selecting[ENDCOLOR]</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_DISCARD_TITLE" Language="zh_Hans_CN">
+            <Text>海克斯超限：请选择 {1_Need} 个海克斯舍弃（已选 {2_Picked} / {1_Need}）</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_DISCARD_TITLE" Language="en_US">
+            <Text>Augment Limit Exceeded: Discard {1_Need} Augment(s) ({2_Picked} / {1_Need})</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_DISCARD_SUBTITLE" Language="zh_Hans_CN">
+            <Text>可舍弃已持有海克斯或本轮新选海克斯。舍弃旧卡将立即消除其持续效果（已获科技/金币/信仰/单位保留）；舍弃刚选的新卡将直接放弃而不触发效果。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_DISCARD_SUBTITLE" Language="en_US">
+            <Text>Discard existing or newly selected Augments. Discarding an existing Augment removes its ongoing effects immediately (past techs/gold/faith/units stay); discarding a newly selected one cancels it without triggering.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_DISCARD_TAG_NEW" Language="zh_Hans_CN">
+            <Text>[COLOR_FLOAT_SCIENCE][本轮新选 · 舍弃不生效][ENDCOLOR]</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_DISCARD_TAG_NEW" Language="en_US">
+            <Text>[COLOR_FLOAT_SCIENCE][New · Cancels if Discarded][ENDCOLOR]</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_DISCARD_TAG_OLD_ONGOING" Language="zh_Hans_CN">
+            <Text>[COLOR_FLOAT_GOLD][已持有 · 舍弃消除持续效果][ENDCOLOR]</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_DISCARD_TAG_OLD_ONGOING" Language="en_US">
+            <Text>[COLOR_FLOAT_GOLD][Active · Ongoing Effects Removed][ENDCOLOR]</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_DISCARD_TAG_OLD_ONESHOT" Language="zh_Hans_CN">
+            <Text>[COLOR_GREEN][已持有 · 已获收益保留][ENDCOLOR]</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_DISCARD_TAG_OLD_ONESHOT" Language="en_US">
+            <Text>[COLOR_GREEN][Active · Past Rewards Preserved][ENDCOLOR]</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_DISCARD_TAG_REPEATABLE" Language="zh_Hans_CN">
+            <Text>（可重复刷出）</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_DISCARD_TAG_REPEATABLE" Language="en_US">
+            <Text>(Repeatable)</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_DISCARD_TAG_PENDING_CHOICE" Language="zh_Hans_CN">
+            <Text>（待选能力/城邦）</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_DISCARD_TAG_PENDING_CHOICE" Language="en_US">
+            <Text>(Pending Choice)</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_DISCARD_CONFIRM" Language="zh_Hans_CN">
+            <Text>确认舍弃并应用</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_DISCARD_CONFIRM" Language="en_US">
+            <Text>Confirm Discard</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_DISCARD_BACK" Language="zh_Hans_CN">
+            <Text>返回重选新卡</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_DISCARD_BACK" Language="en_US">
+            <Text>Back to Selection</Text>
+        </Replace>
+    </LocalizedText>
+</GameData>

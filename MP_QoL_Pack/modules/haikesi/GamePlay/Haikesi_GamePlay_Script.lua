@@ -1,15 +1,94 @@
 -- Haikesi_GamePlay_Script
--- Author: 千川白浪
+-- Author: 千川白浪 (MP_QoL_Pack Cap & Discard Architecture Upgrade)
 -- DateCreated: 2025-7-14 16:00:00
 --------------------------------------------------------------
 -- 海克斯大乱斗 — 服务端 GamePlay 脚本
--- 负责处理海克斯遴选效果：持久化、Modifier 挂载、Lua 效果层
+-- 负责处理海克斯遴选、数量上限、超限舍弃与效果消除、首都门控同步、
+-- 仿生模仿/进贡消除、Lua 确定性效果层及 AI 同步舍弃
 --------------------------------------------------------------
 
---||======================= Debug ========================||--
+--||======================= Property Keys ========================||--
+local RelicsPropertyKey       = 'PROP_NW_HAIKESI_RELICS'
+local RelicsCountPropertyKey  = 'PROP_NW_HAIKESI_RELIC_COUNT'
+local RelicsSlotPropertyPrefix = 'PROP_NW_HAIKESI_RELIC_'
+local RelicsMetaPropertyPrefix = 'PROP_NW_HAIKESI_RELIC_META_'
+local MimicTraitKey           = 'PROP_NW_HAIKESI_MIMIC_TRAIT'
+local PendingMimicKey         = 'PROP_NW_HAIKESI_PENDING_MIMIC'
+local PendingTributeKey       = 'PROP_NW_HAIKESI_PENDING_TRIBUTE'
+local TRIBUTE_PROP_PREFIX     = 'PROP_NW_HAIKESI_TRIBUTE_'
+local QUANTUM_PROP_KEY        = 'PROP_NW_HAIKESI_QUANTUM'
+local DICEMANIAC_PROP_KEY     = 'PROP_NW_HAIKESI_DICEMANIAC'
+local NO_REROLL_PROP_KEY      = 'PROP_NW_HAIKESI_NO_REROLL'
+local CAP_PLOT_PROP_KEY       = 'PROP_NW_HAIKESI_CAP_PLOT'
+local CAP_KEYS_PROP_KEY       = 'PROP_NW_HAIKESI_CAP_KEYS'
+local LOCKED_PROP_PREFIX      = 'PROP_NW_HAIKESI_LOCKED_'
+local ATTACHED_PROP_PREFIX    = 'PROP_NW_HK_ATT_'
+local CNTR_USED_PROP_PREFIX   = 'PROP_NW_HK_CNTR_USED_'
 
--- 内存 Map：RelicType → ModifierId[]（在 Initialize 中构建，支持按需懒构建）
-local g_RelicModifierMap = nil
+local PLACEHOLDER_MODIFIER_ID = 'MODIFIER_NW_HAIKESI_PLACEHOLDER_UNIT'
+local HAIKESI_DEBUG_PREREQS   = false
+local g_PrereqDebugPrinted    = {}
+
+--||======================= Static Registry Caches ========================||--
+local g_RelicModifierMap   = nil  -- [RelicType] = { ModifierId, ... }
+local g_RelicRegMap        = nil  -- [RelicType] = { { ModifierId, Mode, GatePrefix, PropName, MaxLayers }, ... }
+local g_TributeRegMap      = nil  -- [TraitType] = { { ModifierId, Mode, GateModifier, PropName }, ... }
+local g_MimicRegMap        = nil  -- [TraitType] = { { ModifierId, Mode, GateModifier, PropName }, ... }
+local g_CivToCityStateTrait = nil -- [CivType] = TraitType
+
+-- AI 专属海克斯池（与 Haikesi_Panel.lua 及 Haikesi_AI_Relics.sql 严格一致）
+local AI_RELIC_TYPES = {
+    -- 赠建筑（3）
+    'NW_AI_ECHO_GRANARY', 'NW_AI_ECHO_MONUMENT', 'NW_AI_ECHO_WATER_MILL',
+    -- 深渊之力（3）
+    'NW_AI_ABYSS_POWER_1', 'NW_AI_ABYSS_POWER_2', 'NW_AI_ABYSS_POWER_3',
+    -- 深渊迅捷（3）
+    'NW_AI_ABYSS_SPEED_1', 'NW_AI_ABYSS_SPEED_2', 'NW_AI_ABYSS_SPEED_3',
+    -- 深渊系列（5）
+    'NW_AI_ABYSS_GOLD', 'NW_AI_ABYSS_FAITH', 'NW_AI_ABYSS_BUILDER', 'NW_AI_ABYSS_TRADE', 'NW_AI_ABYSS_POP',
+    -- 轮回（3）
+    'NW_AI_ABYSS_REINCARNATION_1', 'NW_AI_ABYSS_REINCARNATION_2', 'NW_AI_ABYSS_REINCARNATION_3',
+    -- 属性（6）
+    'NW_AI_STATS_1', 'NW_AI_STATS_2', 'NW_AI_STATS_3', 'NW_AI_STATS_4', 'NW_AI_STATS_5', 'NW_AI_STATS_6',
+    -- 回响（8）
+    'NW_AI_ECHO_SETTLER', 'NW_AI_ECHO_BUILDER', 'NW_AI_ECHO_MELEE', 'NW_AI_ECHO_RANGED',
+    'NW_AI_ECHO_LIGHT_CAVALRY', 'NW_AI_ECHO_HEAVY_CAVALRY', 'NW_AI_ECHO_ANTI_CAVALRY', 'NW_AI_ECHO_SIEGE',
+}
+local AI_RELIC_TYPE_SET = {}
+for _, t in ipairs(AI_RELIC_TYPES) do AI_RELIC_TYPE_SET[t] = true end
+
+-- AI 舍弃优先级（数值越小越优先被舍弃；同优先级按槽位先后 FIFO，100% 确定性）
+local AI_DISCARD_PRIORITY = {
+    -- 第 1 优先：纯一次性已兑现卡（丢弃零持续损失）
+    NW_AI_ABYSS_GOLD            = 1,
+    NW_AI_ABYSS_FAITH           = 1,
+    NW_AI_ABYSS_BUILDER         = 1,
+    NW_AI_ABYSS_POP             = 1,
+    NW_AI_ABYSS_REINCARNATION_1 = 1,
+    -- 第 2 优先：早期赠建筑卡（已有城市建筑保留）
+    NW_AI_ECHO_GRANARY          = 2,
+    NW_AI_ECHO_MONUMENT         = 2,
+    NW_AI_ECHO_WATER_MILL       = 2,
+    NW_AI_ABYSS_REINCARNATION_3 = 2,
+    -- 第 3 优先：混合辅助卡
+    NW_AI_ABYSS_TRADE           = 3,
+    NW_AI_ABYSS_REINCARNATION_2 = 3,
+    -- 第 4 优先：核心持续战力/速度/属性/产兵回响（默认 4）
+}
+
+local function GetMaxRelicsCap()
+    local raw = GameConfiguration.GetValue('NW_HAIKESI_MAX_RELICS')
+    if raw == nil then return 0 end -- 旧存档默认兼容无上限
+    local n = tonumber(raw)
+    if n == nil or n <= 0 then return 0 end
+    return math.floor(n)
+end
+
+local function DebugPrereqOnce(key, message)
+    if not HAIKESI_DEBUG_PREREQS or g_PrereqDebugPrinted[key] then return end
+    g_PrereqDebugPrinted[key] = true
+    print(message)
+end
 
 local function EnsureRelicModifierMap()
     if g_RelicModifierMap ~= nil then
@@ -28,20 +107,107 @@ local function EnsureRelicModifierMap()
     return g_RelicModifierMap
 end
 
---||======================= Key ========================||--
-local RelicsPropertyKey = 'PROP_NW_HAIKESI_RELICS'
-local RelicsCountPropertyKey = 'PROP_NW_HAIKESI_RELIC_COUNT'
-local RelicsSlotPropertyPrefix = 'PROP_NW_HAIKESI_RELIC_'
--- 仿生模仿 (MIMICRUNE) 能力选择相关：仅记录玩家最终选定的 Trait（tooltip 用）
-local MimicTraitKey = 'PROP_NW_HAIKESI_MIMIC_TRAIT'
-local QUANTUM_PROP_KEY = 'PROP_NW_HAIKESI_QUANTUM' 
-local HAIKESI_DEBUG_PREREQS = false
-local g_PrereqDebugPrinted = {}
+local function EnsureCapRegistries()
+    if g_RelicRegMap ~= nil then return end
+    g_RelicRegMap = {}
+    g_TributeRegMap = {}
+    g_MimicRegMap = {}
 
-local function DebugPrereqOnce(key, message)
-    if not HAIKESI_DEBUG_PREREQS or g_PrereqDebugPrinted[key] then return end
-    g_PrereqDebugPrinted[key] = true
-    print(message)
+    if GameInfo.Haikesi_Cap_Modifier_Registry ~= nil then
+        for row in GameInfo.Haikesi_Cap_Modifier_Registry() do
+            local rt = row.RelicType
+            if rt ~= nil then
+                if g_RelicRegMap[rt] == nil then g_RelicRegMap[rt] = {} end
+                table.insert(g_RelicRegMap[rt], {
+                    ModifierId = row.ModifierId,
+                    Mode       = row.Mode,
+                    GatePrefix = row.GatePrefix,
+                    PropName   = row.PropName,
+                    MaxLayers  = tonumber(row.MaxLayers) or 1,
+                })
+            end
+        end
+    end
+
+    if GameInfo.Haikesi_Cap_Tribute_Registry ~= nil then
+        for row in GameInfo.Haikesi_Cap_Tribute_Registry() do
+            local tt = row.TraitType
+            if tt ~= nil then
+                if g_TributeRegMap[tt] == nil then g_TributeRegMap[tt] = {} end
+                table.insert(g_TributeRegMap[tt], {
+                    ModifierId   = row.ModifierId,
+                    Mode         = row.Mode,
+                    GateModifier = row.GateModifier,
+                    PropName     = row.PropName,
+                })
+            end
+        end
+    end
+
+    if GameInfo.Haikesi_Cap_Mimic_Registry ~= nil then
+        for row in GameInfo.Haikesi_Cap_Mimic_Registry() do
+            local tt = row.TraitType
+            if tt ~= nil then
+                if g_MimicRegMap[tt] == nil then g_MimicRegMap[tt] = {} end
+                table.insert(g_MimicRegMap[tt], {
+                    ModifierId   = row.ModifierId,
+                    Mode         = row.Mode,
+                    GateModifier = row.GateModifier,
+                    PropName     = row.PropName,
+                })
+            end
+        end
+    end
+end
+
+local GENERIC_MINOR_TRAITS = {
+    MINOR_CIV_SCIENTIFIC_TRAIT   = true,
+    MINOR_CIV_RELIGIOUS_TRAIT    = true,
+    MINOR_CIV_TRADE_TRAIT        = true,
+    MINOR_CIV_CULTURAL_TRAIT     = true,
+    MINOR_CIV_MILITARISTIC_TRAIT = true,
+    MINOR_CIV_INDUSTRIAL_TRAIT   = true,
+}
+
+local function ResolveCityStateTrait(civType)
+    if civType == nil or civType == '' then return nil end
+    if g_CivToCityStateTrait == nil then
+        g_CivToCityStateTrait = {}
+        local civToLeader = {}
+        for row in GameInfo.CivilizationLeaders() do
+            if row.CivilizationType ~= nil and row.LeaderType ~= nil and civToLeader[row.CivilizationType] == nil then
+                civToLeader[row.CivilizationType] = row.LeaderType
+            end
+        end
+        local leaderToTrait = {}
+        for row in GameInfo.LeaderTraits() do
+            if row.LeaderType ~= nil and row.TraitType ~= nil and not GENERIC_MINOR_TRAITS[row.TraitType] then
+                if leaderToTrait[row.LeaderType] == nil then
+                    leaderToTrait[row.LeaderType] = row.TraitType
+                end
+            end
+        end
+        for row in GameInfo.Civilizations() do
+            local ct = row.CivilizationType
+            if ct ~= nil and row.StartingCivilizationLevelType == 'CIVILIZATION_LEVEL_CITY_STATE' then
+                local lt = civToLeader[ct]
+                local tt = lt ~= nil and leaderToTrait[lt] or nil
+                if tt == nil then
+                    local suffix = string.match(ct, '^CIVILIZATION_(.+)$')
+                    if suffix ~= nil then
+                        local candidate = 'MINOR_CIV_' .. suffix .. '_TRAIT'
+                        if GameInfo.Traits[candidate] ~= nil then
+                            tt = candidate
+                        end
+                    end
+                end
+                if tt ~= nil then
+                    g_CivToCityStateTrait[ct] = tt
+                end
+            end
+        end
+    end
+    return g_CivToCityStateTrait[civType]
 end
 
 local function GetPlayerConfigTypes(playerID)
@@ -50,8 +216,6 @@ local function GetPlayerConfigTypes(playerID)
     return pConfig:GetCivilizationTypeName(), pConfig:GetLeaderTypeName()
 end
 
--- 将标准速度回合数缩放为当前游戏速度下的等效回合数
--- 基于 GameSpeeds.CostMultiplier（标准=100, 快速≈67, 史诗=150, 马拉松=300）
 local function ScaleTurnForGameSpeed(standardTurn)
     if standardTurn == nil then return nil end
     local gameSpeedType = GameConfiguration.GetGameSpeedType()
@@ -74,21 +238,27 @@ local function GetRelicTypeFromIndex(index)
     return nil
 end
 
-local function GetSelectedRelicTypeListForPlayer(pPlayer)
-    local relicTypes = {}
+--||======================= Active Slot Persistence ========================||--
+local function GetActiveSlotEntries(pPlayer)
+    local entries = {}
     local count = tonumber(pPlayer:GetProperty(RelicsCountPropertyKey) or 0) or 0
     if count > 0 then
         for i = 1, count do
             local relicType = pPlayer:GetProperty(RelicsSlotPropertyPrefix .. i)
             if relicType ~= nil and GameInfo.Haikesi_Relics[relicType] ~= nil then
-                table.insert(relicTypes, relicType)
+                local meta = pPlayer:GetProperty(RelicsMetaPropertyPrefix .. i)
+                table.insert(entries, {
+                    relicType = relicType,
+                    meta = (meta ~= nil and tostring(meta)) or '',
+                })
             end
         end
     end
-    if #relicTypes > 0 then
-        return relicTypes
+    if #entries > 0 then
+        return entries
     end
 
+    -- Legacy fallback: old index string
     local prop = pPlayer:GetProperty(RelicsPropertyKey) or ""
     if prop ~= "" then
         for idxStr in string.gmatch(prop, "[^|]+") do
@@ -96,106 +266,328 @@ local function GetSelectedRelicTypeListForPlayer(pPlayer)
             if idx ~= nil then
                 local relicType = GetRelicTypeFromIndex(idx)
                 if relicType ~= nil then
-                    table.insert(relicTypes, relicType)
+                    table.insert(entries, { relicType = relicType, meta = '' })
                 end
             end
         end
+    end
+    return entries
+end
+
+local function SaveActiveSlotEntries(pPlayer, entries, prevCount)
+    local oldCount = math.max(tonumber(prevCount) or 0, tonumber(pPlayer:GetProperty(RelicsCountPropertyKey) or 0) or 0)
+    local newCount = #entries
+    local relicIndexes = {}
+
+    for i = 1, newCount do
+        local e = entries[i]
+        pPlayer:SetProperty(RelicsSlotPropertyPrefix .. i, e.relicType)
+        pPlayer:SetProperty(RelicsMetaPropertyPrefix .. i, e.meta or '')
+        local relicDef = GameInfo.Haikesi_Relics[e.relicType]
+        if relicDef ~= nil then
+            table.insert(relicIndexes, tostring(relicDef.Index))
+        end
+    end
+
+    -- Explicitly clear trailing stale slots
+    for i = newCount + 1, oldCount do
+        pPlayer:SetProperty(RelicsSlotPropertyPrefix .. i, nil)
+        pPlayer:SetProperty(RelicsMetaPropertyPrefix .. i, nil)
+    end
+
+    pPlayer:SetProperty(RelicsCountPropertyKey, newCount)
+    pPlayer:SetProperty(RelicsPropertyKey, table.concat(relicIndexes, "|"))
+end
+
+local function GetSelectedRelicTypeListForPlayer(pPlayer)
+    local entries = GetActiveSlotEntries(pPlayer)
+    local relicTypes = {}
+    for _, e in ipairs(entries) do
+        table.insert(relicTypes, e.relicType)
     end
     return relicTypes
 end
 
 local function GetSelectedRelicTypesForPlayer(pPlayer)
     local selected = {}
-    for _, relicType in ipairs(GetSelectedRelicTypeListForPlayer(pPlayer)) do
-        selected[relicType] = true
+    for _, e in ipairs(GetActiveSlotEntries(pPlayer)) do
+        selected[e.relicType] = true
     end
     return selected
 end
 
+local function CountRelicTypeForPlayer(pPlayer, targetRelicType)
+    local c = 0
+    for _, e in ipairs(GetActiveSlotEntries(pPlayer)) do
+        if e.relicType == targetRelicType then
+            c = c + 1
+        end
+    end
+    return c
+end
+
+local function HasActiveRelic(pPlayer, relicType)
+    return CountRelicTypeForPlayer(pPlayer, relicType) > 0
+end
+
+--||======================= Capital Plot Gate Synchronization ========================||--
+local function AttachModifierOnce(pPlayer, modId)
+    local key = ATTACHED_PROP_PREFIX .. modId
+    if (pPlayer:GetProperty(key) or 0) > 0 then
+        return false
+    end
+    if GameInfo.Modifiers[modId] == nil then
+        return false
+    end
+    pPlayer:AttachModifierByID(modId)
+    pPlayer:SetProperty(key, 1)
+    return true
+end
+
+local function AttachNextCounterModifier(pPlayer, prefix, maxLayers)
+    local usedKey = CNTR_USED_PROP_PREFIX .. prefix
+    local used = tonumber(pPlayer:GetProperty(usedKey) or 0) or 0
+    local nextLayer = used + 1
+    if maxLayers ~= nil and maxLayers > 1 then
+        if nextLayer > maxLayers then
+            nextLayer = maxLayers
+        end
+        local modId = prefix .. tostring(nextLayer)
+        if GameInfo.Modifiers[modId] ~= nil then
+            pPlayer:AttachModifierByID(modId)
+            pPlayer:SetProperty(usedKey, nextLayer)
+            return true
+        end
+    else
+        local modId = (maxLayers == 1) and (prefix .. "1") or prefix
+        if GameInfo.Modifiers[modId] ~= nil then
+            pPlayer:AttachModifierByID(modId)
+            pPlayer:SetProperty(usedKey, nextLayer)
+            return true
+        end
+    end
+    return false
+end
+
+local function SyncPlayerCapitalGateProperties(playerID)
+    if playerID == nil or playerID < 0 or playerID > 63 then return end
+    local pPlayer = Players[playerID]
+    if pPlayer == nil then return end
+
+    EnsureCapRegistries()
+
+    local entries = GetActiveSlotEntries(pPlayer)
+    local relicCounts = {}
+    local activeMimicTraits = {}
+    local activeTributeTraits = {}
+
+    for _, e in ipairs(entries) do
+        relicCounts[e.relicType] = (relicCounts[e.relicType] or 0) + 1
+        if e.relicType == 'MIMICRUNE' and e.meta ~= nil and e.meta ~= '' then
+            activeMimicTraits[e.meta] = 1
+        elseif e.relicType == 'TRIBUTERUNE' and e.meta ~= nil and e.meta ~= '' then
+            local tt = ResolveCityStateTrait(e.meta)
+            if tt ~= nil then
+                activeTributeTraits[tt] = 1
+            end
+        end
+    end
+
+    -- Legacy fallback for pre-upgrade MIMIC / TRIBUTE entries without slot meta
+    local traitProp = pPlayer:GetProperty(MimicTraitKey)
+    if traitProp ~= nil and traitProp ~= '' and (relicCounts['MIMICRUNE'] or 0) > 0 then
+        local hasAnyMeta = false
+        for _, e in ipairs(entries) do
+            if e.relicType == 'MIMICRUNE' and e.meta ~= '' then hasAnyMeta = true; break end
+        end
+        if not hasAnyMeta then
+            for tt in string.gmatch(traitProp, "[^|]+") do
+                activeMimicTraits[tt] = 1
+            end
+        end
+    end
+
+    local desired = {}
+    local desiredKeys = {}
+    local function SetDesired(propName, val)
+        if propName == nil or val == nil or val <= 0 then return end
+        if desired[propName] == nil then
+            table.insert(desiredKeys, propName)
+        end
+        desired[propName] = val
+    end
+
+    -- 1. Regular & AI Relics (deterministic sorted order)
+    local relicTypeList = {}
+    for rt, _ in pairs(relicCounts) do
+        table.insert(relicTypeList, rt)
+    end
+    table.sort(relicTypeList)
+    for _, rt in ipairs(relicTypeList) do
+        local regs = g_RelicRegMap[rt]
+        if regs ~= nil then
+            for _, reg in ipairs(regs) do
+                if reg.Mode == 'CAP_GATE' and reg.PropName ~= nil then
+                    local cnt = math.min(relicCounts[rt], reg.MaxLayers)
+                    SetDesired(reg.PropName, cnt)
+                    -- Ensure threshold layers 1..cnt are attached (idempotent)
+                    for layer = 1, cnt do
+                        AttachModifierOnce(pPlayer, reg.GatePrefix .. tostring(layer))
+                    end
+                end
+            end
+        end
+    end
+
+    -- 2. MIMIC Traits (deterministic sorted order)
+    local mimicList = {}
+    for tt, _ in pairs(activeMimicTraits) do
+        table.insert(mimicList, tt)
+    end
+    table.sort(mimicList)
+    for _, tt in ipairs(mimicList) do
+        local regs = g_MimicRegMap[tt]
+        if regs ~= nil then
+            for _, reg in ipairs(regs) do
+                if reg.Mode == 'CAP_GATE' and reg.PropName ~= nil then
+                    SetDesired(reg.PropName, 1)
+                    AttachModifierOnce(pPlayer, reg.GateModifier)
+                end
+            end
+        end
+    end
+
+    -- 3. TRIBUTE City-State Traits (deterministic sorted order)
+    local tributeList = {}
+    for tt, _ in pairs(activeTributeTraits) do
+        table.insert(tributeList, tt)
+    end
+    table.sort(tributeList)
+    for _, tt in ipairs(tributeList) do
+        local regs = g_TributeRegMap[tt]
+        if regs ~= nil then
+            for _, reg in ipairs(regs) do
+                if reg.Mode == 'CAP_GATE' and reg.PropName ~= nil then
+                    SetDesired(reg.PropName, 1)
+                    AttachModifierOnce(pPlayer, reg.GateModifier)
+                end
+            end
+        end
+    end
+
+    table.sort(desiredKeys)
+
+    local oldPlotIdx = tonumber(pPlayer:GetProperty(CAP_PLOT_PROP_KEY) or -1) or -1
+    local oldKeysStr = pPlayer:GetProperty(CAP_KEYS_PROP_KEY) or ""
+    local oldKeys = {}
+    if oldKeysStr ~= "" then
+        for k in string.gmatch(oldKeysStr, "[^|]+") do
+            table.insert(oldKeys, k)
+        end
+    end
+
+    local pCap = pPlayer:GetCities() and pPlayer:GetCities():GetCapitalCity() or nil
+    local newPlot = (pCap ~= nil) and Map.GetPlot(pCap:GetX(), pCap:GetY()) or nil
+    local newPlotIdx = (newPlot ~= nil) and newPlot:GetIndex() or -1
+
+    -- If capital moved or was lost, zero ALL previously stamped keys on old capital plot
+    if oldPlotIdx >= 0 and oldPlotIdx ~= newPlotIdx then
+        local oldPlot = Map.GetPlotByIndex(oldPlotIdx)
+        if oldPlot ~= nil then
+            for _, k in ipairs(oldKeys) do
+                oldPlot:SetProperty(k, 0)
+            end
+        end
+    end
+
+    if newPlot ~= nil then
+        -- If staying on same capital plot, zero any key no longer in desired
+        if oldPlotIdx == newPlotIdx then
+            for _, k in ipairs(oldKeys) do
+                if desired[k] == nil then
+                    newPlot:SetProperty(k, 0)
+                end
+            end
+        end
+        -- Stamp all currently desired gate properties onto capital plot
+        for _, k in ipairs(desiredKeys) do
+            newPlot:SetProperty(k, desired[k])
+        end
+        pPlayer:SetProperty(CAP_PLOT_PROP_KEY, newPlotIdx)
+        pPlayer:SetProperty(CAP_KEYS_PROP_KEY, table.concat(desiredKeys, "|"))
+    else
+        pPlayer:SetProperty(CAP_PLOT_PROP_KEY, -1)
+        pPlayer:SetProperty(CAP_KEYS_PROP_KEY, "")
+    end
+end
+
+--||======================= Prerequisites ========================||--
 local function IsTechnologyPrerequisiteMet(pPlayer, techType, allowInProgress)
     local tech = GameInfo.Technologies[techType]
     if tech == nil then return false end
-
     local pTechs = pPlayer:GetTechs()
     if pTechs == nil then return false end
     if pTechs:HasTech(tech.Index) then return true end
-
     return allowInProgress == 1
         and (pTechs:GetResearchingTech() == tech.Index or pTechs:IsResearchingTech(tech.Index))
 end
 
--- 检查玩家是否拥有指定 Trait：通过 ModCore 绑定的 PROPERTY_<TraitType> 判断（O(1)）
--- ModCore 给每个文明/领袖 Trait set PROPERTY_<TraitType>=1；替代遍历 CivilizationTraits/LeaderTraits 的 O(n) 旧逻辑
 local function PlayerHasTrait(playerID, traitType)
-    if playerID == nil or playerID == PlayerTypes.NONE then return false end
-    if traitType == nil then return false end
+    if playerID == nil or playerID == PlayerTypes.NONE or traitType == nil then return false end
     local pPlayer = Players[playerID]
     if pPlayer == nil then return false end
     return (pPlayer:GetProperty('PROPERTY_' .. traitType) or 0) > 0
 end
 
+local function PlayerNativelyHasTrait(playerID, traitType)
+    if playerID == nil or traitType == nil then return false end
+    local civType, leaderType = GetPlayerConfigTypes(playerID)
+    if civType ~= nil then
+        for row in GameInfo.CivilizationTraits() do
+            if row.CivilizationType == civType and row.TraitType == traitType then
+                return true
+            end
+        end
+    end
+    if leaderType ~= nil then
+        for row in GameInfo.LeaderTraits() do
+            if row.LeaderType == leaderType and row.TraitType == traitType then
+                return true
+            end
+        end
+    end
+    return false
+end
+
 local function AreRelicPrerequisitesMet(pPlayer, relicType, selectedTypes)
     local tableAvailable = GameInfo.Haikesi_Relic_Prerequisites ~= nil
-    local matchedRows = 0
-
     if tableAvailable then
         for req in GameInfo.Haikesi_Relic_Prerequisites() do
             if req.RelicType == relicType then
-                matchedRows = matchedRows + 1
                 if req.PrerequisiteKind == 'RELIC' then
-                    if not selectedTypes[req.PrerequisiteType] then
-                        return false
-                    end
+                    if not selectedTypes[req.PrerequisiteType] then return false end
                 elseif req.PrerequisiteKind == 'TECHNOLOGY' then
-                    if not IsTechnologyPrerequisiteMet(pPlayer, req.PrerequisiteType, req.AllowInProgress) then
-                        return false
-                    end
+                    if not IsTechnologyPrerequisiteMet(pPlayer, req.PrerequisiteType, req.AllowInProgress) then return false end
                 elseif req.PrerequisiteKind == 'TRAIT' then
-                    local playerID = pPlayer:GetID()
-                    local hasTrait = PlayerHasTrait(playerID, req.PrerequisiteType)
-                    local civType, leaderType = GetPlayerConfigTypes(playerID)
-                    DebugPrereqOnce('trait:' .. relicType .. ':' .. req.PrerequisiteType,
-                        '[Haikesi GamePlay DEBUG] Trait prereq check relic=' .. tostring(relicType)
-                        .. ' required=' .. tostring(req.PrerequisiteType)
-                        .. ' player=' .. tostring(playerID)
-                        .. ' civ=' .. tostring(civType)
-                        .. ' leader=' .. tostring(leaderType)
-                        .. ' result=' .. tostring(hasTrait))
-                    if not hasTrait then
-                        return false
-                    end
+                    if not PlayerHasTrait(pPlayer:GetID(), req.PrerequisiteType) then return false end
                 elseif req.PrerequisiteKind == 'EXCLUDE_TRAIT' then
-                    local playerID = pPlayer:GetID()
-                    local hasTrait = PlayerHasTrait(playerID, req.PrerequisiteType)
-                    DebugPrereqOnce('exclude_trait:' .. relicType .. ':' .. req.PrerequisiteType,
-                        '[Haikesi GamePlay DEBUG] ExcludeTrait check relic=' .. tostring(relicType)
-                        .. ' trait=' .. tostring(req.PrerequisiteType)
-                        .. ' player=' .. tostring(playerID)
-                        .. ' hasTrait=' .. tostring(hasTrait))
-                    if hasTrait then
-                        return false  -- 拥有该 Trait → 排除出刷新池
-                    end
+                    if PlayerHasTrait(pPlayer:GetID(), req.PrerequisiteType) then return false end
                 else
                     return false
                 end
             end
         end
     end
-
-    DebugPrereqOnce('rows:' .. relicType,
-        '[Haikesi GamePlay DEBUG] Prereq rows for relic=' .. tostring(relicType)
-        .. ' tableAvailable=' .. tostring(tableAvailable)
-        .. ' matchedRows=' .. tostring(matchedRows))
     return true
 end
+
 local function CanGrantRelicFromBonus(pPlayer, relicType, selectedTypes)
     local relicDef = GameInfo.Haikesi_Relics[relicType]
     if relicDef == nil or relicDef.IsActive ~= 1 then return false end
     if relicDef.SelectionOnly == 1 then return false end
     if selectedTypes[relicType] and relicDef.IsRepeatable ~= 1 then return false end
-    if pPlayer:GetProperty('PROP_NW_HAIKESI_LOCKED_' .. relicType) == 1 then return false end
+    if pPlayer:GetProperty(LOCKED_PROP_PREFIX .. relicType) == 1 then return false end
 
-    -- 回合限制检查（以标准速度为准）
     if relicDef.MinTurn ~= nil or relicDef.MaxTurn ~= nil then
         local currentTurn = Game.GetCurrentGameTurn()
         local scaledMin = ScaleTurnForGameSpeed(relicDef.MinTurn)
@@ -207,7 +599,245 @@ local function CanGrantRelicFromBonus(pPlayer, relicType, selectedTypes)
     return AreRelicPrerequisitesMet(pPlayer, relicType, selectedTypes)
 end
 
---||======================= Core: apply one relic to one player ========================||--
+--||======================= Event-Triggered Lua Relics (No Capital-Move Exploit) ========================||--
+local function FindStrongestUnlockedUnitForClass(pPlayer, promotionClass)
+    local pTechs = pPlayer:GetTechs()
+    local pCulture = pPlayer:GetCulture()
+    local civType = GetPlayerConfigTypes(pPlayer:GetID())
+    local playerTraits = {}
+    if civType ~= nil then
+        for row in GameInfo.CivilizationTraits() do
+            if row.CivilizationType == civType and row.TraitType ~= nil then
+                playerTraits[row.TraitType] = true
+            end
+        end
+    end
+    local _, leaderType = GetPlayerConfigTypes(pPlayer:GetID())
+    if leaderType ~= nil then
+        for row in GameInfo.LeaderTraits() do
+            if row.LeaderType == leaderType and row.TraitType ~= nil then
+                playerTraits[row.TraitType] = true
+            end
+        end
+    end
+
+    -- Map base unit -> civ unique override if owned
+    local uniqueOverride = {}
+    if GameInfo.UnitReplaces then
+        for row in GameInfo.UnitReplaces() do
+            local uInfo = GameInfo.Units[row.CivUniqueUnitType]
+            if uInfo ~= nil and (uInfo.TraitType == nil or playerTraits[uInfo.TraitType]) then
+                uniqueOverride[row.ReplacesUnitType] = row.CivUniqueUnitType
+            end
+        end
+    end
+
+    local bestUnitType = nil
+    local bestStrength = -1
+    for u in GameInfo.Units() do
+        if u.PromotionClass == promotionClass
+            and (tonumber(u.Cost) or 0) > 0
+            and u.CanTrain ~= false and tonumber(u.CanTrain) ~= 0 then
+            local traitOk = (u.TraitType == nil or playerTraits[u.TraitType] == true)
+            if traitOk then
+                local techOk = true
+                if u.PrereqTech ~= nil then
+                    local ti = GameInfo.Technologies[u.PrereqTech]
+                    techOk = (ti ~= nil and pTechs ~= nil and pTechs:HasTech(ti.Index))
+                end
+                local civicOk = true
+                if u.PrereqCivic ~= nil then
+                    local ci = GameInfo.Civics[u.PrereqCivic]
+                    civicOk = (ci ~= nil and pCulture ~= nil and pCulture:HasCivic(ci.Index))
+                end
+                if techOk and civicOk then
+                    local candidateType = uniqueOverride[u.UnitType] or u.UnitType
+                    local candInfo = GameInfo.Units[candidateType] or u
+                    local str = math.max(tonumber(candInfo.Combat) or 0, tonumber(candInfo.RangedCombat) or 0)
+                    if str > bestStrength or (str == bestStrength and bestUnitType ~= nil and candidateType < bestUnitType) then
+                        bestStrength = str
+                        bestUnitType = candidateType
+                    end
+                end
+            end
+        end
+    end
+    return bestUnitType
+end
+
+local function GrantDistrictTriggerReward(playerID, districtTypeStr, plotX, plotY)
+    local pPlayer = Players[playerID]
+    if pPlayer == nil then return end
+    local pPlot = Map.GetPlot(plotX, plotY)
+    if pPlot == nil then return end
+
+    if districtTypeStr == 'DISTRICT_COTHON' and HasActiveRelic(pPlayer, 'DUALWIELDRUNE') then
+        local markKey = 'PROP_NW_HK_COTH_' .. tostring(playerID)
+        if (pPlot:GetProperty(markKey) or 0) == 0 then
+            pPlot:SetProperty(markKey, 1)
+            local pInf = pPlayer:GetInfluence()
+            if pInf ~= nil and pInf.GiveFreeTokenToPlayer ~= nil then
+                pInf:GiveFreeTokenToPlayer()
+            end
+        end
+    elseif districtTypeStr == 'DISTRICT_ROYAL_NAVY_DOCKYARD' and HasActiveRelic(pPlayer, 'DRAWYOURSWORDRUNE') then
+        local markKey = 'PROP_NW_HK_DOCK_' .. tostring(playerID)
+        if (pPlot:GetProperty(markKey) or 0) == 0 then
+            pPlot:SetProperty(markKey, 1)
+            local unitType = FindStrongestUnlockedUnitForClass(pPlayer, 'PROMOTION_CLASS_NAVAL_RANGED') or 'UNIT_QUADRIREME'
+            local pNewUnit = UnitManager.InitUnitValidAdjacentHex(playerID, unitType, plotX, plotY, 1)
+            if pNewUnit ~= nil and pNewUnit.GetAbility ~= nil and GameInfo.UnitAbilities['ABILITY_NW_HK_DOCKYARD_SEA_MOVE'] ~= nil then
+                local pAb = pNewUnit:GetAbility()
+                if pAb ~= nil then
+                    pAb:ChangeAbilityCount('ABILITY_NW_HK_DOCKYARD_SEA_MOVE', 1)
+                end
+            end
+        end
+    elseif districtTypeStr == 'DISTRICT_ACROPOLIS' and HasActiveRelic(pPlayer, 'FEYMAGICRUNE') then
+        local markKey = 'PROP_NW_HK_ACRO_' .. tostring(playerID)
+        if (pPlot:GetProperty(markKey) or 0) == 0 then
+            pPlot:SetProperty(markKey, 1)
+            local unitType = FindStrongestUnlockedUnitForClass(pPlayer, 'PROMOTION_CLASS_ANTI_CAVALRY') or 'UNIT_SPEARMAN'
+            UnitManager.InitUnitValidAdjacentHex(playerID, unitType, plotX, plotY, 1)
+        end
+    end
+end
+
+local function ScanExistingCompletedDistrictsForRelic(playerID, targetDistrictType)
+    local pPlayer = Players[playerID]
+    if pPlayer == nil then return end
+    local dInfo = GameInfo.Districts[targetDistrictType]
+    if dInfo == nil then return end
+    local targetIdx = dInfo.Index
+    local pDistricts = pPlayer:GetDistricts()
+    if pDistricts == nil then return end
+
+    -- Sort deterministically by plotIndex before granting
+    local matched = {}
+    for _, pDist in pDistricts:Members() do
+        if pDist ~= nil and pDist:GetType() == targetIdx and pDist:IsComplete() then
+            local dx, dy = pDist:GetX(), pDist:GetY()
+            local pPlot = Map.GetPlot(dx, dy)
+            if pPlot ~= nil then
+                table.insert(matched, { idx = pPlot:GetIndex(), x = dx, y = dy })
+            end
+        end
+    end
+    table.sort(matched, function(a, b) return a.idx < b.idx end)
+    for _, m in ipairs(matched) do
+        GrantDistrictTriggerReward(playerID, targetDistrictType, m.x, m.y)
+    end
+end
+
+local function OnDistrictBuildProgressChanged(playerID, districtID, cityID, x, y, districtType, era, civ, percentComplete)
+    if percentComplete ~= 100 then return end
+    local dInfo = GameInfo.Districts[districtType]
+    if dInfo == nil or dInfo.DistrictType == nil then return end
+    GrantDistrictTriggerReward(playerID, dInfo.DistrictType, x, y)
+end
+
+local function GrantRandomUnresearchedTech(pPlayer)
+    local pTechs = pPlayer:GetTechs()
+    if pTechs == nil then return end
+    local candidates = {}
+    for row in GameInfo.Technologies() do
+        if row.Index ~= nil and not pTechs:HasTech(row.Index) and row.Repeatable ~= true and tonumber(row.Repeatable) ~= 1 then
+            table.insert(candidates, row.Index)
+        end
+    end
+    table.sort(candidates)
+    if #candidates == 0 then return end
+    local pick = candidates[Game.GetRandNum(#candidates, 'HaikesiMadScientistTech') + 1]
+    local cost = pTechs:GetResearchCost(pick)
+    pTechs:SetResearchProgress(pick, cost)
+end
+
+local function GrantRandomUnresearchedCivic(pPlayer)
+    local pCulture = pPlayer:GetCulture()
+    if pCulture == nil then return end
+    local candidates = {}
+    for row in GameInfo.Civics() do
+        if row.Index ~= nil and not pCulture:HasCivic(row.Index) and row.Repeatable ~= true and tonumber(row.Repeatable) ~= 1 then
+            table.insert(candidates, row.Index)
+        end
+    end
+    table.sort(candidates)
+    if #candidates == 0 then return end
+    local pick = candidates[Game.GetRandNum(#candidates, 'HaikesiStarlightCivic') + 1]
+    local cost = pCulture:GetCultureCost(pick)
+    pCulture:SetCulturalProgress(pick, cost)
+end
+
+local function OnUnitGreatPersonCreated(playerID, unitID, greatPersonClassID, greatPersonIndividualID)
+    local pPlayer = Players[playerID]
+    if pPlayer == nil then return end
+    local gpClass = GameInfo.GreatPersonClasses[greatPersonClassID]
+    if gpClass ~= nil and gpClass.GreatPersonClassType == 'GREAT_PERSON_CLASS_SCIENTIST' then
+        if HasActiveRelic(pPlayer, 'MADSCIENTISTRUNE') then
+            GrantRandomUnresearchedTech(pPlayer)
+        end
+    end
+    if HasActiveRelic(pPlayer, 'STARLIGHTSPLENDORRUNE') then
+        GrantRandomUnresearchedCivic(pPlayer)
+    end
+end
+
+local function OnCityAddedToMap(playerID, cityID, cityX, cityY)
+    local pPlayer = Players[playerID]
+    if pPlayer == nil then return end
+
+    -- Sync capital plot gates (handles Turn 1 first settle before capital existed!)
+    SyncPlayerCapitalGateProperties(playerID)
+
+    -- MAYABUPGRADERUNE: new city within 6 tiles of capital (not capital itself, original owner) gets 1 Builder
+    if HasActiveRelic(pPlayer, 'MAYABUPGRADERUNE') then
+        local pCap = pPlayer:GetCities():GetCapitalCity()
+        local pCity = pPlayer:GetCities():FindID(cityID)
+        local pPlot = Map.GetPlot(cityX, cityY)
+        if pCap ~= nil and pCap:GetID() ~= cityID and pPlot ~= nil then
+            local origOk = (pCity == nil or pCity.GetOriginalOwner == nil or pCity:GetOriginalOwner() == playerID)
+            local markKey = 'PROP_NW_HK_MAYAB_' .. tostring(playerID)
+            if origOk and (pPlot:GetProperty(markKey) or 0) == 0 then
+                local dist = Map.GetPlotDistance(pCap:GetX(), pCap:GetY(), cityX, cityY)
+                if dist <= 6 then
+                    pPlot:SetProperty(markKey, 1)
+                    UnitManager.InitUnitValidAdjacentHex(playerID, 'UNIT_BUILDER', cityX, cityY, 1)
+                end
+            end
+        end
+    end
+end
+
+local function OnCityConquered(newPlayerID, oldPlayerID, newCityID, cityX, cityY)
+    SyncPlayerCapitalGateProperties(oldPlayerID)
+    SyncPlayerCapitalGateProperties(newPlayerID)
+end
+
+local function OnCapitalCityChanged(playerID, cityID)
+    SyncPlayerCapitalGateProperties(playerID)
+end
+
+local function OnCityProjectCompleted(playerID, cityID, projectIndex, buildingIndex, x, y, isCancelled)
+    if not isCancelled then
+        SyncPlayerCapitalGateProperties(playerID)
+    end
+end
+
+--||======================= Core: Apply & Remove One Relic ========================||--
+local function IsRelicPlaceholder(relicType)
+    local relicModifierMap = EnsureRelicModifierMap()
+    local modifierIds = relicModifierMap[relicType]
+    if not modifierIds or #modifierIds == 0 then
+        return true
+    end
+    for _, modId in ipairs(modifierIds) do
+        if modId ~= PLACEHOLDER_MODIFIER_ID then
+            return false
+        end
+    end
+    return true
+end
+
 function ApplyRelicToPlayer(iPlayer, relicType, isSelection)
     local pPlayer = Players[iPlayer]
     if pPlayer == nil then
@@ -225,61 +855,207 @@ function ApplyRelicToPlayer(iPlayer, relicType, isSelection)
         return false
     end
 
-    local relicIndex = relicDef.Index
-    local relicTypes = GetSelectedRelicTypeListForPlayer(pPlayer)
-    table.insert(relicTypes, relicType)
+    EnsureCapRegistries()
 
-    local relicIndexes = {}
-    for _, selectedRelicType in ipairs(relicTypes) do
-        local selectedRelicDef = GameInfo.Haikesi_Relics[selectedRelicType]
-        if selectedRelicDef ~= nil then
-            table.insert(relicIndexes, tostring(selectedRelicDef.Index))
+    local entries = GetActiveSlotEntries(pPlayer)
+    local prevCount = #entries
+    table.insert(entries, { relicType = relicType, meta = '' })
+    SaveActiveSlotEntries(pPlayer, entries, prevCount)
+
+    -- Apply modifiers according to Haikesi_Cap_Modifier_Registry classification
+    local regs = g_RelicRegMap[relicType]
+    if regs ~= nil then
+        for _, reg in ipairs(regs) do
+            if reg.Mode == 'ONE_SHOT' or reg.Mode == 'COUNTER' then
+                if GameInfo.Modifiers[reg.ModifierId] ~= nil then
+                    pPlayer:AttachModifierByID(reg.ModifierId)
+                end
+            elseif reg.Mode == 'CAP_GATE' then
+                -- Gate layers are lazily attached & activated in SyncPlayerCapitalGateProperties
+            elseif reg.Mode == 'LUA_HANDLED' then
+                -- Handled deterministically in Lua hooks
+            end
+        end
+    else
+        -- Fallback if registry missing
+        local relicModifierMap = EnsureRelicModifierMap()
+        local modifierIds = relicModifierMap[relicType]
+        if modifierIds then
+            for _, modId in ipairs(modifierIds) do
+                pPlayer:AttachModifierByID(modId)
+            end
         end
     end
-    pPlayer:SetProperty(RelicsPropertyKey, table.concat(relicIndexes, "|"))
-    pPlayer:SetProperty(RelicsCountPropertyKey, #relicTypes)
-    pPlayer:SetProperty(RelicsSlotPropertyPrefix .. #relicTypes, relicType)
 
-    local relicModifierMap = EnsureRelicModifierMap()
-    local modifierIds = relicModifierMap[relicType]
-    if modifierIds then
-        for _, modId in ipairs(modifierIds) do
-            pPlayer:AttachModifierByID(modId)
-            print("[Haikesi GamePlay] attached Modifier: " .. modId .. " -> Player" .. iPlayer)
-        end
+    -- Track pending MIMIC / TRIBUTE selections via independent counters
+    if relicType == 'MIMICRUNE' then
+        local pm = tonumber(pPlayer:GetProperty(PendingMimicKey) or 0) or 0
+        pPlayer:SetProperty(PendingMimicKey, pm + 1)
+    elseif relicType == 'TRIBUTERUNE' then
+        local pt = tonumber(pPlayer:GetProperty(PendingTributeKey) or 0) or 0
+        pPlayer:SetProperty(PendingTributeKey, pt + 1)
+    end
+
+    -- Immediate district scans for event-triggered relics (marks plots once so no duplicate on capital move)
+    if relicType == 'DUALWIELDRUNE' then
+        ScanExistingCompletedDistrictsForRelic(iPlayer, 'DISTRICT_COTHON')
+    elseif relicType == 'DRAWYOURSWORDRUNE' then
+        ScanExistingCompletedDistrictsForRelic(iPlayer, 'DISTRICT_ROYAL_NAVY_DOCKYARD')
+    elseif relicType == 'FEYMAGICRUNE' then
+        ScanExistingCompletedDistrictsForRelic(iPlayer, 'DISTRICT_ACROPOLIS')
     end
 
     Haikesi_ApplyLuaEffect(iPlayer, relicType)
+    SyncPlayerCapitalGateProperties(iPlayer)
 
-    print("[Haikesi GamePlay] Player" .. iPlayer .. " gained relic " .. relicType .. " (Index=" .. relicIndex .. ")")
+    print("[Haikesi GamePlay] Player" .. iPlayer .. " gained relic " .. relicType .. " (Index=" .. relicDef.Index .. ")")
     return true
 end
 
---||======================= Main Event Handler ========================||--
--- AI 专属海克斯池（仅 NW_HAIKESI_AI_RELIC 开关开启时，AI 随玩家同步触发选其一）
--- 服务端仅做校验：relicType 必须属于 AI 池且 AI 未选过；随机选择由房主 UI 端决定（经 EXECUTE_SCRIPT 下发）
-local AI_RELIC_TYPES = {
-    -- 赠建筑（3）
-    'NW_AI_ECHO_GRANARY', 'NW_AI_ECHO_MONUMENT', 'NW_AI_ECHO_WATER_MILL',
-    -- 深渊之力（3）
-    'NW_AI_ABYSS_POWER_1', 'NW_AI_ABYSS_POWER_2', 'NW_AI_ABYSS_POWER_3',
-    -- 深渊迅捷（3）
-    'NW_AI_ABYSS_SPEED_1', 'NW_AI_ABYSS_SPEED_2', 'NW_AI_ABYSS_SPEED_3',
-    -- 深渊系列（5）
-    'NW_AI_ABYSS_GOLD', 'NW_AI_ABYSS_FAITH', 'NW_AI_ABYSS_BUILDER', 'NW_AI_ABYSS_TRADE', 'NW_AI_ABYSS_POP',
-    -- 轮回（3）
-    'NW_AI_ABYSS_REINCARNATION_1', 'NW_AI_ABYSS_REINCARNATION_2', 'NW_AI_ABYSS_REINCARNATION_3',
-    -- 属性（6）
-    'NW_AI_STATS_1', 'NW_AI_STATS_2', 'NW_AI_STATS_3', 'NW_AI_STATS_4', 'NW_AI_STATS_5', 'NW_AI_STATS_6',
-    -- 回响（8）
-    'NW_AI_ECHO_SETTLER', 'NW_AI_ECHO_BUILDER', 'NW_AI_ECHO_MELEE', 'NW_AI_ECHO_RANGED',
-    'NW_AI_ECHO_LIGHT_CAVALRY', 'NW_AI_ECHO_HEAVY_CAVALRY', 'NW_AI_ECHO_ANTI_CAVALRY', 'NW_AI_ECHO_SIEGE',
-}
-local AI_RELIC_TYPE_SET = {}
-for _, t in ipairs(AI_RELIC_TYPES) do AI_RELIC_TYPE_SET[t] = true end
+local function RemoveTokenFromPipeString(str, tokenToRemove)
+    if str == nil or str == '' then return '' end
+    local kept = {}
+    local removed = false
+    for tok in string.gmatch(str, "[^|]+") do
+        if not removed and tok == tokenToRemove then
+            removed = true
+        else
+            table.insert(kept, tok)
+        end
+    end
+    return table.concat(kept, "|")
+end
 
--- 确定性选取负责下发 AI 海克斯的人类玩家 ID（0..63 中首位存活人类，与 UI 端算法 100% 一致）
--- 避免硬编码 iPlayer == 0（房主不在 0 号位或 0 号玩家阵亡/断线时 AI 停止获益）
+-- Discard an existing active relic slot (1-based index):
+--   - Removes ongoing effects immediately (CAP_GATE -> property decrement/0, COUNTER -> negative counter, Lua flags -> 0)
+--   - Preserves all past one-time impacts (gold/faith/units/techs/civics/pop/envoys/buildings)
+--   - Locks non-repeatable relics (IsRepeatable ~= 1) via PROP_NW_HAIKESI_LOCKED_<RelicType> = 1
+local function RemoveRelicSlotFromPlayer(iPlayer, slotIndex)
+    local pPlayer = Players[iPlayer]
+    if pPlayer == nil then return false end
+
+    EnsureCapRegistries()
+
+    local entries = GetActiveSlotEntries(pPlayer)
+    local oldCount = #entries
+    if slotIndex == nil or slotIndex < 1 or slotIndex > oldCount then
+        return false
+    end
+
+    local removed = entries[slotIndex]
+    local relicType = removed.relicType
+    local meta = removed.meta or ''
+    table.remove(entries, slotIndex)
+    SaveActiveSlotEntries(pPlayer, entries, oldCount)
+
+    local relicDef = GameInfo.Haikesi_Relics[relicType]
+
+    -- 1. Lock non-repeatable relics permanently (strictly follows DB IsRepeatable)
+    if relicDef == nil or relicDef.IsRepeatable ~= 1 then
+        pPlayer:SetProperty(LOCKED_PROP_PREFIX .. relicType, 1)
+    end
+
+    -- 2. Apply COUNTER negative offsets for Player-level numeric modifiers (e.g., Great Person points)
+    local regs = g_RelicRegMap[relicType]
+    if regs ~= nil then
+        for _, reg in ipairs(regs) do
+            if reg.Mode == 'COUNTER' then
+                AttachNextCounterModifier(pPlayer, reg.GatePrefix, reg.MaxLayers)
+            end
+        end
+    end
+
+    -- 3. Clear Lua-driven ongoing effects when no remaining copy is held
+    if relicType == 'DOUBLEEXISTENCERUNE' then
+        -- Discarding 手快全拿 removes its "no reroll" penalty, while keeping team-wide lock so it cannot roll again
+        if not HasActiveRelic(pPlayer, 'DOUBLEEXISTENCERUNE') then
+            pPlayer:SetProperty(NO_REROLL_PROP_KEY, 0)
+        end
+        pPlayer:SetProperty(LOCKED_PROP_PREFIX .. 'DOUBLEEXISTENCERUNE', 1)
+    elseif relicType == 'DICEMANIACRUNE' then
+        if not HasActiveRelic(pPlayer, 'DICEMANIACRUNE') then
+            pPlayer:SetProperty(DICEMANIAC_PROP_KEY, 0)
+        end
+    elseif relicType == 'MIMICRUNE' then
+        if meta ~= '' then
+            -- Clear imitated Trait's ongoing effects (CAP_GATE via Sync + COUNTER + PROPERTY_<Trait>)
+            local mRegs = g_MimicRegMap[meta]
+            if mRegs ~= nil then
+                for _, reg in ipairs(mRegs) do
+                    if reg.Mode == 'COUNTER' then
+                        AttachNextCounterModifier(pPlayer, reg.GateModifier, 0)
+                    end
+                end
+            end
+            -- Clear PROPERTY_<Trait> marker if player doesn't still hold another copy or natively own it
+            local stillHas = false
+            for _, e in ipairs(entries) do
+                if e.relicType == 'MIMICRUNE' and e.meta == meta then stillHas = true; break end
+            end
+            if not stillHas and not PlayerNativelyHasTrait(iPlayer, meta) then
+                pPlayer:SetProperty('PROPERTY_' .. meta, 0)
+            end
+            local updatedTraitStr = RemoveTokenFromPipeString(pPlayer:GetProperty(MimicTraitKey), meta)
+            pPlayer:SetProperty(MimicTraitKey, updatedTraitStr)
+        else
+            local pm = tonumber(pPlayer:GetProperty(PendingMimicKey) or 0) or 0
+            if pm > 0 then
+                pPlayer:SetProperty(PendingMimicKey, pm - 1)
+            end
+        end
+    elseif relicType == 'TRIBUTERUNE' then
+        if meta ~= '' then
+            local traitType = ResolveCityStateTrait(meta)
+            if traitType ~= nil then
+                local tRegs = g_TributeRegMap[traitType]
+                if tRegs ~= nil then
+                    for _, reg in ipairs(tRegs) do
+                        if reg.Mode == 'COUNTER' then
+                            AttachNextCounterModifier(pPlayer, reg.GateModifier, 0)
+                        end
+                    end
+                end
+                local stillHas = false
+                for _, e in ipairs(entries) do
+                    if e.relicType == 'TRIBUTERUNE' and e.meta == meta then stillHas = true; break end
+                end
+                if not stillHas and not PlayerNativelyHasTrait(iPlayer, traitType) then
+                    pPlayer:SetProperty('PROPERTY_' .. traitType, 0)
+                end
+            end
+            pPlayer:SetProperty(TRIBUTE_PROP_PREFIX .. meta, nil)
+        else
+            local pt = tonumber(pPlayer:GetProperty(PendingTributeKey) or 0) or 0
+            if pt > 0 then
+                pPlayer:SetProperty(PendingTributeKey, pt - 1)
+            end
+        end
+    end
+
+    -- 4. Immediately reconcile capital plot gate properties
+    SyncPlayerCapitalGateProperties(iPlayer)
+
+    print(string.format("[Haikesi GamePlay] Player%d discarded slot %d (%s, meta=%s)", iPlayer, slotIndex, relicType, meta))
+    return true
+end
+
+-- Deterministic AI discard selection (lowest priority score discarded first; FIFO tie-break)
+local function PickAIDiscardSlot(pAI)
+    local entries = GetActiveSlotEntries(pAI)
+    if #entries == 0 then return nil end
+
+    local bestSlot = 1
+    local bestPri = AI_DISCARD_PRIORITY[entries[1].relicType] or 4
+    for i = 2, #entries do
+        local pri = AI_DISCARD_PRIORITY[entries[i].relicType] or 4
+        if pri < bestPri then
+            bestPri = pri
+            bestSlot = i
+        end
+    end
+    return bestSlot
+end
+
 local function GetAIRelicDispatcherPlayerID()
     for id = 0, 63 do
         local p = Players[id]
@@ -290,6 +1066,7 @@ local function GetAIRelicDispatcherPlayerID()
     return -1
 end
 
+--||======================= Main Event Handler: Atomic Select + Discard ========================||--
 function HaikesiSelectRelic(iPlayer, param)
     if param == nil or param.RelicType == nil then
         print("[Haikesi GamePlay] invalid HaikesiSelectRelic param")
@@ -300,9 +1077,8 @@ function HaikesiSelectRelic(iPlayer, param)
         print("[Haikesi GamePlay] invalid player id: " .. tostring(iPlayer))
         return
     end
-    local relicType = param.RelicType
 
-    -- 量子计算额外选择：确认选牌时才原子扣减 PROP_NW_HAIKESI_QUANTUM（防止未确认前重载丢失机会）
+    -- 量子计算额外选择：确认选牌时原子扣减 PROP_NW_HAIKESI_QUANTUM
     if param.IsQuantumPick == true then
         local qCount = tonumber(pPlayer:GetProperty(QUANTUM_PROP_KEY) or 0) or 0
         if qCount > 0 then
@@ -311,39 +1087,107 @@ function HaikesiSelectRelic(iPlayer, param)
         end
     end
 
-    if not ApplyRelicToPlayer(iPlayer, relicType, true) then
+    -- 1. Build ordered candidate new cards: [1]=main, then ExtraSelected, then ExtraBonus
+    local candidateNew = {}
+    local mainType = param.RelicType
+    if GameInfo.Haikesi_Relics[mainType] == nil then
+        print("[Haikesi GamePlay] unknown main relicType: " .. tostring(mainType))
         return
     end
+    table.insert(candidateNew, { relicType = mainType, isSelection = true })
 
-    -- 手快全拿(DOUBLEEXISTENCERUNE)：另外两张海克斯视为玩家选中(isSelection=true)，
-    -- 与主选中一致信任 UI 下发；SelectionOnly 海克斯(如 MIMICRUNE)也能正确应用。
-    -- 不能走 CanGrantRelicFromBonus —— 后者会因 SelectionOnly==1 拒绝 MIMICRUNE，
-    -- 导致手快全拿附带获得的 cosplay 不挂 marker、能力窗无从触发。
     if param.ExtraSelectedRelicTypes ~= nil then
         for _, extraType in ipairs(param.ExtraSelectedRelicTypes) do
-            if ApplyRelicToPlayer(iPlayer, extraType, true) then
-                print("[Haikesi GamePlay] Player" .. iPlayer .. " 手快全拿附加选中 " .. extraType)
-            else
-                print("[Haikesi GamePlay] rejected 手快全拿附加 " .. tostring(extraType) .. " for Player" .. iPlayer)
+            if GameInfo.Haikesi_Relics[extraType] ~= nil then
+                table.insert(candidateNew, { relicType = extraType, isSelection = true })
             end
         end
     end
 
-    -- 掷骰狂人(DICEMANIACRUNE)等：赠送海克斯走 bonus 校验(SelectionOnly 不可赠送)
     if param.ExtraRelicTypes ~= nil then
+        local preSelected = GetSelectedRelicTypesForPlayer(pPlayer)
+        for _, c in ipairs(candidateNew) do preSelected[c.relicType] = true end
         for _, extraType in ipairs(param.ExtraRelicTypes) do
-            local selectedTypes = GetSelectedRelicTypesForPlayer(pPlayer)
-            if CanGrantRelicFromBonus(pPlayer, extraType, selectedTypes)
-                and ApplyRelicToPlayer(iPlayer, extraType, false) then
-                print("[Haikesi GamePlay] Player" .. iPlayer .. " bonus relic " .. extraType)
-            else
-                print("[Haikesi GamePlay] rejected invalid bonus relic " .. tostring(extraType) .. " for Player" .. iPlayer)
+            if CanGrantRelicFromBonus(pPlayer, extraType, preSelected) then
+                table.insert(candidateNew, { relicType = extraType, isSelection = false })
+                preSelected[extraType] = true
             end
         end
     end
 
-    -- PVE + AI 海克斯开关开：仅由确定性首位存活人类玩家（通常为房主 Player0）在常规回合选牌时下发 AI 海克斯
-    -- 量子计算触发的个人额外选择不向 AI 重复发卡；严格按 aiID = 0..63 升序遍历确保 DynamicModifier ID 跨端一致
+    -- 2. Parse DiscardNewIndices (Rule 1A: discarded new cards do NOT execute Apply; lock if non-repeatable)
+    local discardNewSet = {}
+    if param.DiscardNewIndices ~= nil then
+        for _, idx in ipairs(param.DiscardNewIndices) do
+            local n = tonumber(idx)
+            if n ~= nil and n >= 1 and n <= #candidateNew then
+                discardNewSet[n] = true
+            end
+        end
+    end
+
+    local keptNew = {}
+    for idx, card in ipairs(candidateNew) do
+        if discardNewSet[idx] then
+            local rDef = GameInfo.Haikesi_Relics[card.relicType]
+            if rDef == nil or rDef.IsRepeatable ~= 1 then
+                pPlayer:SetProperty(LOCKED_PROP_PREFIX .. card.relicType, 1)
+            end
+            if card.relicType == 'DOUBLEEXISTENCERUNE' then
+                local myTeam = pPlayer:GetTeam()
+                for pid = 0, 63 do
+                    local pOther = Players[pid]
+                    if pOther and pOther:IsHuman() and pOther:GetTeam() == myTeam then
+                        pOther:SetProperty(LOCKED_PROP_PREFIX .. 'DOUBLEEXISTENCERUNE', 1)
+                    end
+                end
+            end
+            print("[Haikesi GamePlay] Player" .. iPlayer .. " cancelled newly picked relic " .. card.relicType)
+        else
+            table.insert(keptNew, card)
+        end
+    end
+
+    -- 3. Execute requested old-slot discards (deduplicated & sorted descending so indices stay stable)
+    local cap = GetMaxRelicsCap()
+    local curEntries = GetActiveSlotEntries(pPlayer)
+    local curCount = #curEntries
+
+    local oldSlotsToDiscard = {}
+    local seenOldSlot = {}
+    if param.DiscardOldSlots ~= nil then
+        for _, s in ipairs(param.DiscardOldSlots) do
+            local sn = tonumber(s)
+            if sn ~= nil and sn >= 1 and sn <= curCount and not seenOldSlot[sn] then
+                seenOldSlot[sn] = true
+                table.insert(oldSlotsToDiscard, sn)
+            end
+        end
+    end
+    table.sort(oldSlotsToDiscard, function(a, b) return a > b end)
+
+    for _, slotIdx in ipairs(oldSlotsToDiscard) do
+        RemoveRelicSlotFromPlayer(iPlayer, slotIdx)
+    end
+
+    -- Server authority safety: enforce cap even if malformed packet had too few discards
+    if cap > 0 then
+        local remainingCount = #GetActiveSlotEntries(pPlayer)
+        while remainingCount + #keptNew > cap and remainingCount > 0 do
+            RemoveRelicSlotFromPlayer(iPlayer, 1)
+            remainingCount = #GetActiveSlotEntries(pPlayer)
+        end
+        while #keptNew > cap do
+            table.remove(keptNew)
+        end
+    end
+
+    -- 4. Apply all retained new cards
+    for _, card in ipairs(keptNew) do
+        ApplyRelicToPlayer(iPlayer, card.relicType, card.isSelection)
+    end
+
+    -- 5. AI Relics + Deterministic AI Cap Discard (strictly aiID = 0..63 ascending)
     local aiDispatcherID = GetAIRelicDispatcherPlayerID()
     if iPlayer == aiDispatcherID and pPlayer:IsHuman()
         and param.IsQuantumPick ~= true
@@ -357,13 +1201,23 @@ function HaikesiSelectRelic(iPlayer, param)
                 else
                     local pAI = Players[aiID]
                     if pAI ~= nil and not pAI:IsHuman() and not pAI:IsBarbarian() then
-                        local selectedTypes = GetSelectedRelicTypesForPlayer(pAI)
-                        if not selectedTypes[aiRelic] then
+                        local aiSelected = GetSelectedRelicTypesForPlayer(pAI)
+                        local aiLocked = (pAI:GetProperty(LOCKED_PROP_PREFIX .. aiRelic) == 1)
+                        if (not aiSelected[aiRelic]) and (not aiLocked) then
+                            if cap > 0 then
+                                local aiCount = #GetActiveSlotEntries(pAI)
+                                while aiCount + 1 > cap and aiCount > 0 do
+                                    local dropSlot = PickAIDiscardSlot(pAI)
+                                    if dropSlot == nil then break end
+                                    RemoveRelicSlotFromPlayer(aiID, dropSlot)
+                                    aiCount = #GetActiveSlotEntries(pAI)
+                                end
+                            end
                             if ApplyRelicToPlayer(aiID, aiRelic, true) then
                                 print("[Haikesi GamePlay] AI Player" .. aiID .. " gained AI relic " .. aiRelic)
                             end
                         else
-                            print("[Haikesi GamePlay] AI Player" .. aiID .. " 已选过 " .. aiRelic .. "，跳过")
+                            print("[Haikesi GamePlay] AI Player" .. aiID .. " 已选/已锁 " .. aiRelic .. "，跳过")
                         end
                     end
                 end
@@ -373,9 +1227,6 @@ function HaikesiSelectRelic(iPlayer, param)
 end
 
 --||======================= MIMIC 能力选择确认 ========================||--
--- 玩家在能力选择 UI 点选某 Trait 后，UI 经 EXECUTE_SCRIPT(OnStart='HaikesiSelectAbility') 下发
--- 遍历该 Trait 的 TraitModifiers，逐个 AttachModifierByID 永久挂到玩家（含 ModCore 派生的
--- PROPERTY_<Trait> 标记 Modifier，使 PlayerHasTrait 对该 Trait 返回 true）
 function HaikesiSelectAbility(iPlayer, param)
     if param == nil or param.TraitType == nil then
         print("[Haikesi GamePlay] invalid HaikesiSelectAbility param")
@@ -385,18 +1236,55 @@ function HaikesiSelectAbility(iPlayer, param)
     if pPlayer == nil then return end
     local traitType = param.TraitType
 
-    -- 遍历 TraitModifiers，Attach 该 Trait 的所有 Modifier
-    local attached = 0
-    for row in GameInfo.TraitModifiers() do
-        if row.TraitType == traitType then
-            pPlayer:AttachModifierByID(row.ModifierId)
-            attached = attached + 1
+    EnsureCapRegistries()
+
+    -- Bind traitType to the first unassigned MIMICRUNE slot
+    local entries = GetActiveSlotEntries(pPlayer)
+    local bound = false
+    for i, e in ipairs(entries) do
+        if e.relicType == 'MIMICRUNE' and (e.meta == nil or e.meta == '') then
+            e.meta = traitType
+            pPlayer:SetProperty(RelicsMetaPropertyPrefix .. i, traitType)
+            bound = true
+            break
         end
     end
-    print("[Haikesi GamePlay] MIMIC 玩家" .. iPlayer .. " 获得能力 " .. traitType .. " (attached " .. attached .. " modifiers)")
 
-    -- 记录选中的 Trait（已选海克斯 tooltip 追加用）
-    -- Cosplay 模式允许重复选择评荐，故追加而非覆盖：多能力以 "|" 拼接
+    -- Decrement independent pending counter
+    local pm = tonumber(pPlayer:GetProperty(PendingMimicKey) or 0) or 0
+    if pm > 0 then
+        pPlayer:SetProperty(PendingMimicKey, pm - 1)
+    end
+
+    -- Apply Trait modifiers via Haikesi_Cap_Mimic_Registry (CAP_GATE / COUNTER / ONE_SHOT / PROP_MARKER)
+    local attached = 0
+    local mRegs = g_MimicRegMap[traitType]
+    if mRegs ~= nil and #mRegs > 0 then
+        for _, reg in ipairs(mRegs) do
+            if reg.Mode == 'ONE_SHOT' or reg.Mode == 'COUNTER' then
+                if GameInfo.Modifiers[reg.ModifierId] ~= nil then
+                    pPlayer:AttachModifierByID(reg.ModifierId)
+                    attached = attached + 1
+                end
+            elseif reg.Mode == 'PROP_MARKER' then
+                pPlayer:SetProperty('PROPERTY_' .. traitType, 1)
+            elseif reg.Mode == 'CAP_GATE' then
+                if AttachModifierOnce(pPlayer, reg.GateModifier) then
+                    attached = attached + 1
+                end
+            end
+        end
+    else
+        -- Fallback for any non-standard trait not in registry
+        for row in GameInfo.TraitModifiers() do
+            if row.TraitType == traitType then
+                pPlayer:AttachModifierByID(row.ModifierId)
+                attached = attached + 1
+            end
+        end
+    end
+    pPlayer:SetProperty('PROPERTY_' .. traitType, 1)
+
     local existing = pPlayer:GetProperty(MimicTraitKey)
     if existing == nil or existing == "" then
         pPlayer:SetProperty(MimicTraitKey, traitType)
@@ -404,55 +1292,22 @@ function HaikesiSelectAbility(iPlayer, param)
         pPlayer:SetProperty(MimicTraitKey, existing .. "|" .. traitType)
     end
 
-    -- UI 关闭由本地能力窗自行处理（Gameplay 不通知 UI）
+    SyncPlayerCapitalGateProperties(iPlayer)
+    print(string.format("[Haikesi GamePlay] MIMIC 玩家%d 获得能力 %s (bound=%s, attached=%d)",
+        iPlayer, traitType, tostring(bound), attached))
 end
+
 --||======================= Lua Effect ========================||--
--- 混合层：部分海克斯效果必须 Lua 实现（无原生 Modifier 对应）
--- 占位检测仅对残存占位项生效（目前已无残留）
-local PLACEHOLDER_MODIFIER_ID = 'MODIFIER_NW_HAIKESI_PLACEHOLDER_UNIT'
-
--- 判断某海克斯是否仍为占位（即其 Modifier 列表里只有占位 Modifier）
-local function IsRelicPlaceholder(relicType)
-    local relicModifierMap = EnsureRelicModifierMap()
-    local modifierIds = relicModifierMap[relicType]
-    if not modifierIds or #modifierIds == 0 then
-        return true  -- 无任何 Modifier 映射，按占位处理
-    end
-    for _, modId in ipairs(modifierIds) do
-        if modId ~= PLACEHOLDER_MODIFIER_ID then
-            return false  -- 存在非占位 Modifier，视为已迁移
-        end
-    end
-    return true
-end
-
--- DICEMANIAC 持久化 Key：记录该玩家是否拥有额外刷新
-local DICEMANIAC_PROP_KEY = 'PROP_NW_HAIKESI_DICEMANIAC'
-
--- DOUBLEEXISTENCERUNE 持久化 Key：记录该玩家是否被禁止刷新海克斯
-local NO_REROLL_PROP_KEY = 'PROP_NW_HAIKESI_NO_REROLL'
-
 function Haikesi_ApplyLuaEffect(iPlayer, relicType)
     local pPlayer = Players[iPlayer]
-    if pPlayer == nil then
-        print("[Haikesi GamePlay] 错误: Haikesi_ApplyLuaEffect — 无效玩家ID: " .. tostring(iPlayer))
-        return
-    end
+    if pPlayer == nil then return end
 
-    -- ==============================
-    -- CIRCLEOFDEATH 死亡之环
-    -- 删除首都10环及以内全部非己方单位；删除首都15环以外全部己方单位（与中英文文案一致）
-    -- ==============================
     if relicType == 'CIRCLEOFDEATHRUNE' then
         local pCapital = pPlayer:GetCities():GetCapitalCity()
-        if pCapital == nil then
-            print("[Haikesi GamePlay] CIRCLEOFDEATH 跳过 — 无首都")
-            return
-        end
+        if pCapital == nil then return end
         local capX, capY = pCapital:GetX(), pCapital:GetY()
         local unitsToKill = {}
 
-        -- 非己方单位（含蛮族、城邦、其他文明）：首都 10 环以内
         for iOtherID = 0, 63 do
             if iOtherID ~= iPlayer then
                 local pOther = Players[iOtherID]
@@ -469,7 +1324,6 @@ function Haikesi_ApplyLuaEffect(iPlayer, relicType)
             end
         end
 
-        -- 己方单位：首都 15 环以外
         local myUnits = pPlayer:GetUnits()
         if myUnits ~= nil then
             for _, unit in myUnits:Members() do
@@ -488,126 +1342,65 @@ function Haikesi_ApplyLuaEffect(iPlayer, relicType)
         return
     end
 
-    -- ==============================
-    -- DICEMANIAC 掷骰狂人
-    -- 后续选择海克斯时，所有海克斯可额外刷新一次（UI 读取 PROP 实现）
-    -- ==============================
     if relicType == 'DICEMANIACRUNE' then
         pPlayer:SetProperty(DICEMANIAC_PROP_KEY, 1)
-        -- The same-turn bonus relic is selected once in UI and passed through
-        -- ExtraRelicTypes. Do not roll again here, or MP peers can persist a
-        -- different relic list than the player confirmed.
-        print("[Haikesi GamePlay] DICEMANIAC bonus reroll enabled (Player" .. iPlayer .. ")")
         return
     end
 
-    -- ==============================
-    -- DOUBLEEXISTENCERUNE 手快全拿
-    -- "另外两个海克斯"由 UI 侧通过 ExtraRelicTypes 一并下发，服务端循环 ApplyRelicToPlayer 处理。
-    -- 本分支只负责副作用：之后无法再刷新海克斯（UI 读取 NO_REROLL_PROP_KEY 锁定 RerollCard）。
-    -- ==============================
     if relicType == 'DOUBLEEXISTENCERUNE' then
         pPlayer:SetProperty(NO_REROLL_PROP_KEY, 1)
-        -- 全队锁定：同队所有人类玩家不再能刷出手快全选
         local myTeam = pPlayer:GetTeam()
         for i = 0, 63 do
             local pOther = Players[i]
             if pOther and pOther:IsHuman() and pOther:GetTeam() == myTeam then
-                pOther:SetProperty('PROP_NW_HAIKESI_LOCKED_DOUBLEEXISTENCERUNE', 1)
+                pOther:SetProperty(LOCKED_PROP_PREFIX .. 'DOUBLEEXISTENCERUNE', 1)
             end
         end
-        print("[Haikesi GamePlay] DOUBLEEXISTENCE — 刷新已锁定 (Player" .. iPlayer .. ")")
         return
     end
 
-    -- ==============================
-    -- HASTYSCRIBBLERUNE 潦草急就：清空当前所有金币（送大将军由 SQL GRANT 实现）
-    -- 无原生"清零金币"Modifier，必须 Lua。GetTreasury():SetGoldBalance(0) 置零。
-    -- ==============================
     if relicType == 'HASTYSCRIBBLERUNE' then
         local pTreasury = pPlayer:GetTreasury()
         if pTreasury and pTreasury.SetGoldBalance then
             pTreasury:SetGoldBalance(0)
-            print("[Haikesi GamePlay] HASTYSCRIBBLE — 清空玩家" .. iPlayer .. " 金币")
-        else
-            print("[Haikesi GamePlay] 警告: GetTreasury().SetGoldBalance 不可用（HASTYSCRIBBLE）")
         end
         return
     end
 
-    -- ==============================
-    -- MIMICRUNE 仿生模仿：空 Marker 已在 ApplyRelicToPlayer 标记非占位
-    -- 抽 8 项 + 弹能力窗 全在 UI 端（math.random），Gameplay 不参与
-    -- 玩家在能力窗选定的 Trait 由 HaikesiSelectAbility 挂 Modifier
-    -- ==============================
-    if relicType == 'MIMICRUNE' then
-        print("[Haikesi GamePlay] MIMIC 玩家" .. iPlayer .. " 触发能力选择（UI 端处理）")
+    if relicType == 'MIMICRUNE'
+        or relicType == 'TRIBUTERUNE'
+        or relicType == 'QUANTUMCOMPUTINGRUNE'
+        or relicType == 'TELEPORTATIONRUNE'
+        or relicType == 'COMPOUNDINTERESTRUNE'
+        or relicType == 'DUALWIELDRUNE'
+        or relicType == 'DRAWYOURSWORDRUNE'
+        or relicType == 'FEYMAGICRUNE'
+        or relicType == 'MADSCIENTISTRUNE'
+        or relicType == 'STARLIGHTSPLENDORRUNE'
+        or relicType == 'MAYABUPGRADERUNE' then
         return
     end
 
-    -- ==============================
-    -- TRIBUTERUNE 进贡：城邦宗主国效果由 UI 面板选定后经 Haikesi_SelectTribute 下发
-    -- ==============================
-    if relicType == 'TRIBUTERUNE' then
-        print("[Haikesi GamePlay] TRIBUTE 玩家" .. iPlayer .. " 触发城邦选择（UI 端处理）")
-        return
-    end
-
-    -- ==============================
-    -- QUANTUMCOMPUTINGRUNE 量子计算：每回合 10% 选择机会由 Haikesi_OnPlayerTurnStarted 处理
-    -- ==============================
-    if relicType == 'QUANTUMCOMPUTINGRUNE' then
-        print("[Haikesi GamePlay] QUANTUM 玩家" .. iPlayer .. " 量子计算已启用（每回合 10% 选择机会）")
-        return
-    end
-
-    -- ==============================
-    -- TELEPORTATIONRUNE 海克斯传送阵：市中心传送由 Haikesi_Teleport UI + NW_Haikesi_Teleport 处理
-    -- 显式 return 避免落入下方占位补偿分支误发 100 金币
-    -- ==============================
-    if relicType == 'TELEPORTATIONRUNE' then
-        print("[Haikesi GamePlay] TELEPORTATION 玩家" .. iPlayer .. " 海克斯传送阵已启用")
-        return
-    end
-
-    -- ==============================
-    -- 占位补偿：无真实效果的海克斯补 100 金币过渡（目前已无残留占位）
-    -- ==============================
     if not IsRelicPlaceholder(relicType) then
         return
     end
     pPlayer:GetTreasury():ChangeGoldBalance(100)
-    print("[Haikesi GamePlay] Lua 占位补偿：玩家" .. iPlayer .. " 获得 100 金币 → " .. relicType)
 end
+
 --||======================= 量子计算：消费选择机会 ========================||--
--- UI 端不可直接 SetProperty（代理对象无写方法），由 Panel 经 EXECUTE_SCRIPT 下发请求，
--- 服务端在此扣减 PROP_NW_HAIKESI_QUANTUM。
 function HaikesiConsumeQuantum(iPlayer, param)
     local pPlayer = Players[iPlayer]
     if pPlayer == nil then return end
     local n = tonumber(pPlayer:GetProperty(QUANTUM_PROP_KEY) or 0) or 0
     if n > 0 then
         pPlayer:SetProperty(QUANTUM_PROP_KEY, n - 1)
-        print("[Haikesi GamePlay] 量子计算 玩家" .. iPlayer .. " 消费一次机会（剩余 " .. (n - 1) .. "）")
     end
 end
---||======================= 进贡：城邦宗主国效果 ========================||--
--- 城邦效果结构 = 顶层 MODIFIER_ALL_PLAYERS_ATTACH_MODIFIER（条件 PLAYER_IS_SUZERAIN）+ 内层"真正效果"。
--- 直接挂顶层会把内层效果分发给全场玩家（全场生效）；SQL 只复制内层"真正效果"并写入映射表
--- NW_HAIKESI_TRIBUTE_EFFECTS（trait → 副本，参照 Team PVP 亚历山大 NW_TMPG_SUZERAIN 做法），
--- UI 面板选定城邦后经 EXECUTE_SCRIPT 下发，这里按 trait 取映射副本 Attach，只作用于选择玩家本人。
-local TRIBUTE_PROP_PREFIX = 'PROP_NW_HAIKESI_TRIBUTE_'
 
--- 本局游戏是否已有该城邦
--- 【口径】不能用 PlayerConfigurations 0..63 全量扫：规则集里每个城邦都占一个槽位
--- （实测 48 个城邦 48 个槽位全带 CivilizationType），扫出来会"每个城邦都在本局"。
--- 原版 CityStates.lua / AssignStartingPlots.lua 同款口径是 PlayerManager.GetAliveMinors()（两环境可用）。
+--||======================= 进贡：城邦宗主国效果 ========================||--
 local function IsCityStateInGame(civType)
     if civType == nil or civType == '' then return false end
-    if PlayerManager == nil or PlayerManager.GetAliveMinors == nil then
-        print("[Haikesi GamePlay] 警告: PlayerManager.GetAliveMinors 不可用，跳过在场校验")
-        return false
-    end
+    if PlayerManager == nil or PlayerManager.GetAliveMinors == nil then return false end
     for _, pCityState in ipairs(PlayerManager.GetAliveMinors()) do
         local pc = PlayerConfigurations[pCityState:GetID()]
         local pcCivType = pc ~= nil and pc:GetCivilizationTypeName() or nil
@@ -619,120 +1412,115 @@ local function IsCityStateInGame(civType)
 end
 
 function Haikesi_SelectTribute(iPlayer, param)
-    if param == nil or param.CivilizationType == nil then
-        print("[Haikesi GamePlay] invalid HaikesiSelectTribute param")
-        return
-    end
+    if param == nil or param.CivilizationType == nil then return end
     local pPlayer = Players[iPlayer]
     if pPlayer == nil then return end
 
     local civType = param.CivilizationType
     local civ = GameInfo.Civilizations[civType]
-    -- 校验：必须是城邦 且 不在本局游戏内
-    if civ == nil or civ.StartingCivilizationLevelType ~= 'CIVILIZATION_LEVEL_CITY_STATE' then
-        print("[Haikesi GamePlay] TRIBUTE 非法城邦: " .. tostring(civType))
-        return
-    end
-    if IsCityStateInGame(civType) then
-        print("[Haikesi GamePlay] TRIBUTE 拒绝：城邦在本局游戏中: " .. tostring(civType))
-        return
-    end
+    if civ == nil or civ.StartingCivilizationLevelType ~= 'CIVILIZATION_LEVEL_CITY_STATE' then return end
+    if IsCityStateInGame(civType) then return end
 
-    -- 泛型取该城邦的专属 trait（跳过 6 个城邦类型通用 trait，缺失时按命名约定兜底）
-    local GENERIC_MINOR_TRAITS = {
-        MINOR_CIV_SCIENTIFIC_TRAIT = true,
-        MINOR_CIV_RELIGIOUS_TRAIT = true,
-        MINOR_CIV_TRADE_TRAIT = true,
-        MINOR_CIV_CULTURAL_TRAIT = true,
-        MINOR_CIV_MILITARISTIC_TRAIT = true,
-        MINOR_CIV_INDUSTRIAL_TRAIT = true,
-    }
-    local leaderType = nil
-    for row in GameInfo.CivilizationLeaders() do
-        local rowLeaderType, rowCivType = row.LeaderType, row.CivilizationType
-        if rowCivType == civType then
-            leaderType = rowLeaderType
+    local traitType = ResolveCityStateTrait(civType)
+    if traitType == nil then return end
+
+    EnsureCapRegistries()
+
+    -- Bind civType to the first unassigned TRIBUTERUNE slot
+    local entries = GetActiveSlotEntries(pPlayer)
+    for i, e in ipairs(entries) do
+        if e.relicType == 'TRIBUTERUNE' and (e.meta == nil or e.meta == '') then
+            e.meta = civType
+            pPlayer:SetProperty(RelicsMetaPropertyPrefix .. i, civType)
             break
         end
     end
-    local traitType = nil
-    if leaderType ~= nil then
-        for row in GameInfo.LeaderTraits() do
-            local lt, tt = row.LeaderType, row.TraitType
-            if lt == leaderType and tt ~= nil and not GENERIC_MINOR_TRAITS[tt] then
-                traitType = tt
-                break
-            end
-        end
-    end
-    if traitType == nil then
-        local suffix = string.match(civType, '^CIVILIZATION_(.+)$')
-        if suffix ~= nil then
-            local candidate = 'MINOR_CIV_' .. suffix .. '_TRAIT'
-            if GameInfo.Traits[candidate] ~= nil then
-                traitType = candidate
-            end
-        end
-    end
-    if traitType == nil then
-        print("[Haikesi GamePlay] TRIBUTE 城邦无专属 trait: " .. tostring(civType))
-        return
+
+    local pt = tonumber(pPlayer:GetProperty(PendingTributeKey) or 0) or 0
+    if pt > 0 then
+        pPlayer:SetProperty(PendingTributeKey, pt - 1)
     end
 
-    -- Attach 该 trait 的内层"真正效果"副本（SQL 预生成映射 NW_HAIKESI_TRIBUTE_EFFECTS，
-    -- 参照 Team PVP 亚历山大：只挂真正效果、不挂 ALL_PLAYERS_ATTACH 顶层包装）
     local attached = 0
-    if GameInfo.NW_HAIKESI_TRIBUTE_EFFECTS ~= nil then
-        for row in GameInfo.NW_HAIKESI_TRIBUTE_EFFECTS() do
-            if row.TraitType == traitType then
-                if GameInfo.Modifiers[row.ModifierId] ~= nil then
-                    pPlayer:AttachModifierByID(row.ModifierId)
+    local tRegs = g_TributeRegMap[traitType]
+    if tRegs ~= nil and #tRegs > 0 then
+        for _, reg in ipairs(tRegs) do
+            if reg.Mode == 'ONE_SHOT' or reg.Mode == 'COUNTER' then
+                if GameInfo.Modifiers[reg.ModifierId] ~= nil then
+                    pPlayer:AttachModifierByID(reg.ModifierId)
+                    attached = attached + 1
+                end
+            elseif reg.Mode == 'PROP_MARKER' then
+                pPlayer:SetProperty('PROPERTY_' .. traitType, 1)
+            elseif reg.Mode == 'CAP_GATE' then
+                if AttachModifierOnce(pPlayer, reg.GateModifier) then
                     attached = attached + 1
                 end
             end
         end
-    else
-        print("[Haikesi GamePlay] 警告: NW_HAIKESI_TRIBUTE_EFFECTS 表未定义")
+    elseif GameInfo.NW_HAIKESI_TRIBUTE_EFFECTS ~= nil then
+        for row in GameInfo.NW_HAIKESI_TRIBUTE_EFFECTS() do
+            if row.TraitType == traitType and GameInfo.Modifiers[row.ModifierId] ~= nil then
+                pPlayer:AttachModifierByID(row.ModifierId)
+                attached = attached + 1
+            end
+        end
     end
-    print("[Haikesi GamePlay] TRIBUTE 玩家" .. iPlayer .. " 进贡城邦 " .. civType .. "（attached " .. attached .. " modifiers）")
 
-    -- 记录已选城邦（tooltip 展示用）
     if pPlayer:GetProperty(TRIBUTE_PROP_PREFIX .. civType) == nil then
         pPlayer:SetProperty(TRIBUTE_PROP_PREFIX .. civType, 1)
     end
+
+    SyncPlayerCapitalGateProperties(iPlayer)
+    print(string.format("[Haikesi GamePlay] TRIBUTE 玩家%d 进贡城邦 %s (attached=%d)", iPlayer, civType, attached))
 end
 
---||======================= 每回合：量子计算 ========================||--
--- 利滚利由 SQL modifier（MODIFIER_PLAYER_ADJUST_GOLD_INTEREST_PERCENT）原生处理，不走 Lua
-function Haikesi_OnPlayerTurnStarted(playerID)          -- ← 补回这行
+--||======================= 每回合：量子计算 + 利滚利 + 首都门控兜底 ========================||--
+function Haikesi_OnPlayerTurnStarted(playerID)
     local pPlayer = Players[playerID]
     if pPlayer == nil then return end
-    local selected = GetSelectedRelicTypesForPlayer(pPlayer)
-    if selected == nil or not selected['QUANTUMCOMPUTINGRUNE'] then return end
 
-    -- 每回合 3% 概率获得一次海克斯选择机会（服务端 roll 保证各客户端一致，UI 端消费 PROP）
-    if Game.GetRandNum(100, 'HaikesiQuantum') < 10 then
-        local n = tonumber(pPlayer:GetProperty(QUANTUM_PROP_KEY) or 0) or 0
-        pPlayer:SetProperty(QUANTUM_PROP_KEY, n + 1)
-        print("[Haikesi GamePlay] 量子计算 玩家" .. playerID .. " 获得一次海克斯选择机会（累计 " .. (n + 1) .. "）")
+    -- 首都地块门控每回合兜底校准（覆盖任意迁都/丢城边界）
+    SyncPlayerCapitalGateProperties(playerID)
+
+    local selected = GetSelectedRelicTypesForPlayer(pPlayer)
+    if selected == nil then return end
+
+    -- 利滚利(COMPOUNDINTERESTRUNE)：持卡期间每回合获得国库 4% 金币利息，舍弃即停
+    if selected['COMPOUNDINTERESTRUNE'] then
+        local pTreasury = pPlayer:GetTreasury()
+        if pTreasury ~= nil then
+            local bal = pTreasury:GetGoldBalance() or 0
+            if bal > 0 then
+                local interest = math.floor(bal * 0.04)
+                if interest > 0 then
+                    pTreasury:ChangeGoldBalance(interest)
+                end
+            end
+        end
+    end
+
+    -- 量子计算(QUANTUMCOMPUTINGRUNE)：每回合 10% 概率获得一次额外选择机会，舍弃即停
+    if selected['QUANTUMCOMPUTINGRUNE'] then
+        if Game.GetRandNum(100, 'HaikesiQuantum') < 10 then
+            local n = tonumber(pPlayer:GetProperty(QUANTUM_PROP_KEY) or 0) or 0
+            pPlayer:SetProperty(QUANTUM_PROP_KEY, n + 1)
+        end
     end
 end
 
---||======================= 海克斯传送阵：单位传送 ========================||--
--- UI 端选定合法目标地块后经 EXECUTE_SCRIPT 下发；服务端 PlaceUnit 后清空移动力（传送全消耗）
--- （参考 Amphoreus 缇宝 NW_Teleport 写法）
+--||======================= 海克斯传送阵：单位传送（带服务端持卡校验） ========================||--
 function NW_Haikesi_Teleport(iPlayerID, params)
-    if params == nil or Players[iPlayerID] == nil then
-        print("[Haikesi GamePlay] NW_Haikesi_Teleport 非法参数")
+    if params == nil or Players[iPlayerID] == nil then return end
+    local pPlayer = Players[iPlayerID]
+    if not HasActiveRelic(pPlayer, 'TELEPORTATIONRUNE') then
+        print("[Haikesi GamePlay] NW_Haikesi_Teleport 拒绝：玩家未持有海克斯传送阵")
         return
     end
-    local pUnits = Players[iPlayerID]:GetUnits()
+    local pUnits = pPlayer:GetUnits()
     local pUnit = pUnits ~= nil and pUnits:FindID(params.iUnit) or nil
     local pPlot = params.iPlot ~= nil and Map.GetPlotByIndex(params.iPlot) or nil
-    if pUnit == nil or pPlot == nil then
-        print("[Haikesi GamePlay] NW_Haikesi_Teleport 非法参数")
-        return
-    end
+    if pUnit == nil or pPlot == nil then return end
     UnitManager.PlaceUnit(pUnit, pPlot:GetX(), pPlot:GetY())
     UnitManager.ChangeMovesRemaining(pUnit, -pUnit:GetMovesRemaining())
 end
@@ -743,8 +1531,8 @@ function Initialize()
     if g_Initialized then return end
     g_Initialized = true
 
-    -- 构建 RelicType → ModifierId[] 内存 Map（一次性，替代运行时全表遍历）
     EnsureRelicModifierMap()
+    EnsureCapRegistries()
 
     GameEvents.HaikesiSelectRelic.Add(HaikesiSelectRelic)
     GameEvents.HaikesiSelectAbility.Add(HaikesiSelectAbility)
@@ -753,10 +1541,24 @@ function Initialize()
     GameEvents.PlayerTurnStarted.Add(Haikesi_OnPlayerTurnStarted)
     GameEvents.HaikesiConsumeQuantum.Add(HaikesiConsumeQuantum)
 
-    print("[Haikesi GamePlay] Script 初始化完成")
+    -- Capital gate sync & event-triggered Lua relics
+    Events.CityAddedToMap.Add(OnCityAddedToMap)
+    GameEvents.CityConquered.Add(OnCityConquered)
+    if Events.CapitalCityChanged ~= nil then
+        Events.CapitalCityChanged.Add(OnCapitalCityChanged)
+    end
+    if Events.CityProjectCompleted ~= nil then
+        Events.CityProjectCompleted.Add(OnCityProjectCompleted)
+    end
+    if Events.DistrictBuildProgressChanged ~= nil then
+        Events.DistrictBuildProgressChanged.Add(OnDistrictBuildProgressChanged)
+    end
+    if Events.UnitGreatPersonCreated ~= nil then
+        Events.UnitGreatPersonCreated.Add(OnUnitGreatPersonCreated)
+    end
+
+    print("[Haikesi GamePlay] Script 初始化完成（含上限与舍弃门控引擎）")
 end
 
--- 【联机防重载】GameplayScript 必须在脚本加载时立即注册 GameEvents，
--- 严禁延迟到客户端本地 UI 事件 Events.LoadScreenClose，否则先进入游戏的玩家发出
--- EXECUTE_SCRIPT 或首回合 PlayerTurnStarted 触发时，尚在加载页的客机会漏接事件导致 Desync。
+-- 【联机防重载】GameplayScript 必须在脚本加载时立即注册 GameEvents
 Initialize()

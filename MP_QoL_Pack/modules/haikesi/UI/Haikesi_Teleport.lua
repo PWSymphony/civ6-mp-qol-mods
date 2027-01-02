@@ -191,6 +191,7 @@ local function Initialize()
     end
 
     LuaEvents.WorldInput_WBSelectPlot.Add(OnSelectPlot)
+    LuaEvents.Haikesi_DiscardConfirmed.Add(Refresh)
     Events.InterfaceModeChanged.Add(OnUIModeChange)
     Events.UnitSelectionChanged.Add(Refresh)
     Events.UnitMoveComplete.Add(Refresh)
@@ -202,6 +203,7 @@ local function OnShutdown()
     m_Initialized = false
     CancelTeleportMode()
     LuaEvents.WorldInput_WBSelectPlot.Remove(OnSelectPlot)
+    LuaEvents.Haikesi_DiscardConfirmed.Remove(Refresh)
     Events.InterfaceModeChanged.Remove(OnUIModeChange)
     Events.UnitSelectionChanged.Remove(Refresh)
     Events.UnitMoveComplete.Remove(Refresh)

@@ -6,6 +6,10 @@
     <Button ID="CloseBtn" Anchor="R,T" Offset="16,16" Size="32,32"
             Texture="NotificationCloseBttn.dds" />
 
+    <!-- 海克斯槽位上限提示条 -->
+    <Label ID="SlotStatusLabel" Anchor="C,T" Offset="0,34" Style="FontNormal18"
+           Color="230,235,245,255" Alignment="Center" Hidden="1" />
+
     <!-- 三卡片 + 按钮行 -->
     <Container Anchor="C,C" Size="994,646">
         <!-- 卡片行（含卡片 + 下方刷新按钮） -->
