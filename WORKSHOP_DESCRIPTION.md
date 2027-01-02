@@ -49,4 +49,7 @@
 [*][b]更好报告界面（Better Report Screen）与扩展政策卡（Extended Policy Cards）[/b]：汇总城市/经济报告并直接显示政策卡预期收益。
 [*][b]工人劳动力角标 / 区域与奇观辐射范围显示 / 大地图区域图标显示[/b]：直观展示剩余劳动力、辐射范围及大地图区域图标。
 [/list]
+
+[h2]致谢[/h2]
+感谢原 Mod 各位作者：千川白浪、Infixo、Aristos、wltk、DeepLogic、JamieNyanchi、astog、Awase、TC、Greg Miller。
 ```

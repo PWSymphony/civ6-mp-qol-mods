@@ -4,6 +4,16 @@
 
 ---
 
+## 2027-01-02 10:50 — 统一 Mod 标题、补充致谢并写入 AGENTS.md 说明维护规范
+
+- **修改内容**：
+  - `MP_QoL_Pack/MP_QoL_Pack.modinfo` 与 `MP_QoL_Pack/Text/MPPack_Text.xml`：中文标题 `LOC_MPPACK_NAME` 统一改为 `文明6 联机优化功能整合包`（保留配色标签），同步更新 `LOC_MPPACK_DESCRIPTION` 中文说明为精简版并追加原 Mod 作者致谢。
+  - `WORKSHOP_DESCRIPTION.md`：在 `bbcode` 说明末尾新增 `[h2]致谢[/h2]` 段落（千川白浪、Infixo、Aristos、wltk、DeepLogic、JamieNyanchi、astog、Awase、TC、Greg Miller）。
+  - `AGENTS.md`：在第 3 节新增 Mod 说明同步与编写规范（要求每次功能变更同步更新说明、统一标题、精简描述、开头加「针对联机优化」、不写快捷键/Git 仓库/联机风险/使用规则、保留致谢及发布脚本默认约定），并同步纳入第 4 节提交前审核清单。
+- **修改原因**：统一游戏内与创意工坊标题和精简描述、补齐原作者致谢，并将后续同步维护 Mod 说明的规则持久化到 `AGENTS.md`。
+- **联机影响**：无（仅本地化显示文案、工坊说明与开发规范更新，不涉及玩法逻辑或数据库结构）。
+- **分支 / 提交**：`main`
+
 ## 2027-01-02 10:48 — 同步更新 Windows 与 macOS Steam 发布脚本（保留窗口反馈、默认更新说明、默认不传图）
 
 - **修改内容**：

@@ -54,7 +54,23 @@ CHANGELOG 的更新要和对应代码改动放在**同一个提交**里。
 
 ---
 
-## 3. 发版时更新 README
+## 3. Mod 说明同步与编写规范（每次功能更新必做）
+
+每次新增、删除或调整 Mod 功能时，必须**同步更新** Mod 说明文件（不能只改代码不改说明）：
+
+- [WORKSHOP_DESCRIPTION.md](./WORKSHOP_DESCRIPTION.md)（Steam 创意工坊 BBCode 主说明，发布脚本默认读取其中的 `bbcode` 代码块上传）
+- [MP_QoL_Pack/MP_QoL_Pack.modinfo](./MP_QoL_Pack/MP_QoL_Pack.modinfo) 与 [MP_QoL_Pack/Text/MPPack_Text.xml](./MP_QoL_Pack/Text/MPPack_Text.xml) 中的 `LOC_MPPACK_NAME` / `LOC_MPPACK_DESCRIPTION`
+
+撰写与维护 Mod 说明时须遵守以下要求：
+
+- **统一标题**：`文明6 联机优化功能整合包`（游戏内 `.modinfo` / XML 可保留 `[COLOR:ResScienceLabelCS]...[ENDCOLOR]` 配色标签；Steam 创意工坊标题为纯文本）。
+- **保持精简**：只用最简洁的语言说明能实现什么功能，避免冗长描述与超出 Steam 创意工坊字数上限。
+- **开头要点**：开头须包含「针对联机优化」。
+- **禁止写入的内容**：不要写快捷键或鼠标操作说明（如“左键取消”“ESC”“F8”等）、Git 仓库链接、联机风险/底层防重载技术表述，也不要写玩家须遵守的使用规则（如禁用旧 Mod、全员同版本等）。
+- **保留致谢**：结尾保留 `[h2]致谢[/h2]`（原 Mod 各位作者名单）。
+- **发布脚本约定**：`scripts/publish_steam.sh`、`scripts/publish_steam.ps1`、`scripts/publish_steam.bat` 默认不上传封面图，默认同步标题与 `WORKSHOP_DESCRIPTION.md` 说明。
+
+### 发版时更新 README
 
 只有**确定要发版**时（例如升级 `.modinfo` 版本号、准备上传 Steam 创意工坊）才需要做：
 
@@ -85,6 +101,7 @@ CHANGELOG 的更新要和对应代码改动放在**同一个提交**里。
 
 **文档**
 - [ ] CHANGELOG.md 已更新（第 2 节）
+- [ ] 如涉及功能变动，Mod 说明（`WORKSHOP_DESCRIPTION.md`、`MP_QoL_Pack.modinfo`、`MPPack_Text.xml`）已同步更新且符合精简规范（第 3 节）
 - [ ] 如果是发版，README.md 已更新（第 3 节）
 
 审核没通过就不许提交。审核结论（通过的项目、发现的风险）要在交付说明里简要报告。
