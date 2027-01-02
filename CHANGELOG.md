@@ -8,7 +8,7 @@
 
 - **修改内容**：
   - 新增 `MP_QoL_Pack/modules/safe_capture/MPPack_SafeCivilianCapture.sql`：注册单体作用域动态修饰符（`COLLECTION_OWNER` + `EFFECT_ADJUST_UNIT_BUILD_CHARGES`）与 10 档二进制权重一次性永久 `UnitAbilities`（`+1/+2/+4/+8/+16` 与 `-1/-2/-4/-8/-16`），支持对俘获重放置的建造者（含 `UnitReplaces`）在 `[-31, +31]` 范围内精确双向校准剩余劳动力。
-  - 新增 `MP_QoL_Pack/modules/safe_capture/MPPack_SafeCivilianCapture_GP.lua`：纯确定性 Gameplay 脚本，加载期立即注册事件并按 `0..63` 升序建立建造者/开拓者快照；基于实机验证的 `UnitRemovedFromMap → UnitKilledInCombat` 事件序列，当军事单位携带平民/支援编队或同格叠放其他友军单位进攻并踩上敌方/蛮族建造者或开拓者格导致原版 1UPT 碰撞清除时，自动将其俘获归进攻方并按固定 `0..5` 方向 BFS 螺旋搜格（1～5 环优先陆地，解锁登船后再允许水格，兜底最近己方城市）放置到临近合法单元格，清空当回合移动力并双向还原建造者剩余劳动力（保底 ≥ 1），进攻方原有编队保持不变。
+  - 新增 `MP_QoL_Pack/modules/safe_capture/MPPack_SafeCivilianCapture_GP.lua`：纯确定性 Gameplay 脚本，加载期立即注册事件并按 `0..63` 升序建立建造者/开拓者快照；基于实机验证的 `UnitRemovedFromMap → UnitKilledInCombat` 事件序列，当军事单位携带平民/支援编队或同格叠放其他友军单位进攻并踩上敌方/蛮族建造者或开拓者格导致原版 1UPT 碰撞清除时，自动将其俘获归进攻方并按固定 `0..5` 方向 BFS 螺旋搜格（1～5 环优先陆地，精准识别毛利/挪威与登船/制图科技，排除敌方防卫区域/空军等任意外方单位/蛮族营地，失败时回退最近己方城市陆地格重试）放置到临近合法单元格，清空当回合移动力并双向还原建造者剩余劳动力（保底 ≥ 1），进攻方原有编队保持不变；同时修复同回合反抢与重连快照一致性。
   - 更新 `MP_QoL_Pack/MP_QoL_Pack.modinfo` 注册上述两个新文件（默认常驻开启）。
 - **修改原因**：修复原版《文明 6》中军事单位处于编队/护送状态进攻建造者或开拓者时因同格层位冲突直接销毁目标单位的糟糕体验。
 - **联机影响**：有（新增 Gameplay 脚本与数据库单位能力，严格遵循确定性锁步规范：零 `Game.GetLocalPlayer()`、零 `Game.GetRandNum()`、加载期立即注册、BFS 按固定 `0..5` 方向搜索、城市兜底按距离与 ID 排序；联机需全员更新）。

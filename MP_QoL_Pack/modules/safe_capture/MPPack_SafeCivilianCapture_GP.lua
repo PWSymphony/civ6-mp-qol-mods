@@ -24,21 +24,25 @@
 --   - Only applies to UNIT_BUILDER and UNIT_SETTLER (plus UnitReplaces).
 --   - Rescued unit is spawned for killerPlayer on the nearest deterministic
 --     valid adjacent hex (land preferred, water only if embarkation unlocked,
---     BFS rings 1..5 -> fallback nearest friendly city), moves zeroed, and
---     Builder remaining charges bidirectionally calibrated via binary-weighted
---     unit-scoped abilities (clamped >= 1).
+--     BFS rings 1..5 -> fallback nearest friendly city, with InitUnit retry
+--     fallback), moves zeroed, and Builder remaining charges bidirectionally
+--     calibrated via binary-weighted unit-scoped abilities (clamped >= 1).
 -- ===========================================================================
 
-local TARGET_UNIT_TYPES = {}   -- [unitTypeName] = true
-local BUILDER_UNIT_TYPES = {}  -- [unitTypeName] = true
+local TARGET_UNIT_TYPES = {}           -- [unitTypeName] = true
+local BUILDER_UNIT_TYPES = {}          -- [unitTypeName] = true
+local DEFENSIBLE_DISTRICT_INDICES = {} -- [districtIndex] = true
+local CIV_HAS_MAORI_MANA = {}          -- [civTypeName] = true
+local CIV_HAS_EARLY_OCEAN = {}         -- [civTypeName] = true
 
-local FEATURE_ICE_INDEX = nil
-local TERRAIN_OCEAN_INDEX = nil
-local DISTRICT_ENCAMPMENT_INDEX = nil
+local FEATURE_ICE_INDEX = -1
+local TERRAIN_OCEAN_INDEX = -1
+local IMPROVEMENT_BARB_CAMP_INDEX = -1
+local TECH_SHIPBUILDING_INDEX = -1
 
 local g_Snap = {}              -- [playerID][unitID] = { unitType, isBuilder, x, y, charges }
 local g_RecentlyRemoved = {}   -- [playerID][unitID] = { snap = ..., turn = ... }
-local g_CapturedKeys = {}      -- ["pid:uid"] = turn
+local g_CapturedKeys = {}      -- ["oldOwner:uid"] = turn
 local g_IsRescuing = false
 local g_Initialized = false
 
@@ -59,8 +63,19 @@ local NEG_WEIGHTS = {
 }
 
 -- ===========================================================================
--- Static DB Caches
+-- Static DB Caches & Unit Type Helper
 -- ===========================================================================
+local function GetUnitTypeIndex(pUnit)
+    if pUnit == nil then return nil end
+    if pUnit.GetType ~= nil then
+        return pUnit:GetType()
+    end
+    if pUnit.GetUnitType ~= nil then
+        return pUnit:GetUnitType()
+    end
+    return nil
+end
+
 local function BuildStaticCaches()
     TARGET_UNIT_TYPES = {
         UNIT_BUILDER = true,
@@ -69,6 +84,9 @@ local function BuildStaticCaches()
     BUILDER_UNIT_TYPES = {
         UNIT_BUILDER = true,
     }
+    DEFENSIBLE_DISTRICT_INDICES = {}
+    CIV_HAS_MAORI_MANA = {}
+    CIV_HAS_EARLY_OCEAN = {}
 
     if GameInfo.UnitReplaces then
         for row in GameInfo.UnitReplaces() do
@@ -85,19 +103,58 @@ local function BuildStaticCaches()
         end
     end
 
+    -- All defensible districts (HitPoints > 0: City Center, Encampment, Ikanda, Thanh, Oppidum, etc.)
+    if GameInfo.Districts then
+        for row in GameInfo.Districts() do
+            if row.Index ~= nil then
+                local hp = tonumber(row.HitPoints) or 0
+                if hp > 0 or row.DistrictType == "DISTRICT_ENCAMPMENT" then
+                    DEFENSIBLE_DISTRICT_INDICES[row.Index] = true
+                end
+            end
+        end
+    end
+    if GameInfo.DistrictReplaces and GameInfo.Districts then
+        for row in GameInfo.DistrictReplaces() do
+            if row.ReplacesDistrictType == "DISTRICT_ENCAMPMENT" and row.CivUniqueDistrictType ~= nil then
+                local dInfo = GameInfo.Districts[row.CivUniqueDistrictType]
+                if dInfo ~= nil and dInfo.Index ~= nil then
+                    DEFENSIBLE_DISTRICT_INDICES[dInfo.Index] = true
+                end
+            end
+        end
+    end
+
+    -- Civilization ocean-navigation traits (Maori Mana, Norway Knarr)
+    if GameInfo.CivilizationTraits then
+        for row in GameInfo.CivilizationTraits() do
+            if row.CivilizationType ~= nil and row.TraitType ~= nil then
+                if row.TraitType == "TRAIT_CIVILIZATION_MAORI_MANA" then
+                    CIV_HAS_MAORI_MANA[row.CivilizationType] = true
+                elseif row.TraitType == "TRAIT_CIVILIZATION_EARLY_OCEAN_NAVIGATION" then
+                    CIV_HAS_EARLY_OCEAN[row.CivilizationType] = true
+                end
+            end
+        end
+    end
+
     local fIce = GameInfo.Features and GameInfo.Features["FEATURE_ICE"] or nil
     FEATURE_ICE_INDEX = fIce and fIce.Index or -1
 
     local tOcean = GameInfo.Terrains and GameInfo.Terrains["TERRAIN_OCEAN"] or nil
     TERRAIN_OCEAN_INDEX = tOcean and tOcean.Index or -1
 
-    local dEnc = GameInfo.Districts and GameInfo.Districts["DISTRICT_ENCAMPMENT"] or nil
-    DISTRICT_ENCAMPMENT_INDEX = dEnc and dEnc.Index or -1
+    local iBarbCamp = GameInfo.Improvements and GameInfo.Improvements["IMPROVEMENT_BARBARIAN_CAMP"] or nil
+    IMPROVEMENT_BARB_CAMP_INDEX = iBarbCamp and iBarbCamp.Index or -1
+
+    local tShip = GameInfo.Technologies and GameInfo.Technologies["TECH_SHIPBUILDING"] or nil
+    TECH_SHIPBUILDING_INDEX = tShip and tShip.Index or -1
 end
 
 local function GetTargetUnitTypeName(pUnit)
-    if pUnit == nil then return nil end
-    local uInfo = GameInfo.Units[pUnit:GetType()]
+    local uTypeIdx = GetUnitTypeIndex(pUnit)
+    if uTypeIdx == nil then return nil end
+    local uInfo = GameInfo.Units[uTypeIdx]
     if uInfo == nil or uInfo.UnitType == nil then return nil end
     if TARGET_UNIT_TYPES[uInfo.UnitType] then
         return uInfo.UnitType
@@ -228,8 +285,10 @@ local function GetEmbarkCapabilities(playerID, unitType)
     local allowCoast = false
     local allowOcean = false
 
-    -- Maori Mana trait allows embarking and ocean entry from Turn 1
-    if (pPlayer:GetProperty("PROPERTY_TRAIT_CIVILIZATION_MAORI_MANA") or 0) > 0 then
+    -- Read-only deterministic civilization trait check (Maori / Norway)
+    local pConfig = PlayerConfigurations[playerID]
+    local civType = pConfig ~= nil and pConfig:GetCivilizationTypeName() or nil
+    if civType ~= nil and CIV_HAS_MAORI_MANA[civType] then
         return true, true
     end
 
@@ -248,6 +307,10 @@ local function GetEmbarkCapabilities(playerID, unitType)
                 end
             end
         end
+        if civType ~= nil and CIV_HAS_EARLY_OCEAN[civType]
+            and TECH_SHIPBUILDING_INDEX >= 0 and pTechs:HasTech(TECH_SHIPBUILDING_INDEX) then
+            allowOcean = true
+        end
     end
 
     if allowOcean then
@@ -263,6 +326,11 @@ local function IsValidRescuePlot(pPlot, killerPlayerID, allowWater, allowCoast, 
 
     local featureIdx = pPlot:GetFeatureType()
     if FEATURE_ICE_INDEX >= 0 and featureIdx == FEATURE_ICE_INDEX then
+        return false
+    end
+
+    -- Avoid spawning a 0-move civilian onto an unguarded Barbarian Camp
+    if IMPROVEMENT_BARB_CAMP_INDEX >= 0 and pPlot:GetImprovementType() == IMPROVEMENT_BARB_CAMP_INDEX then
         return false
     end
 
@@ -287,32 +355,29 @@ local function IsValidRescuePlot(pPlot, killerPlayerID, allowWater, allowCoast, 
         return false
     end
 
-    -- Avoid hostile foreign encampments (defensible hostile district)
-    if DISTRICT_ENCAMPMENT_INDEX >= 0 and plotOwner ~= killerPlayerID and IsHostileToOwner(killerPlayerID, plotOwner) then
-        if pPlot:GetDistrictType() == DISTRICT_ENCAMPMENT_INDEX then
+    -- Avoid hostile foreign defensible districts (Encampment, Ikanda, Thanh, Oppidum, etc.)
+    if plotOwner ~= killerPlayerID and IsHostileToOwner(killerPlayerID, plotOwner) then
+        local dIdx = pPlot:GetDistrictType()
+        if dIdx ~= nil and DEFENSIBLE_DISTRICT_INDICES[dIdx] then
             return false
         end
     end
 
     -- Unit occupancy rules:
     --   1) No civilian unit of ANY player (strict 1 civilian per tile)
-    --   2) No hostile or foreign military/combat/support unit blocking the tile
+    --   2) No alive unit of ANY foreign player (covers combat, naval, support, air, religious)
     local plotUnits = Units.GetUnitsInPlot(pPlot)
     if plotUnits ~= nil then
         for _, u in ipairs(plotUnits) do
             if u ~= nil and not u:IsDead() then
-                local uInfo = GameInfo.Units[u:GetType()]
-                local fClass = uInfo and uInfo.FormationClass or nil
-                if fClass == "FORMATION_CLASS_CIVILIAN" then
-                    return false
-                end
                 local uOwner = u:GetOwner()
                 if uOwner ~= killerPlayerID then
-                    if fClass == "FORMATION_CLASS_LAND_COMBAT"
-                        or fClass == "FORMATION_CLASS_NAVAL"
-                        or fClass == "FORMATION_CLASS_SUPPORT" then
-                        return false
-                    end
+                    return false
+                end
+                local uTypeIdx = GetUnitTypeIndex(u)
+                local uInfo = uTypeIdx ~= nil and GameInfo.Units[uTypeIdx] or nil
+                if uInfo ~= nil and uInfo.FormationClass == "FORMATION_CLASS_CIVILIAN" then
+                    return false
                 end
             end
         end
@@ -321,11 +386,49 @@ local function IsValidRescuePlot(pPlot, killerPlayerID, allowWater, allowCoast, 
     return true
 end
 
+local function FindNearestFriendlyCityLandPlot(killerPlayerID, originX, originY, allowCoast, allowOcean)
+    local pKillerPlayer = Players[killerPlayerID]
+    local pCities = pKillerPlayer and pKillerPlayer:GetCities() or nil
+    if pCities == nil then return nil end
+
+    local cityList = {}
+    for _, pCity in pCities:Members() do
+        if pCity ~= nil then
+            local cx, cy = pCity:GetX(), pCity:GetY()
+            cityList[#cityList + 1] = {
+                city = pCity,
+                id = pCity:GetID(),
+                dist = Map.GetPlotDistance(originX, originY, cx, cy),
+            }
+        end
+    end
+    table.sort(cityList, function(a, b)
+        if a.dist ~= b.dist then return a.dist < b.dist end
+        return a.id < b.id
+    end)
+
+    for _, entry in ipairs(cityList) do
+        local cx, cy = entry.city:GetX(), entry.city:GetY()
+        local cPlot = Map.GetPlot(cx, cy)
+        if IsValidRescuePlot(cPlot, killerPlayerID, false, allowCoast, allowOcean) then
+            return cPlot
+        end
+        for dir = 0, 5 do
+            local adj = Map.GetAdjacentPlot(cx, cy, dir)
+            if IsValidRescuePlot(adj, killerPlayerID, false, allowCoast, allowOcean) then
+                return adj
+            end
+        end
+    end
+    return nil
+end
+
 -- Deterministic BFS around (originX, originY) up to maxRadius (handles world-wrap seamlessly).
--- Pass 1 searches land tiles only; Pass 2 (if capturer can embark) allows valid water tiles.
+-- Pass 1 searches land tiles only; Pass 2 (if capturer can embark) allows valid water tiles;
+-- Pass 3 falls back to nearest friendly city land plot.
 local function FindValidAdjacentPlot(killerPlayerID, originX, originY, unitType)
     local originPlot = Map.GetPlot(originX, originY)
-    if originPlot == nil then return nil end
+    if originPlot == nil then return nil, false, false end
 
     local allowCoast, allowOcean = GetEmbarkCapabilities(killerPlayerID, unitType)
     local maxRadius = 5
@@ -367,53 +470,20 @@ local function FindValidAdjacentPlot(killerPlayerID, originX, originY, unitType)
     -- Pass 1: Prefer land plots within 1..5 rings
     local found = SearchBFS(false)
     if found ~= nil then
-        return found
+        return found, allowCoast, allowOcean
     end
 
     -- Pass 2: Allow embarkable water plots within 1..5 rings
     if allowCoast then
         found = SearchBFS(true)
         if found ~= nil then
-            return found
+            return found, allowCoast, allowOcean
         end
     end
 
-    -- Pass 3: Fallback to killer's nearest city (center first, then ring-1 deterministic 0..5)
-    local pKillerPlayer = Players[killerPlayerID]
-    local pCities = pKillerPlayer and pKillerPlayer:GetCities() or nil
-    if pCities ~= nil then
-        local cityList = {}
-        for _, pCity in pCities:Members() do
-            if pCity ~= nil then
-                local cx, cy = pCity:GetX(), pCity:GetY()
-                cityList[#cityList + 1] = {
-                    city = pCity,
-                    id = pCity:GetID(),
-                    dist = Map.GetPlotDistance(originX, originY, cx, cy),
-                }
-            end
-        end
-        table.sort(cityList, function(a, b)
-            if a.dist ~= b.dist then return a.dist < b.dist end
-            return a.id < b.id
-        end)
-
-        for _, entry in ipairs(cityList) do
-            local cx, cy = entry.city:GetX(), entry.city:GetY()
-            local cPlot = Map.GetPlot(cx, cy)
-            if IsValidRescuePlot(cPlot, killerPlayerID, false, allowCoast, allowOcean) then
-                return cPlot
-            end
-            for dir = 0, 5 do
-                local adj = Map.GetAdjacentPlot(cx, cy, dir)
-                if IsValidRescuePlot(adj, killerPlayerID, false, allowCoast, allowOcean) then
-                    return adj
-                end
-            end
-        end
-    end
-
-    return nil
+    -- Pass 3: Fallback to killer's nearest city land plot
+    found = FindNearestFriendlyCityLandPlot(killerPlayerID, originX, originY, allowCoast, allowOcean)
+    return found, allowCoast, allowOcean
 end
 
 -- ===========================================================================
@@ -510,11 +580,29 @@ end
 
 local function OnUnitCaptured(currentUnitOwner, unitID, owningPlayer, capturingPlayer)
     local turn = Game.GetCurrentGameTurn()
-    if currentUnitOwner ~= nil and unitID ~= nil then
+    if unitID == nil then return end
+
+    -- Record ONLY the previous owner (never the new capturingPlayer) so same-turn
+    -- recapture of the newly captured unit is never suppressed and hotjoin stays synced.
+    if currentUnitOwner ~= nil and currentUnitOwner ~= capturingPlayer then
         g_CapturedKeys[tostring(currentUnitOwner) .. ":" .. tostring(unitID)] = turn
+        if g_Snap[currentUnitOwner] then
+            g_Snap[currentUnitOwner][unitID] = nil
+        end
     end
-    if owningPlayer ~= nil and unitID ~= nil then
+    if owningPlayer ~= nil and owningPlayer ~= capturingPlayer then
         g_CapturedKeys[tostring(owningPlayer) .. ":" .. tostring(unitID)] = turn
+        if g_Snap[owningPlayer] then
+            g_Snap[owningPlayer][unitID] = nil
+        end
+    end
+
+    -- Refresh snapshot immediately for the new owner
+    if capturingPlayer ~= nil then
+        local pNewOwnerUnit = UnitManager.GetUnit(capturingPlayer, unitID)
+        if pNewOwnerUnit ~= nil and not pNewOwnerUnit:IsDead() then
+            UpdateUnitSnapshot(pNewOwnerUnit)
+        end
     end
 end
 
@@ -571,12 +659,15 @@ local function OnUnitKilledInCombat(killedPlayerID, killedUnitID, killerPlayerID
         return
     end
 
-    -- Consume removed record immediately to prevent any duplicate handling
+    -- Consume both snapshot & removed record immediately to prevent any duplicate handling
+    if g_Snap[killedPlayerID] then
+        g_Snap[killedPlayerID][killedUnitID] = nil
+    end
     if g_RecentlyRemoved[killedPlayerID] then
         g_RecentlyRemoved[killedPlayerID][killedUnitID] = nil
     end
 
-    local dstPlot = FindValidAdjacentPlot(killerPlayerID, snap.x, snap.y, snap.unitType)
+    local dstPlot, allowCoast, allowOcean = FindValidAdjacentPlot(killerPlayerID, snap.x, snap.y, snap.unitType)
     if dstPlot == nil then
         print(string.format("[MPPack SafeCapture] No valid adjacent plot for rescued %s (P%d -> P%d from %d,%d)",
             snap.unitType, killedPlayerID, killerPlayerID, snap.x, snap.y))
@@ -585,8 +676,21 @@ local function OnUnitKilledInCombat(killedPlayerID, killedUnitID, killerPlayerID
 
     g_IsRescuing = true
     local ok, err = pcall(function()
-        local pNewUnit = UnitManager.InitUnit(killerPlayerID, snap.unitType, dstPlot:GetX(), dstPlot:GetY())
-        if pNewUnit == nil then return end
+        local finalPlot = dstPlot
+        local pNewUnit = UnitManager.InitUnit(killerPlayerID, snap.unitType, finalPlot:GetX(), finalPlot:GetY())
+        if pNewUnit == nil then
+            -- Fallback retry at nearest friendly city land plot if primary plot (e.g. water) rejected InitUnit
+            local cityPlot = FindNearestFriendlyCityLandPlot(killerPlayerID, snap.x, snap.y, allowCoast, allowOcean)
+            if cityPlot ~= nil and cityPlot:GetIndex() ~= finalPlot:GetIndex() then
+                finalPlot = cityPlot
+                pNewUnit = UnitManager.InitUnit(killerPlayerID, snap.unitType, finalPlot:GetX(), finalPlot:GetY())
+            end
+        end
+        if pNewUnit == nil then
+            print(string.format("[MPPack SafeCapture] InitUnit returned nil for %s (P%d -> P%d)",
+                snap.unitType, killedPlayerID, killerPlayerID))
+            return
+        end
 
         -- Zero remaining moves to match vanilla captured civilian behavior
         local moves = pNewUnit:GetMovesRemaining() or 0
@@ -601,7 +705,7 @@ local function OnUnitKilledInCombat(killedPlayerID, killedUnitID, killerPlayerID
         UpdateUnitSnapshot(pNewUnit)
         print(string.format("[MPPack SafeCapture] Rescued %s (P%d -> P%d) from (%d,%d) to (%d,%d), charges=%s",
             snap.unitType, killedPlayerID, killerPlayerID, snap.x, snap.y,
-            dstPlot:GetX(), dstPlot:GetY(),
+            finalPlot:GetX(), finalPlot:GetY(),
             snap.isBuilder and tostring(pNewUnit:GetBuildCharges()) or "N/A"))
     end)
     g_IsRescuing = false
@@ -614,7 +718,7 @@ end
 local function OnPlayerTurnStarted(playerID)
     if playerID == nil or playerID < 0 or playerID > 63 then return end
     RebuildPlayerSnapshots(playerID)
-    -- Prune stale removed/captured records older than current turn
+    -- Prune stale removed/captured records older than current turn (local memory cleanup only)
     local curTurn = Game.GetCurrentGameTurn()
     if g_RecentlyRemoved[playerID] then
         for uid, rec in pairs(g_RecentlyRemoved[playerID]) do
