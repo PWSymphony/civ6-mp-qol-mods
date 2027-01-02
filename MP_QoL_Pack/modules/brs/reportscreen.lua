@@ -647,6 +647,7 @@ function OnShutdown()
 	Events.LocalPlayerTurnEnd.Remove(OnLocalPlayerTurnEnd);
 	Events.LocalPlayerChanged.Remove(OnLocalPlayerChanged);
 	Events.InputActionTriggered.Remove(OnInputActionTriggered);
+	if ShutdownUnits then ShutdownUnits(); end
 end
 
 -- ===========================================================================

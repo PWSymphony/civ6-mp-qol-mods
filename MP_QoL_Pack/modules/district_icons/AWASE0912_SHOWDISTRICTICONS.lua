@@ -358,9 +358,8 @@ function OnGameCorePublishComplete()
         end
     end
 
-    if not m_isIconsVisible then
-        TryUnregisterPublishComplete()
-    end
+    -- One-shot flush: always unregister once dirty work is processed so this never runs per-frame while idle
+    TryUnregisterPublishComplete()
 end
 
 -- ===========================================================================
@@ -511,7 +510,8 @@ function OnShutdown()
     if parent and Controls.IconContainer then
         parent:DestroyChild(Controls.IconContainer)
     end
-    local optsStack = ContextPtr:LookUpControl("/InGame/MinimapPanel/MiniMap/MinimapContainer/MinimapImage/OptionsStack")
+    local optsStack = ContextPtr:LookUpControl("/InGame/MinimapPanel/OptionsStack")
+        or ContextPtr:LookUpControl("/InGame/MinimapPanel/MiniMap/MinimapContainer/MinimapImage/OptionsStack")
     if optsStack and Controls.ShowIconsButton then
         optsStack:DestroyChild(Controls.ShowIconsButton)
     end
@@ -519,9 +519,6 @@ end
 
 function Initialize()
     localPlayerID = Game.GetLocalPlayer()
-
-    ContextPtr:SetInitHandler(OnInit)
-    ContextPtr:SetShutdown(OnShutdown)
 
     local parent = ContextPtr:LookUpControl("/InGame/WorldViewControls")
     if parent then
@@ -531,7 +528,8 @@ function Initialize()
 
     m_IconIM = InstanceManager:new("DistrictIconInstance", "Anchor", Controls.IconContainer)
 
-    local optsStack = ContextPtr:LookUpControl("/InGame/MinimapPanel/MiniMap/MinimapContainer/MinimapImage/OptionsStack")
+    local optsStack = ContextPtr:LookUpControl("/InGame/MinimapPanel/OptionsStack")
+        or ContextPtr:LookUpControl("/InGame/MinimapPanel/MiniMap/MinimapContainer/MinimapImage/OptionsStack")
     if optsStack then
         Controls.ShowIconsButton:ChangeParent(optsStack)
         ApplySlotOffsetY()
@@ -573,4 +571,6 @@ function Initialize()
     SetDistrictIconsVisible(true)
 end
 
+ContextPtr:SetInitHandler(OnInit)
+ContextPtr:SetShutdown(OnShutdown)
 Events.LoadGameViewStateDone.Add(Initialize)

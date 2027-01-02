@@ -186,10 +186,19 @@ local function OnInitialize()
     LuaEvents.ML_SettingsUpdate.Add( OnLensSettingsUpdate )
 end
 
+local function OnShutdown()
+    Events.UnitSelectionChanged.Remove( OnUnitSelectionChanged )
+    Events.UnitRemovedFromMap.Remove( OnUnitRemovedFromMap )
+    Events.UnitMoveComplete.Remove( OnUnitMoveComplete )
+    Events.GoodyHutReward.Remove( OnGoodyHutReward )
+    LuaEvents.ML_SettingsUpdate.Remove( OnLensSettingsUpdate )
+end
+
 local ScoutLensEntry = {
     LensButtonText = "LOC_HUD_SCOUT_LENS",
     LensButtonTooltip = "LOC_HUD_SCOUT_LENS_TOOLTIP",
     Initialize = OnInitialize,
+    Shutdown = OnShutdown,
     GetColorPlotTable = OnGetColorPlotTable
 }
 

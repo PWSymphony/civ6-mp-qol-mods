@@ -149,12 +149,14 @@ function RangeCommon_GetRegionalRangeBonus(playerID:number)
     local allModifiers = GameEffects.GetModifiers();
     if allModifiers then
         for _, modID in ipairs(allModifiers) do
-            local modDef = GameEffects.GetModifierDefinition(modID);
-            if modDef and modDef.Id and REGIONAL_RANGE_BONUS_MODIFIERS[modDef.Id] then
-                local owner = GameEffects.GetModifierOwner(modID);
-                if GameEffects.GetObjectsPlayerId(owner) == playerID then
-                    state.BonusRange = REGIONAL_RANGE_BONUS_AMOUNT;
-                    break;
+            if GameEffects.GetModifierActive == nil or GameEffects.GetModifierActive(modID) then
+                local modDef = GameEffects.GetModifierDefinition(modID);
+                if modDef and modDef.Id and REGIONAL_RANGE_BONUS_MODIFIERS[modDef.Id] then
+                    local owner = GameEffects.GetModifierOwner(modID);
+                    if GameEffects.GetObjectsPlayerId(owner) == playerID then
+                        state.BonusRange = REGIONAL_RANGE_BONUS_AMOUNT;
+                        break;
+                    end
                 end
             end
         end
@@ -166,7 +168,18 @@ function RangeCommon_CalcHexScreenSize(plotX:number, plotY:number, screenW:numbe
     local sx = UI.GetNormalizedScreenPosFromPlotCoord(plotX, plotY);
     local sx2 = UI.GetNormalizedScreenPosFromPlotCoord(plotX + 1, plotY);
     if sx and sx2 and screenW then
-        return math.floor(math.abs(sx2 - sx) * screenW * scale + 0.5);
+        local dx = math.abs(sx2 - sx);
+        -- Guard against map wrap-around seam jump
+        if dx > 0.25 and plotX > 0 then
+            local sxPrev = UI.GetNormalizedScreenPosFromPlotCoord(plotX - 1, plotY);
+            if sxPrev then
+                dx = math.abs(sx - sxPrev);
+            end
+        end
+        if dx > 0 and dx <= 0.25 then
+            local size = math.floor(dx * screenW * scale + 0.5);
+            return math.max(16, math.min(512, size));
+        end
     end
     return DEFAULT_HEX_SIZE;
 end

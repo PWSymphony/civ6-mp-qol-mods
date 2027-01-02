@@ -58,6 +58,8 @@ local m_IsGoldExchange = false;
 local m_MultiTurnGoldDelta = 0;
 local m_GoldRatio = GOLD_RATIO;
 local m_ControlInstance = nil;
+local MAX_MTG_STEPS = 30;
+local m_MTGStepCount = 0;
 local m_LastAcceptedGold = {};
 
 local m_Offers = {};
@@ -257,7 +259,8 @@ function ContinueAIOfferFetch(lastDealAction:number, responseAction, sessionId, 
         elseif itemCountFromLocal > 0 and itemCountFromOther > 0 then
             if responseAction == DealProposalAction.ACCEPTED then
                 ContinueToNextAIOfferFetch(otherPlayerId, sessionId);
-            elseif responseAction == DealProposalAction.REJECTED then
+            else
+                -- REJECTED or unexpected responseAction: close session and advance so fetch never deadlocks
                 if sessionId ~= nil then DiplomacyManager.CloseSession(sessionId); end
                 m_AIIndex = m_AIIndex + 1;
                 ContinueAIOfferFetch();
@@ -362,6 +365,7 @@ function ContinueMultiTurnGoldUpdate(otherPlayerId, lastDealAction:number, respo
             end);
         end
     elseif lastDealAction == 0 then
+        m_MTGStepCount = 0;
         local deal = DealManager.GetWorkingDeal(DealDirection.OUTGOING, m_PlayerId, otherPlayerId);
         if deal then
             local mtgDetails = GetPlayerGoldInDeal(deal, mtgPlayerId);
@@ -425,6 +429,17 @@ function ContinueMultiTurnGoldUpdate(otherPlayerId, lastDealAction:number, respo
                 end
                 return;
             end
+        else
+            -- Unexpected responseAction: guard against infinite loop
+            if sessionId ~= nil then DiplomacyManager.CloseSession(sessionId); end
+            EndMultiTurnGoldUpdate();
+            return;
+        end
+        m_MTGStepCount = m_MTGStepCount + 1;
+        if m_MTGStepCount > MAX_MTG_STEPS then
+            if sessionId ~= nil then DiplomacyManager.CloseSession(sessionId); end
+            EndMultiTurnGoldUpdate();
+            return;
         end
         SendDealForInspection(deal, otherPlayerId, sessionId);
     elseif lastDealAction == DealProposalAction.EQUALIZE then
@@ -434,6 +449,12 @@ function ContinueMultiTurnGoldUpdate(otherPlayerId, lastDealAction:number, respo
             local otgDetails = GetPlayerGoldInDeal(deal, otgPlayerId);
             UpdatePlayerGoldInDeal(deal, mtgPlayerId, 0, m_LastAcceptedGold.MultiTurnGold - mtgDetails.MultiTurnGold);
             UpdatePlayerGoldInDeal(deal, otgPlayerId, m_LastAcceptedGold.OneTimeGold - otgDetails.OneTimeGold, 0);
+            m_MTGStepCount = m_MTGStepCount + 1;
+            if m_MTGStepCount > MAX_MTG_STEPS then
+                if sessionId ~= nil then DiplomacyManager.CloseSession(sessionId); end
+                EndMultiTurnGoldUpdate();
+                return;
+            end
             SendDealForInspection(deal, otherPlayerId, sessionId);
         else
             DealManager.CopyIncomingToOutgoingWorkingDeal(m_PlayerId, otherPlayerId);
@@ -502,12 +523,12 @@ function OnStartAIOfferAccept(playerId:number, otherPlayerId:number)
     ContinueAIOfferAccept(otherPlayerId);
 end
 
-function EndAIOfferAccept()
+function EndAIOfferAccept(bSuccess:boolean)
     CancelRequestTimer();
     m_IsAccepting = false;
     m_AcceptSent = false;
     if not ProceedPendingJob() then
-        LuaEvents.QD_EndAIOfferAccept(m_MyOfferedItemsInDeal);
+        LuaEvents.QD_EndAIOfferAccept(m_MyOfferedItemsInDeal, bSuccess == true);
     end
 end
 
@@ -529,7 +550,7 @@ function ContinueAIOfferAccept(otherPlayerId, lastDealAction:number, responseAct
                     local openSid = DiplomacyManager.FindOpenSessionID(m_PlayerId, otherPlayerId);
                     if openSid ~= nil then DiplomacyManager.CloseSession(openSid); end
                     m_MyOfferedItemsInDeal = {};
-                    EndAIOfferAccept();
+                    EndAIOfferAccept(false);
                 end
             end);
         else
@@ -537,7 +558,7 @@ function ContinueAIOfferAccept(otherPlayerId, lastDealAction:number, responseAct
             if deal == nil or deal:Validate() ~= DealValidationResult.VALID then
                 DiplomacyManager.CloseSession(existSessionId);
                 m_MyOfferedItemsInDeal = {};
-                EndAIOfferAccept();
+                EndAIOfferAccept(false);
                 return;
             end
             m_AcceptSent = true;
@@ -547,20 +568,21 @@ function ContinueAIOfferAccept(otherPlayerId, lastDealAction:number, responseAct
                 if m_IsAccepting and m_AwaitingResponse and m_AwaitingResponse.PlayerId == otherPlayerId then
                     m_AwaitingResponse = nil;
                     DiplomacyManager.CloseSession(existSessionId);
-                    EndAIOfferAccept();
+                    m_MyOfferedItemsInDeal = {};
+                    EndAIOfferAccept(false);
                 end
             end);
         end
     elseif lastDealAction == 0 then
         if statementSubTypeName == "HUMAN_ACCEPT_DEAL" then
             if sessionId ~= nil then DiplomacyManager.CloseSession(sessionId); end
-            EndAIOfferAccept();
+            EndAIOfferAccept(true);
         elseif not m_AcceptSent then
             local deal = DealManager.GetWorkingDeal(DealDirection.OUTGOING, m_PlayerId, otherPlayerId);
             if deal == nil or deal:Validate() ~= DealValidationResult.VALID then
                 if sessionId ~= nil then DiplomacyManager.CloseSession(sessionId); end
                 m_MyOfferedItemsInDeal = {};
-                EndAIOfferAccept();
+                EndAIOfferAccept(false);
                 return;
             end
             -- Session is now confirmed open across the network; safely send ACCEPTED.
@@ -571,7 +593,8 @@ function ContinueAIOfferAccept(otherPlayerId, lastDealAction:number, responseAct
                 if m_IsAccepting and m_AwaitingResponse and m_AwaitingResponse.PlayerId == otherPlayerId then
                     m_AwaitingResponse = nil;
                     if sessionId ~= nil then DiplomacyManager.CloseSession(sessionId); end
-                    EndAIOfferAccept();
+                    m_MyOfferedItemsInDeal = {};
+                    EndAIOfferAccept(false);
                 end
             end);
         else
@@ -581,7 +604,8 @@ function ContinueAIOfferAccept(otherPlayerId, lastDealAction:number, responseAct
                 if m_IsAccepting and m_AwaitingResponse and m_AwaitingResponse.PlayerId == otherPlayerId then
                     m_AwaitingResponse = nil;
                     if sessionId ~= nil then DiplomacyManager.CloseSession(sessionId); end
-                    EndAIOfferAccept();
+                    m_MyOfferedItemsInDeal = {};
+                    EndAIOfferAccept(false);
                 end
             end);
         end

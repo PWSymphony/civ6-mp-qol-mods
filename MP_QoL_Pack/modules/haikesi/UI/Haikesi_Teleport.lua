@@ -4,25 +4,41 @@
 
 local HAIKESI_RELIC_COUNT_KEY = 'PROP_NW_HAIKESI_RELIC_COUNT'
 local HAIKESI_RELIC_SLOT_PREFIX = 'PROP_NW_HAIKESI_RELIC_'
+local HAIKESI_RELICS_LEGACY_KEY = 'PROP_NW_HAIKESI_RELICS'
 local TELEPORT_RELIC = 'TELEPORTATIONRUNE'
 
 local isTeleportActive = false
 local targetPlots = {}
 local targetPlotsHash = {}
-g_HaikesiTeleportLens = UILens.CreateLensLayerHash("Hex_Coloring_Movement")
+local g_HaikesiTeleportLens = UILens.CreateLensLayerHash("Hex_Coloring_Movement")
 
 local function GetLocalPlayerID()
     return Game.GetLocalPlayer()
 end
 
--- 本地玩家是否已选中"海克斯传送阵"
+-- 本地玩家是否已选中"海克斯传送阵"（兼容旧存档 PROP_NW_HAIKESI_RELICS 回退）
 local function HasTeleportRelic()
     local pLocal = Players[GetLocalPlayerID()]
     if pLocal == nil then return false end
     local count = tonumber(pLocal:GetProperty(HAIKESI_RELIC_COUNT_KEY) or 0) or 0
-    for i = 1, count do
-        if pLocal:GetProperty(HAIKESI_RELIC_SLOT_PREFIX .. i) == TELEPORT_RELIC then
-            return true
+    if count > 0 then
+        for i = 1, count do
+            if pLocal:GetProperty(HAIKESI_RELIC_SLOT_PREFIX .. i) == TELEPORT_RELIC then
+                return true
+            end
+        end
+        return false
+    end
+    local legacyProp = pLocal:GetProperty(HAIKESI_RELICS_LEGACY_KEY) or ""
+    if legacyProp ~= "" then
+        local rDef = GameInfo.Haikesi_Relics[TELEPORT_RELIC]
+        local targetIdx = rDef and rDef.Index or nil
+        if targetIdx ~= nil then
+            for idxStr in string.gmatch(legacyProp, "[^|]+") do
+                if tonumber(idxStr) == targetIdx then
+                    return true
+                end
+            end
         end
     end
     return false
@@ -55,9 +71,9 @@ local function GetTeleportTarget(pUnit)
         if plot == nil then return end
         local idx = plot:GetIndex()
         if hash[idx] then return end
-        -- 域过滤：海洋单位传海，陆地单位传陆
+        -- 域过滤：海洋单位需沿海市中心，陆地/空军单位需非水域
         if unitDomain == 'DOMAIN_SEA' then
-            if not plot:IsWater() then return end
+            if not plot:IsCoastalLand() then return end
         else
             if plot:IsWater() then return end
         end

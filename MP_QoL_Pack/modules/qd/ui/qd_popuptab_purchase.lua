@@ -214,10 +214,12 @@ end
 -- ===========================================================================
 --  Event handlers
 -- ===========================================================================
-function OnEndAIOfferAccept(myOfferedItemsInDeal:table)
+function OnEndAIOfferAccept(myOfferedItemsInDeal:table, bSuccess:boolean)
     if not ContextPtr:IsHidden() then
         UpdateAIDeals();
-        UI.PlaySound("Confirm_Bed_Positive");
+        if bSuccess ~= false then
+            UI.PlaySound("Confirm_Bed_Positive");
+        end
     end
 end
 
@@ -240,8 +242,18 @@ function OnEndMultiTurnGoldUpdate(offers, controlInstance)
     end
 end
 
+local m_PanelsCreated = false;
+
+function EnsurePanelsCreated()
+    if not m_PanelsCreated then
+        m_PanelsCreated = true;
+        CreatePanels();
+    end
+end
+
 function OnShowTab(tabType)
     if tabType == TAB_TYPE.PURCHASE then
+        EnsurePanelsCreated();
         ContextPtr:SetHide(false);
         ContextPtr:ChangeParent(ContextPtr:LookUpControl(TAB_CONTENT_CONTAINER_PATH));
 
@@ -259,10 +271,10 @@ function OnShowTab(tabType)
 end
 
 function OnInit(isReload)
+    EnsurePanelsCreated();
     if Game.GetLocalPlayer() == -1 then return; end
     m_LocalPlayer = Players[Game.GetLocalPlayer()];
 
-    CreatePanels();
     if isReload and not ContextPtr:IsHidden() then
         OnShowTab(TAB_TYPE.PURCHASE);
     end

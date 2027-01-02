@@ -387,6 +387,20 @@ function OnLocalPlayerChanged()
     Close()
 end
 
+local function OnDiscardConfirmed()
+    local localPlayerID = Game.GetLocalPlayer()
+    local pPlayer = (localPlayerID ~= nil and localPlayerID ~= PlayerTypes.NONE) and Players[localPlayerID] or nil
+    local pending = pPlayer and (tonumber(pPlayer:GetProperty('PROP_NW_HAIKESI_PENDING_TRIBUTE')) or 0) or 0
+    if pending <= 0 then
+        m_PendingChoices = nil
+        m_EmptyPool = false
+        m_SelectedInst = nil
+        if not ContextPtr:IsHidden() then
+            Close()
+        end
+    end
+end
+
 local m_Initialized = false
 
 function OnShutdown()
@@ -394,6 +408,7 @@ function OnShutdown()
     Events.LoadScreenClose.Remove(Haikesi_TributePanel_Initialize)
     Events.LocalPlayerChanged.Remove(OnLocalPlayerChanged)
     LuaEvents.Haikesi_OpenTributePanel.Remove(OnToggle_TributePanel)
+    LuaEvents.Haikesi_DiscardConfirmed.Remove(OnDiscardConfirmed)
     DestroyCAIDialog()
     m_TributeIM:DestroyInstances()
     m_PendingChoices = nil
@@ -423,15 +438,16 @@ function Haikesi_TributePanel_Initialize()
     end
     Events.LocalPlayerChanged.Add(OnLocalPlayerChanged)
     LuaEvents.Haikesi_OpenTributePanel.Add(OnToggle_TributePanel)
+    LuaEvents.Haikesi_DiscardConfirmed.Add(OnDiscardConfirmed)
     print("[Haikesi TributePanel] 已注册 LuaEvents.Haikesi_OpenTributePanel + SetShowHandler")
 end
 
 function OnInit(isReload)
     -- 严禁在热重载时无条件 Open()，避免未选择进贡的玩家在 UI 重载时越权弹窗；
     -- 但必须重新执行初始化以恢复事件监听，防止 UI 热重载后无法再打开进贡窗。
+    ContextPtr:SetHide(true)
     if isReload then
         Haikesi_TributePanel_Initialize()
-        ContextPtr:SetHide(true)
     end
 end
 

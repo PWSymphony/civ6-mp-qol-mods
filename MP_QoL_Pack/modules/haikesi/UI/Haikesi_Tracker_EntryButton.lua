@@ -9,17 +9,33 @@ local m_HasPendingDiscard = false
 -- 与 GP 侧一致的海克斯 / 进贡记录键
 local RELIC_COUNT_KEY     = 'PROP_NW_HAIKESI_RELIC_COUNT'
 local RELIC_SLOT_PREFIX   = 'PROP_NW_HAIKESI_RELIC_'
+local RELIC_LEGACY_KEY    = 'PROP_NW_HAIKESI_RELICS'
 local TRIBUTE_PROP_PREFIX = 'PROP_NW_HAIKESI_TRIBUTE_'
 local PENDING_MIMIC_KEY   = 'PROP_NW_HAIKESI_PENDING_MIMIC'
 local PENDING_TRIBUTE_KEY = 'PROP_NW_HAIKESI_PENDING_TRIBUTE'
 
--- 统计玩家已选海克斯中某类型出现次数（GP 侧 ApplyRelicToPlayer 每次选都占一个槽位）
+-- 统计玩家已选海克斯中某类型出现次数（新存档读逐槽位，旧存档回退读 PROP_NW_HAIKESI_RELICS）
 local function CountSelectedRelic(pPlayer, relicType)
     local count = 0
     local total = tonumber(pPlayer:GetProperty(RELIC_COUNT_KEY) or 0) or 0
-    for i = 1, total do
-        if pPlayer:GetProperty(RELIC_SLOT_PREFIX .. i) == relicType then
-            count = count + 1
+    if total > 0 then
+        for i = 1, total do
+            if pPlayer:GetProperty(RELIC_SLOT_PREFIX .. i) == relicType then
+                count = count + 1
+            end
+        end
+        return count
+    end
+    local legacyProp = pPlayer:GetProperty(RELIC_LEGACY_KEY) or ""
+    if legacyProp ~= "" then
+        local rDef = GameInfo.Haikesi_Relics[relicType]
+        local targetIdx = rDef and rDef.Index or nil
+        if targetIdx ~= nil then
+            for idxStr in string.gmatch(legacyProp, "[^|]+") do
+                if tonumber(idxStr) == targetIdx then
+                    count = count + 1
+                end
+            end
         end
     end
     return count
@@ -154,6 +170,9 @@ end
 local function OnLocalPlayerChanged()
     m_HasPendingSelection = false
     m_HasPendingDiscard = false
+    if not m_IsLaunchButtonInjected then
+        InjectLaunchButton()
+    end
 end
 
 -- 向 LaunchBar 注入入口按钮。返回 true 表示成功。
@@ -161,6 +180,10 @@ end
 local function InjectLaunchButton()
     if m_IsLaunchButtonInjected then
         return true
+    end
+    local localPlayerID = Game.GetLocalPlayer()
+    if localPlayerID == nil or localPlayerID == PlayerTypes.NONE or Players[localPlayerID] == nil or not Players[localPlayerID]:IsHuman() then
+        return false
     end
     local buttonStack = ContextPtr:LookUpControl("/InGame/LaunchBar/ButtonStack")
     if buttonStack == nil then
@@ -206,12 +229,9 @@ local function OnLoadScreenClose()
 end
 
 function Initialize()
-    local localPlayerID = Game.GetLocalPlayer()
-    if localPlayerID ~= nil and localPlayerID ~= PlayerTypes.NONE and Players[localPlayerID] ~= nil and Players[localPlayerID]:IsHuman() then
-        if not InjectLaunchButton() then
-            -- LaunchBar 尚未就绪，等待载入完成后再注入
-            Events.LoadScreenClose.Add(OnLoadScreenClose)
-        end
+    if not InjectLaunchButton() then
+        -- 联机加载期 LocalPlayer 可能尚未分配或 LaunchBar 未就绪，无条件等待载入完成后再注入
+        Events.LoadScreenClose.Add(OnLoadScreenClose)
     end
 
     -- 智能路由：监听待选标记

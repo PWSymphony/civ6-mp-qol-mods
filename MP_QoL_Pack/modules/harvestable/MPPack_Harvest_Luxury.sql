@@ -27,14 +27,19 @@ WHERE r.ResourceClassType = 'RESOURCECLASS_LUXURY'
       'IMPROVEMENT_QUARRY'
   );
 
--- Deterministic single primary improvement row per Luxury ResourceType (handles multi-improvement luxuries like Amber)
+-- Deterministic single primary improvement row per Luxury ResourceType (keeps ImprovementType & PrereqTech from the same row)
 CREATE TEMP TABLE MPPack_Harvest_Luxury_Base AS
 SELECT
-    ResourceType,
-    MIN(ImprovementType) AS ImprovementType,
-    MIN(PrereqTech) AS PrereqTech
-FROM MPPack_Harvest_Luxury_Raw
-GROUP BY ResourceType;
+    r1.ResourceType,
+    r1.ImprovementType,
+    r1.PrereqTech
+FROM MPPack_Harvest_Luxury_Raw r1
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM MPPack_Harvest_Luxury_Raw r2
+    WHERE r2.ResourceType = r1.ResourceType
+      AND r2.ImprovementType < r1.ImprovementType
+);
 
 CREATE TEMP TABLE MPPack_Harvest_Luxury_Data AS
 SELECT

@@ -109,15 +109,19 @@ local function OnUnitRemovedFromMap( playerID: number, unitID : number )
     end
 end
 
--- For modded lens during multiplayer. Might need to test this further
-function OnUnitCaptured( currentUnitOwner, unit, owningPlayer, capturingPlayer )
-    local localPlayer = Game.GetLocalPlayer()
-    if owningPlayer ~= localPlayer then
+-- For modded lens during multiplayer
+local function OnUnitCaptured( currentUnitOwner, unit, owningPlayer, capturingPlayer )
+    if not AUTO_APPLY_ARCHEOLOGIST_LENS then
         return
     end
-    
-    local unitType = GetUnitTypeFromIDs(owningPlayer, unitID)
-    if unitType and unitType == "UNIT_ARCHAEOLOGIST" and AUTO_APPLY_ARCHEOLOGIST_LENS then
+    local localPlayer = Game.GetLocalPlayer()
+    if currentUnitOwner ~= localPlayer and owningPlayer ~= localPlayer then
+        return
+    end
+
+    local lens = {}
+    LuaEvents.MinimapPanel_GetActiveModLens(lens)
+    if lens[1] == LENS_NAME then
         ClearArchaeologistLens()
     end
 end
@@ -128,10 +132,17 @@ local function OnInitialize()
     Events.UnitCaptured.Add( OnUnitCaptured )
 end
 
+local function OnShutdown()
+    Events.UnitSelectionChanged.Remove( OnUnitSelectionChanged )
+    Events.UnitRemovedFromMap.Remove( OnUnitRemovedFromMap )
+    Events.UnitCaptured.Remove( OnUnitCaptured )
+end
+
 local ArchaeologistLensEntry = {
     LensButtonText = "LOC_HUD_ARCHAEOLOGIST_LENS",
     LensButtonTooltip = "LOC_HUD_ARCHAEOLOGIST_LENS_TOOLTIP",
     Initialize = OnInitialize,
+    Shutdown = OnShutdown,
     GetColorPlotTable = OnGetColorPlotTable
 }
 

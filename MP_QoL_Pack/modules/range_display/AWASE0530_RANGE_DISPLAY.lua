@@ -262,9 +262,6 @@ function Initialize()
     localPlayerID = Game.GetLocalPlayer()
     RangeCommon_EnsureReplacesMap()
 
-    ContextPtr:SetInitHandler(OnInit)
-    ContextPtr:SetShutdown(OnShutdown)
-
     local parent = ContextPtr:LookUpControl("/InGame/WorldViewControls")
     if parent then
         Controls.RangeHexContainer:ChangeParent(parent)
@@ -282,4 +279,6 @@ function Initialize()
     LuaEvents.StrategicView_MapPlacement_ClearDistrictPlacementShadowHexes.Add(OnPlacementEnd)
 end
 
+ContextPtr:SetInitHandler(OnInit)
+ContextPtr:SetShutdown(OnShutdown)
 Events.LoadGameViewStateDone.Add(Initialize)

@@ -4,6 +4,38 @@
 
 ---
 
+## 2027-01-02 17:42 — 全面代码审查与日志诊断缺陷修复（API 纠错、吸血鬼城堡硬上限、海克斯与体验模块加固）
+
+- **修改内容**：
+  - **批量自动铺铁路（`modules/auto_railroad/`）**：
+    - `MPPack_AutoRailroad.lua`：修复被掠夺铁路误调 `UNITOPERATION_REPAIR`（修复改良设施）的问题，改为调用 `GameInfo.UnitOperations["UNITOPERATION_REPAIR_ROUTE"].Hash`（`UNITOPERATION_REPAIR_ROUTE`），满移动力无法修复时回退尝试重建铁路；`IsPlotBlockedByUnit` 补充 `not other:IsDead()` 校验；预览消耗改读 `resourceBuildCount`（免费修复的被掠夺铁路不再重复计入铁/煤消耗）。
+    - `MPPack_AutoRailroad_Pathfinder.lua`：修正 `pPlot.GetAreaId` 拼写为 `pPlot.GetAreaID`（保留回退）；`EstimatePathStats` 区分付费新建与免费修复并输出 `resourceBuildCount`。
+  - **吸血鬼体验优化与城堡硬上限（`modules/vampire_qol/`、`modules/builder_charges/`、`Text/MPPack_Text.xml`）**：
+    - `UnitFlagManager_BuilderCharges.lua` & `MPPack_VampireStatus.lua`：吸收战力统计补齐蛮族击杀属性 `COMBAT_STRENGTH_FOR_VAMPIRISM_BARB`（按原版上限 `+10` 封顶累加），修复前期吸满蛮族战力仍显示 `0` 的问题；`UnitFlag.UpdateName` 将不存在的 `FlagButton` 修正为 `UnitIcon`，使吸血鬼大地图旗帜悬浮摘要正常渲染。
+    - `MPPack_Vampire_Charges.sql` & `MPPack_Vampire_Charges_GP.lua`：在机制上新增**吸血鬼城堡总数硬上限**——动态扫描并按血色契约各阶晋升累加 `PROP_MPPACK_VAMP_CASTLE_CAP`（二/三/四阶对应 2/3/4 座），新增可逆非永久单位能力 `ABILITY_MPPACK_VAMP_CASTLE_CAP_LOCK`（`Amount=-100`，`RunOnce=0`，`Permanent=0`）；实时监听 `ImprovementAddedToMap` / `ImprovementRemovedFromMap` / `UnitAddedToMap` / `GovernorPromoted` 及回合开始，已建城堡达上限时立即锁定全员建造次数为 `0`（拆除城堡或升阶时即时解锁），同时将劳动力恢复上限收敛至 `min(3, max(0, castleCap - ownedCastles))`；清理 GP 侧无效的 UI-only `GetGovernorList()` 死代码并修正 SQL 注释（32→96 槽位）。
+    - `MPPack_VampireStatus.lua` & `Text/MPPack_Text.xml`：新增 `LOC_MPPACK_VAMP_PANEL_PROGRESS_CAP`，城堡达上限时清晰提示「城堡数量已达上限（N/M）· 暂停恢复」并监听改良增删即时刷新。
+  - **海克斯大乱斗（`modules/haikesi/`）**：
+    - `Haikesi_GamePlay_Script.lua`：修复 `DUALWIELDRUNE`（迦太基 U 型港）无参调用 `GiveFreeTokenToPlayer()` 导致 0 使者且烧掉标记的问题，改为 `pInf:ChangeTokensToGive(1)` 并先验方法再写标记；`MAYABUPGRADERUNE` 拆出至 `GameEvents.CityBuilt`（仅新建城赠建造者，彻底消除读档重复触发）；服务端 `HaikesiSelectRelic` 封堵 `DICEMANIACRUNE` 超限舍弃白嫖附赠卡漏洞；`NW_Haikesi_Teleport` 补全服务端移动力、己方市中心起终点、海陆域及 1UPT `FormationClass` 校验；邻格生成单位搜索半径由 `1` 放宽至 `2`。
+    - `Haikesi_Teleport.lua` / `.xml`：修复海军单位（`DOMAIN_SEA`）要求市中心 `IsWater()` 导致永远无法传送的缺陷，改为 `IsCoastalLand()`；补齐旧存档 `PROP_NW_HAIKESI_RELICS` 回退；`g_HaikesiTeleportLens` 改为 `local`；按钮容器默认 `Hidden="1"`。
+    - `Haikesi_Discard_Panel.xml` / `.lua`：移除静态 `<Label ID="DiscardTitle">` 上的带参 `String="LOC_HAIKESI_DISCARD_TITLE"`，彻底消除 `Localization.log` 每次进局的 `Missing argument 1` 报错；UI 侧同步锁定携带附赠卡的 `DICEMANIACRUNE` 本体。
+    - `Haikesi_Panel.lua` / `Haikesi_Tracker_EntryButton.lua` / `Haikesi_Tracker_Panel.lua` / `Haikesi_Ability_Panel.*` / `Haikesi_Tribute_Panel.*`：补齐 3 处旧存档回退；修复联机 `OnInit` 时 `LocalPlayer == -1` 永久丢失入口按钮的问题；`Ability`/`Tribute` 面板补 `Hidden="1"` 并监听 `Haikesi_DiscardConfirmed` 清理失效 `m_PendingChoices`；`Tracker` 面板在 `OnShutdown` 重置全部 `InstanceManager` 并监听 `LocalPlayerChanged`；`Haikesi_Panel` 日志打印转义 `%` 并按 `HAIKESI_DEBUG_PREREQS` 控制调试输出。
+  - **快捷交易、滤镜、地图钉、报告与扩展政策卡、范围与区域图标（`modules/qd/`, `more_lenses/`, `dmt/`, `brs/`, `epc/`, `range_display/`, `district_icons/`）**：
+    - `qd_dealpopup.lua` / `diplomacyactionview_qd.lua` / `qd_offerautomator.lua` / `qd_popuptab_{sale,purchase,exchange}.lua` / `qd_utils.lua`：修复回合倒计时结束静默关闭 Quick Deals 后 `m_QDPopupShowing` 卡死吞掉后续原版交易界面的问题；补注册 `diplomacyactionview_qd.lua` 的 `ContextPtr:SetShutdown`；为 `INSPECT`/`EQUALIZE` 增加异常响应回退与最大步数上限防死循环，成交失败/超时回传 `bSuccess=false` 避免误删报价与误播音效；修复空输入框 `tonumber("")` 崩溃、汇率除零与 `LocalPlayer == -1` 跳过 `CreatePanels()` 问题；`CloseAllDiplomacySessions` 改遍历全体存活主要文明。
+    - `ModLens_CityOverlap.lua` / `ModLens_Resource.lua` / `ModLens_{Builder,Archaeologist,Scout}.lua` / `minimappanel.lua`：修正局部表声明在 `OnLoadScreenClose` 之后的 Lua 词法作用域问题并移除未定义的 `OnInputHandler`；修复 `OnUnitCaptured` 未定义 `playerID`/`unitID` 错误；为全部子滤镜补齐 `Shutdown` 并在 `minimappanel.lua:OnShutdown` 统一反注册 11 个事件，`ModLens_Resource` 增加 `LocalPlayerChanged` 清理。
+    - `dmt_modifierrequirementchecker.lua` / `dmt_modifiercalculator.lua` / `dmt_yieldcalculator.lua`：修复 `religion ~= -1` 拼写错误为 `religionId ~= -1`、补全 DB 查表与 `PlayersVisibility` 判空、重置切玩家残留的 `m_NoSpecialtyDistrictNearCity`。
+    - `BRSPage_Units.lua` / `reportscreen.lua` / `RealModifierAnalysis.lua` / `GovernmentScreen_EPC.lua`：消除 `Events.UnitUpgraded` 匿名闭包泄漏；为 `TradeRouteRemovedFromMap` / `GovernorAssigned` / `GovernorPromoted` 增加判空与资料片守卫；EPC 隐藏效果容器时清空复用卡片的残留文本与提示。
+    - `AWASE0530_RANGE_DISPLAY.lua` / `AWASE0728_RANGE_DISPLAY2.lua` / `AWASE0912_SHOWDISTRICTICONS.lua` / `RangeDisplay_Common.lua`：将 `SetInitHandler`/`SetShutdown` 提前至顶层注册；`SHOWDISTRICTICONS` 的 `OnGameCorePublishComplete` 改为单次刷新即卸载，消除常驻每帧回调；挂载路径优先 `/InGame/MinimapPanel/OptionsStack`；`RangeDisplay_Common` 检查 `GetModifierActive` 并防地图东西接缝尺寸跳变。
+  - **性能、联机跳水、原版 Bug 修复、安全俘获、资源收获与美术依赖（`modules/perf/`, `mp_remap/`, `bugfixes/`, `safe_capture/`, `harvestable/`, `MP_QoL_Pack.dep`, `.modinfo`）**：
+    - `UnitPanel_MPPack_Perf.lua`：移除恒为 false 的 `if BASE_OnShutdown ~= nil` 包装，使 `LocalPlayerChanged`、`MPPack_AutoRailroad_Ready` 与 `OnShutdown` 真正生效。
+    - `MPPack_RemapPanel.lua`：启动即清零 `MPPACK_HOST_REMAP_PENDING` 并跳过已保存存档，避免 `AutoSave_0001` 残留标记误触发快照重载；取消他人暂停时改为 `Network.BroadcastPlayerInfo(pausePlayerID)`。
+    - `MPPack_SafeCivilianCapture_GP.lua`：`CanEnterOwnerTerritory` 补充 Gameplay 可用的 `pDiplo:HasAllied(plotOwnerID)` 判定。
+    - `MPPack_Harvest_Luxury.sql`：使用关联子查询确保多改良奢侈品（如琥珀）的 `ImprovementType` 与 `PrereqTech` 来自同一行。
+    - `MPPack_Bugfixes_XP1.sql`：`AiFavoredItems` 更新改为 `UPDATE OR IGNORE` + `DELETE` 避免与其他 Mod 主键冲突；移除无效的 `EspionageChooser_MPPack_Fix.lua` 及其 `.modinfo` 注册；`ChooseArtifact_MPPack_Fix.lua` 清空提示提前至 `MPPack_BaseOnOpen` 之前；`MPPack_CityBannerFix_UI.lua` 补挂 `Events.ImprovementChanged`。
+    - `MP_QoL_Pack.dep`：清理 9 个不存在的 `.blp` 引用（彻底消除 `ArtDef.log` 全部警告）、7 个不存在的 `.artdef` 引用及 2 处重复 `SystemDependencies`。
+- **修改原因**：依据 `code-review-skill` 对 `main` 分支执行全仓库代码审查与最新游戏日志诊断，集中修复 6 项严重 API/功能缺陷、15 项重要边界与生命周期问题及多项日志报错/警告。
+- **联机影响**：有（涉及 `MPPack_Vampire_Charges`、`Haikesi_GamePlay_Script`、`MPPack_SafeCivilianCapture_GP`、`MPPack_Harvest_Luxury`、`MPPack_Bugfixes_XP1` 等 Gameplay 脚本与数据库调整，全部严格遵守确定性锁步规范，无新增 OOS 风险；联机需全员同步更新同一版本）。
+- **分支 / 提交**：`fix/code-review-issues`
+
 ## 2027-01-02 12:55 — 修复城市横幅 include 链加载蛮族部落横幅脚本报错、Gameplay 脚本 `GetUnitType()` 为 nil 报错
 
 - **修改内容**：

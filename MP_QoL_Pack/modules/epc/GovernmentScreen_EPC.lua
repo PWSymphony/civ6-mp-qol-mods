@@ -50,5 +50,9 @@ function RealizePolicyCard(cardInstance:table, policyType:string)
         end
     end
 
+    if cardInstance.Effect then
+        cardInstance.Effect:SetText("");
+        cardInstance.Effect:SetToolTipString("");
+    end
     cardInstance.EffectContainer:SetHide(true);
 end

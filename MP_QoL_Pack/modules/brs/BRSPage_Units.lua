@@ -896,15 +896,20 @@ function InitializeAbilitiesUnits()
 	end
 end
 
+local function OnUnitUpgraded_BRS()
+	if ContextPtr:IsHidden() then return; end
+	-- refresh data and re-sort group which upgraded unit was from
+	--m_kUnitDataReport = GetDataUnits();
+	UpdateUnitsData();
+	sort_units( tUnitSort.type, tUnitSort.group, tUnitSort.parent );
+end
+
 function InitializeUnits()
-	Events.UnitUpgraded.Add(
-		function()
-			if ContextPtr:IsHidden() then return; end
-			-- refresh data and re-sort group which upgraded unit was from
-			--m_kUnitDataReport = GetDataUnits();
-			UpdateUnitsData();
-			sort_units( tUnitSort.type, tUnitSort.group, tUnitSort.parent );
-		end );
+	Events.UnitUpgraded.Add( OnUnitUpgraded_BRS );
+end
+
+function ShutdownUnits()
+	Events.UnitUpgraded.Remove( OnUnitUpgraded_BRS );
 end
 
 print("BRS: Loaded file BRSPage_Units.lua");

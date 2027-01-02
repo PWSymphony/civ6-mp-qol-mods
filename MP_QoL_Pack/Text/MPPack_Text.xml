@@ -203,6 +203,12 @@
     <Replace Tag="LOC_MPPACK_VAMP_PANEL_PROGRESS_LOCKED" Language="zh_Hans_CN">
       <Text>共享恢复：解锁吸血鬼城堡（二阶）后启用</Text>
     </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_PANEL_PROGRESS_CAP" Language="en_US">
+      <Text>Vampire Castles at Cap ({1_Owned}/{2_Cap}) · Recovery Paused</Text>
+    </Replace>
+    <Replace Tag="LOC_MPPACK_VAMP_PANEL_PROGRESS_CAP" Language="zh_Hans_CN">
+      <Text>城堡数量已达上限（{1_Owned}/{2_Cap}）· 暂停恢复</Text>
+    </Replace>
 
     <!-- Clear Floodplains Under Districts (Builder Action) -->
     <Replace Tag="LOC_MPPACK_CLEAR_FP_BUTTON_TITLE" Language="en_US">

@@ -184,13 +184,15 @@ function CloseAllDiplomacySessions(sessionIdToSkip)
     local localPlayerId = Game.GetLocalPlayer();
     if localPlayerId == -1 then return; end
 
-    local localPlayer = Players[localPlayerId];
-    if localPlayer == nil then return; end
-    local otherPlayers = GetAIPlayersToCheck(localPlayer);
-    for _, otherPlayerId in ipairs(otherPlayers) do
-        local sessionId = DiplomacyManager.FindOpenSessionID(localPlayerId, otherPlayerId);
-        if sessionId ~= nil and sessionId ~= sessionIdToSkip then
-            DiplomacyManager.CloseSession(sessionId);
+    local aliveMajors = PlayerManager.GetAliveMajors();
+    if aliveMajors == nil then return; end
+    for _, otherPlayer in ipairs(aliveMajors) do
+        local otherPlayerId = otherPlayer:GetID();
+        if otherPlayerId ~= localPlayerId then
+            local sessionId = DiplomacyManager.FindOpenSessionID(localPlayerId, otherPlayerId);
+            if sessionId ~= nil and sessionId ~= sessionIdToSkip then
+                DiplomacyManager.CloseSession(sessionId);
+            end
         end
     end
 end

@@ -15,14 +15,14 @@ end
 
 -- ===========================================================================
 function OnOpen()
+	if Controls.Button2 ~= nil then
+		Controls.Button2:SetToolTipString("");
+	end
 	if MPPack_BaseOnOpen ~= nil then
 		MPPack_BaseOnOpen();
 	end
 	if ContextPtr:IsHidden() then
 		return;
-	end
-	if Controls.Button2 ~= nil then
-		Controls.Button2:SetToolTipString("");
 	end
 
 	local localPlayerID:number = Game.GetLocalPlayer();

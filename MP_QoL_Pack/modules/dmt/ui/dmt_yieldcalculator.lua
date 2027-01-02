@@ -897,7 +897,9 @@ end
 
 -- Has the plot been revealed to the given player.
 function IsPlotRevealedToPlayer(plot:table, playerID:number)
-    local isPlotRevealed = PlayersVisibility[playerID]:IsRevealed(plot:GetIndex());
+    local pVis = PlayersVisibility and PlayersVisibility[playerID] or nil;
+    if pVis == nil then return false; end
+    local isPlotRevealed = pVis:IsRevealed(plot:GetIndex());
     m_HiddenPlotsToCheck[GetCacheKey(plot:GetX(), plot:GetY())] = not isPlotRevealed;
     return isPlotRevealed;
 end

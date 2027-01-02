@@ -217,7 +217,9 @@ local function BuildDatabaseCache()
     -- Operation / Command Hashes
     m_BuildRouteOpHash = (UnitOperationTypes and UnitOperationTypes.BUILD_ROUTE)
         or (GameInfo.UnitOperations and GameInfo.UnitOperations["UNITOPERATION_BUILD_ROUTE"] and GameInfo.UnitOperations["UNITOPERATION_BUILD_ROUTE"].Hash)
-    m_RepairOpHash = (UnitOperationTypes and UnitOperationTypes.REPAIR)
+    -- Pillaged roads/railroads use UNITOPERATION_REPAIR_ROUTE (not UNITOPERATION_REPAIR which repairs Improvements)
+    m_RepairOpHash = (GameInfo.UnitOperations and GameInfo.UnitOperations["UNITOPERATION_REPAIR_ROUTE"] and GameInfo.UnitOperations["UNITOPERATION_REPAIR_ROUTE"].Hash)
+        or (UnitOperationTypes and UnitOperationTypes.REPAIR)
         or (GameInfo.UnitOperations and GameInfo.UnitOperations["UNITOPERATION_REPAIR"] and GameInfo.UnitOperations["UNITOPERATION_REPAIR"].Hash)
     m_MoveToOpHash = (UnitOperationTypes and UnitOperationTypes.MOVE_TO)
         or (GameInfo.UnitOperations and GameInfo.UnitOperations["UNITOPERATION_MOVE_TO"] and GameInfo.UnitOperations["UNITOPERATION_MOVE_TO"].Hash)
@@ -451,7 +453,7 @@ local function IsPlotBlockedByUnit(pPlot, pUnit, playerID)
         return false
     end
     for _, other in ipairs(unitsInPlot) do
-        if other ~= nil and other:GetID() ~= pUnit:GetID() then
+        if other ~= nil and other:GetID() ~= pUnit:GetID() and (other.IsDead == nil or not other:IsDead()) then
             local otherOwner = other:GetOwner()
             local otherInfo = GameInfo.Units[other:GetUnitType()]
             local isTrader = (otherInfo ~= nil and otherInfo.MakeTradeRoute == true)
@@ -826,7 +828,8 @@ local function UpdateEndHoverPreview(cursorPlotID)
     if path.buildCount <= 0 then
         ShowSelectionBanner(Locale.Lookup("LOC_MPPACK_AUTORAIL_PREVIEW_ALL_DONE", path.totalTiles))
     else
-        local _, _, costText = CheckRailroadResources(pid, path.buildCount)
+        local resourceNeed = (path.resourceBuildCount ~= nil) and path.resourceBuildCount or path.buildCount
+        local _, _, costText = CheckRailroadResources(pid, resourceNeed)
         if costText == "" then
             costText = Locale.Lookup("LOC_MPPACK_AUTORAIL_COST_NONE")
         end
@@ -1594,6 +1597,24 @@ local function StepUnitTask(task)
             if moves < maxMoves then
                 RequestSkipTurn(pUnit, task)
                 return false
+            end
+
+            -- Fallback: if route repair is unavailable at full MP (e.g. ruleset/mod restriction), try rebuilding railroad
+            local hasRes, _ = CheckRailroadResources(m_LocalPlayerID, 1)
+            if hasRes then
+                ClearLateExpectation(task)
+                m_InFlightUnitID = unitID
+                task.pendingOp = OP_BUILD_ROUTE
+                task.pendingPlot = curPlotId
+                if RequestBuildRailroad(pUnit) then
+                    if m_InFlightUnitID == unitID and task.pendingOp == OP_BUILD_ROUTE then
+                        StartStepTimer(function() OnStepWatchdogTimeout(unitID) end)
+                    end
+                    return true
+                end
+                m_InFlightUnitID = nil
+                task.pendingOp = OP_NONE
+                task.pendingPlot = nil
             end
             task.skipBuildPlot = curPlotId
         else

@@ -2901,10 +2901,16 @@ local function OnShutdown()
 	Events.FaithChanged.Remove(MarkBaseDataDirty);
 	Events.TreasuryChanged.Remove(MarkBaseDataDirty);
 	Events.TradeRouteAddedToMap.Remove(MarkBaseDataDirty);
-	Events.TradeRouteRemovedFromMap.Remove(MarkBaseDataDirty);
+	if Events.TradeRouteRemovedFromMap ~= nil then
+		Events.TradeRouteRemovedFromMap.Remove(MarkBaseDataDirty);
+	end
 	Events.PlotYieldChanged.Remove(MarkBaseDataDirty);
-	Events.GovernorAssigned.Remove(MarkBaseDataDirty);
-	Events.GovernorPromoted.Remove(MarkBaseDataDirty);
+	if bIsRiseAndFall and Events.GovernorAssigned ~= nil then
+		Events.GovernorAssigned.Remove(MarkBaseDataDirty);
+	end
+	if bIsRiseAndFall and Events.GovernorPromoted ~= nil then
+		Events.GovernorPromoted.Remove(MarkBaseDataDirty);
+	end
 	Events.PantheonFounded.Remove(MarkBaseDataDirty);
 	Events.ReligionFounded.Remove(MarkBaseDataDirty);
 	Events.CityReligionChanged.Remove(MarkBaseDataDirty);
@@ -2958,10 +2964,16 @@ function Initialize()
 	Events.FaithChanged.Add(MarkBaseDataDirty);
 	Events.TreasuryChanged.Add(MarkBaseDataDirty);
 	Events.TradeRouteAddedToMap.Add(MarkBaseDataDirty);
-	Events.TradeRouteRemovedFromMap.Add(MarkBaseDataDirty);
+	if Events.TradeRouteRemovedFromMap ~= nil then
+		Events.TradeRouteRemovedFromMap.Add(MarkBaseDataDirty);
+	end
 	Events.PlotYieldChanged.Add(MarkBaseDataDirty);
-	Events.GovernorAssigned.Add(MarkBaseDataDirty);
-	Events.GovernorPromoted.Add(MarkBaseDataDirty);
+	if bIsRiseAndFall and Events.GovernorAssigned ~= nil then
+		Events.GovernorAssigned.Add(MarkBaseDataDirty);
+	end
+	if bIsRiseAndFall and Events.GovernorPromoted ~= nil then
+		Events.GovernorPromoted.Add(MarkBaseDataDirty);
+	end
 	Events.PantheonFounded.Add(MarkBaseDataDirty);
 	Events.ReligionFounded.Add(MarkBaseDataDirty);
 	Events.CityReligionChanged.Add(MarkBaseDataDirty);

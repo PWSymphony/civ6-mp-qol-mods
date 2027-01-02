@@ -89,6 +89,9 @@ function OnShutdown()
 	Events.ResourceRemovedFromMap.Remove(MPPack_OnResourceRemovedFromMap);
 	Events.ImprovementAddedToMap.Remove(MPPack_OnImprovementChanged);
 	Events.ImprovementRemovedFromMap.Remove(MPPack_OnImprovementChanged);
+	if Events.ImprovementChanged ~= nil then
+		Events.ImprovementChanged.Remove(MPPack_OnImprovementChanged);
+	end
 
 	if MPPack_BaseCityBannerShutdown ~= nil then
 		MPPack_BaseCityBannerShutdown();
@@ -105,6 +108,9 @@ local function MPPack_InitCityBannerFix()
 	Events.ResourceRemovedFromMap.Add(MPPack_OnResourceRemovedFromMap);
 	Events.ImprovementAddedToMap.Add(MPPack_OnImprovementChanged);
 	Events.ImprovementRemovedFromMap.Add(MPPack_OnImprovementChanged);
+	if Events.ImprovementChanged ~= nil then
+		Events.ImprovementChanged.Add(MPPack_OnImprovementChanged);
+	end
 end
 
 MPPack_InitCityBannerFix();

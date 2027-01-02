@@ -262,11 +262,22 @@ local function PopulateList()
     if m_PendingPayload == nil then return end
 
     -- 1. Newly selected candidate cards first (player may discard newly picked cards!)
-    -- 若主选为手快全拿(DOUBLEEXISTENCERUNE)并附带了其他新卡，禁止本轮单独舍弃其本体来规避禁刷副作用
+    -- 若主选为手快全拿(DOUBLEEXISTENCERUNE)并附带了其他新卡，或骰子狂人(DICEMANIACRUNE)附带了额外随机新卡，
+    -- 禁止本轮单独舍弃其本体来规避副作用或白嫖附赠卡（如需放弃请点击返回重选或舍弃附赠卡）
     if m_PendingPayload.newCards ~= nil then
         local hasDoubleBundle = (#m_PendingPayload.newCards > 1 and m_PendingPayload.newCards[1].relicType == 'DOUBLEEXISTENCERUNE')
+        local hasBonusCards = (m_PendingPayload.extraRelicTypes ~= nil and #m_PendingPayload.extraRelicTypes > 0)
+        if not hasBonusCards and #m_PendingPayload.newCards > 1 then
+            for _, c in ipairs(m_PendingPayload.newCards) do
+                if c.isSelection == false then
+                    hasBonusCards = true
+                    break
+                end
+            end
+        end
         for i, card in ipairs(m_PendingPayload.newCards) do
             local lockBody = (hasDoubleBundle and i == 1)
+                or (hasBonusCards and card.relicType == 'DICEMANIACRUNE')
             AddDiscardRow("NEW_" .. i, "NEW", i, card.relicType, '', lockBody)
         end
     end

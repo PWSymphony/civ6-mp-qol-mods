@@ -595,7 +595,7 @@ end
 
 function OnValueEditButton(item)
     if item then
-        local newAmount:number = tonumber(Controls.ValueAmountEditBox:GetText() or 0);
+        local newAmount:number = tonumber(Controls.ValueAmountEditBox:GetText()) or 0;
         newAmount = math.min(newAmount, item.MaxAmount);
         newAmount = math.max(newAmount, 1);
         if newAmount ~= item.Amount then
@@ -612,7 +612,7 @@ function OnValueEditButton(item)
 end
 
 function OnValueAmountEditDelta(maxAmount, delta)
-    local newAmount:number = tonumber(Controls.ValueAmountEditBox:GetText() or 0) + delta;
+    local newAmount:number = (tonumber(Controls.ValueAmountEditBox:GetText()) or 0) + delta;
     newAmount = math.min(newAmount, maxAmount);
     newAmount = math.max(newAmount, 1);
     Controls.ValueAmountEditBox:SetText(newAmount);
@@ -635,8 +635,14 @@ end
 -- ===========================================================================
 --  Event handlers
 -- ===========================================================================
-function OnEndAIOfferAccept(myOfferedItemsInDeal:table)
+function OnEndAIOfferAccept(myOfferedItemsInDeal:table, bSuccess:boolean)
     if not ContextPtr:IsHidden() then
+        if bSuccess == false then
+            -- Deal timed out or failed validation: refresh offers without falsely removing player items
+            UpdateDealPanel();
+            PopulatePlayerAvailablePanel();
+            return;
+        end
         -- Update remaining offers.
         if GetOfferedItemCount() == 0 then
             UpdateDealPanel();
@@ -670,8 +676,18 @@ function OnEndMultiTurnGoldUpdate(offers, controlInstance)
     end
 end
 
+local m_PanelsCreated = false;
+
+function EnsurePanelsCreated()
+    if not m_PanelsCreated then
+        m_PanelsCreated = true;
+        CreatePanels();
+    end
+end
+
 function OnShowTab(tabType)
     if tabType == TAB_TYPE.SALE then
+        EnsurePanelsCreated();
         ContextPtr:SetHide(false);
         ContextPtr:ChangeParent(ContextPtr:LookUpControl(TAB_CONTENT_CONTAINER_PATH));
 
@@ -692,10 +708,10 @@ function OnShowTab(tabType)
 end
 
 function OnInit(isReload)
+    EnsurePanelsCreated();
     if Game.GetLocalPlayer() == -1 then return; end
     m_LocalPlayer = Players[Game.GetLocalPlayer()];
 
-    CreatePanels();
     if isReload and not ContextPtr:IsHidden() then
         OnShowTab(TAB_TYPE.SALE);
     end

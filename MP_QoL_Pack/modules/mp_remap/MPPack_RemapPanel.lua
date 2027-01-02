@@ -275,6 +275,7 @@ local function ApplyPausePreferenceBeforeRestart(hostID, wantPause)
             local otherCfg = PlayerConfigurations[pausePlayerID];
             if otherCfg ~= nil then
                 otherCfg:SetWantsPause(false);
+                Network.BroadcastPlayerInfo(pausePlayerID);
             end
         end
     end
@@ -493,16 +494,18 @@ local function Initialize()
     LuaEvents.MPPack_OpenRemapPopup.Add(OpenPopup);
 
     -- Check if the host just finished restarting a multiplayer remap.
-    -- Only trigger snapshot broadcast on the starting turn so a stale flag left
-    -- from an aborted remap can never force clients to reload a mid-game save.
+    -- Clear CONFIG_REMAP_PENDING_KEY immediately so AutoSave_0001 never bakes "Y",
+    -- and skip saved games so reloading AutoSave_0001 cannot re-trigger a snapshot reload.
     if IsLocalPlayerHost() and GameConfiguration.GetValue(CONFIG_REMAP_PENDING_KEY) == "Y" then
+        GameConfiguration.SetValue(CONFIG_REMAP_PENDING_KEY, "N");
+        Network.BroadcastGameConfig();
+        local isSavedGame = (GameConfiguration.IsSavedGame ~= nil and GameConfiguration.IsSavedGame());
         local startTurn = (GameConfiguration.GetStartTurn and GameConfiguration.GetStartTurn()) or 1;
         local curTurn   = (Game and Game.GetCurrentGameTurn and Game.GetCurrentGameTurn()) or startTurn;
-        if curTurn <= startTurn then
+        if not isSavedGame and curTurn <= startTurn then
             ArmPostRemapSnapshotBroadcast();
         else
-            GameConfiguration.SetValue(CONFIG_REMAP_PENDING_KEY, "N");
-            print("MPPack Remap: Cleared stale remap pending flag on turn " .. tostring(curTurn) .. " (startTurn=" .. tostring(startTurn) .. ").");
+            print("MPPack Remap: Cleared stale remap pending flag (saved=" .. tostring(isSavedGame) .. ", turn=" .. tostring(curTurn) .. ", startTurn=" .. tostring(startTurn) .. ").");
         end
     end
 end

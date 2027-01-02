@@ -106,6 +106,15 @@ local function GetActiveRelicCountForPlayer(pPlayer)
     return 0
 end
 
+local function BuildIndexToRelicType()
+    if g_IndexToRelicType then return g_IndexToRelicType end
+    g_IndexToRelicType = {}
+    for row in GameInfo.Haikesi_Relics() do
+        g_IndexToRelicType[row.Index] = row.RelicType
+    end
+    return g_IndexToRelicType
+end
+
 local function PickAIRandomRelic(pAI)
     local selected = {}
     local count = tonumber(pAI:GetProperty(HAIKESI_RELIC_COUNT_KEY) or 0) or 0
@@ -114,6 +123,17 @@ local function PickAIRandomRelic(pAI)
             local relicType = pAI:GetProperty(HAIKESI_RELIC_SLOT_PREFIX .. i)
             if relicType ~= nil and GameInfo.Haikesi_Relics[relicType] ~= nil then
                 selected[relicType] = true
+            end
+        end
+    else
+        local prop = pAI:GetProperty(HAIKESI_RELICS_PROP_KEY) or ""
+        if prop ~= "" then
+            local indexMap = BuildIndexToRelicType()
+            for idxStr in string.gmatch(prop, "[^|]+") do
+                local relicType = indexMap[tonumber(idxStr)]
+                if relicType then
+                    selected[relicType] = true
+                end
             end
         end
     end
@@ -126,15 +146,6 @@ local function PickAIRandomRelic(pAI)
     end
     if #candidates == 0 then return nil end
     return candidates[math.random(#candidates)]
-end
-
-local function BuildIndexToRelicType()
-    if g_IndexToRelicType then return g_IndexToRelicType end
-    g_IndexToRelicType = {}
-    for row in GameInfo.Haikesi_Relics() do
-        g_IndexToRelicType[row.Index] = row.RelicType
-    end
-    return g_IndexToRelicType
 end
 
 local function AddSelectedRelicType(selected, relicType)
@@ -216,7 +227,7 @@ local function BuildRelicPrerequisiteMap()
                 row.PrerequisiteType,
                 row.AllowInProgress == 1
             )
-            if rowCount <= 20 then
+            if HAIKESI_DEBUG_PREREQS and rowCount <= 20 then
                 print('[Haikesi DEBUG] Prereq row #' .. rowCount
                     .. ' relic=' .. tostring(row.RelicType)
                     .. ' kind=' .. tostring(row.PrerequisiteKind)
@@ -226,7 +237,9 @@ local function BuildRelicPrerequisiteMap()
         end
     end
 
-    print('[Haikesi DEBUG] Prereq map built: tableAvailable=' .. tostring(tableAvailable) .. ', rows=' .. rowCount)
+    if HAIKESI_DEBUG_PREREQS then
+        print('[Haikesi DEBUG] Prereq map built: tableAvailable=' .. tostring(tableAvailable) .. ', rows=' .. rowCount)
+    end
     return g_RelicPrerequisiteMap
 end
 
@@ -1018,7 +1031,9 @@ Open = function()
     print("[Haikesi] ── 面板已打开 ──")
     for i, aug in ipairs(m_CurrentAugments) do
         if aug then
-            print(string.format("  Card%d: %s | %s", i, aug.Name, aug.Desc))
+            local safeDesc = tostring(aug.Desc or ""):gsub("%%", "%%%%")
+            local safeName = tostring(aug.Name or ""):gsub("%%", "%%%%")
+            print(string.format("  Card%d: %s | %s", i, safeName, safeDesc))
         else
             print(string.format("  Card%d: (空)", i))
         end

@@ -91,6 +91,7 @@ function CacheEffectiveModifiers(playerID:number)
     m_GroupedModifiers = {};
     m_SpecialtyDistrictRequiredFeatures = {};
     m_ValidDistrictFeatures = {};
+    m_NoSpecialtyDistrictNearCity = false;
 
     for _, modifierObjID in ipairs(GameEffects.GetModifiers()) do
         -- Check player ids.
