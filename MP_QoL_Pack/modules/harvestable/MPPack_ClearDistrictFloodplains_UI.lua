@@ -344,7 +344,13 @@ local function Initialize()
         Events.WonderCompleted.Add(Refresh)
     end
     Events.FeatureRemovedFromMap.Add(Refresh)
-    Events.PlotOwnershipChanged.Add(Refresh)
+    -- Events.PlotOwnershipChanged does not exist in this game build (nil); fall back to
+    -- CityTileOwnershipChanged so Initialize() is never aborted half-way.
+    if Events.PlotOwnershipChanged ~= nil then
+        Events.PlotOwnershipChanged.Add(Refresh)
+    elseif Events.CityTileOwnershipChanged ~= nil then
+        Events.CityTileOwnershipChanged.Add(Refresh)
+    end
     Events.LocalPlayerTurnBegin.Add(Refresh)
     Events.LocalPlayerTurnEnd.Add(HideButton)
     Events.LocalPlayerChanged.Add(Refresh)
@@ -370,7 +376,11 @@ local function OnShutdown()
             Events.WonderCompleted.Remove(Refresh)
         end
         Events.FeatureRemovedFromMap.Remove(Refresh)
-        Events.PlotOwnershipChanged.Remove(Refresh)
+        if Events.PlotOwnershipChanged ~= nil then
+            Events.PlotOwnershipChanged.Remove(Refresh)
+        elseif Events.CityTileOwnershipChanged ~= nil then
+            Events.CityTileOwnershipChanged.Remove(Refresh)
+        end
         Events.LocalPlayerTurnBegin.Remove(Refresh)
         Events.LocalPlayerTurnEnd.Remove(HideButton)
         Events.LocalPlayerChanged.Remove(Refresh)

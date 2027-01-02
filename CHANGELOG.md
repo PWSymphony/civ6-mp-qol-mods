@@ -9,6 +9,7 @@
 - **修改内容**：
   - `modules/bugfixes/ui/CityBannerManager_MPPack_Fix.lua` 重命名为 `MPPack_CityBannerFix_UI.lua`（避免文件名带 `CityBannerManager_` 前缀，被原版 `include("CityBannerManager_", true)` 二次嵌套加载），并把手工回退链恢复为 `include("CityBannerManager")`，由原版末尾的前缀 include 按正确顺序加载蛮族部落等附加脚本；同步更新 `.modinfo`（3 处）与 README 文件名。
   - 旧回退链会在基础脚本尚未加载时直接 `include("CityBannerManager_BarbarianClansMode.lua")`，该文件第 10 行访问 `CityBanner.Initialize`（此时为 nil），每次进局在 `Lua.log` 报 `attempt to index a nil value`（蛮族部落营地横幅逻辑加载顺序被破坏，疑与“清除/掠夺营地后横幅残留、无法交互”有关，需实机验证）。
+  - `modules/harvestable/MPPack_ClearDistrictFloodplains_UI.lua`：`Events.PlotOwnershipChanged` 在当前游戏版本中为 nil，导致 `Initialize()` 在第 347 行中断（后续 `LocalPlayerTurnBegin` / `LocalPlayerChanged` 等事件未注册、首次 `Refresh()` 未执行），`OnShutdown` 第 373 行同样报错；改为判空后注册/反注册，缺失时回退到 `CityTileOwnershipChanged`。
   - `modules/vampire_qol/MPPack_Vampire_Charges_GP.lua`：新增 `GetUnitTypeIndex()`（优先 `GetType()`，回退 `GetUnitType()`），替换 `GetSortedVampires()` 与 `OnUnitKilledInCombat()` 中的 `pUnit:GetUnitType()`。
   - `modules/harvestable/MPPack_ClearDistrictFloodplains_GP.lua`：清除洪泛平原请求处理中同样改为先用 `GetType()`（同类潜在错误）。
 - **修改原因**：最新对局 `Lua.log` 中 `MPPack_Vampire_Charges_GP.lua:140` 报错 839 次、`:297` 报错 91 次（`function expected instead of nil`）。Gameplay 上下文的 Unit 没有 `GetUnitType()`，导致吸血鬼充能恢复功能（城堡驻守 / 击杀计数）完全失效；洪泛平原 GP 脚本存在同样的调用隐患。
