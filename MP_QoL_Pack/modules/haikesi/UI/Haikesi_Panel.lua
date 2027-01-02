@@ -622,16 +622,18 @@ local function OnConfirm()
         local bonusType = m_CachedDiceBonusType
         local bonusValid = false
         if bonusType ~= nil and not roundPicked[bonusType] then
-            local pLocalCheck = Players[Game.GetLocalPlayer()]
-            local ownedSet = GetSelectedRelicTypesForLocal()
-            local pool = BuildAugmentPool()
-            for _, a in ipairs(pool) do
-                if a.Type == bonusType then
-                    local okRepeat = (not ownedSet[a.Type]) or (a.IsRepeatable == 1)
-                    if okRepeat and IsRelicRefreshEligible(a, ownedSet) and GameInfo.Haikesi_Relics[a.Type].SelectionOnly ~= 1 then
-                        bonusValid = true
-                    end
-                    break
+            local selectedTypes = GetSelectedRelicTypes()
+            local effectiveSelected = {}
+            for k, v in pairs(selectedTypes) do effectiveSelected[k] = v end
+            for k, v in pairs(roundPicked) do
+                if v then effectiveSelected[k] = true end
+            end
+            local row = GameInfo.Haikesi_Relics[bonusType]
+            if row ~= nil and row.IsActive == 1 and row.SelectionOnly ~= 1 then
+                local bonusAug = { Type = row.RelicType, MinTurn = row.MinTurn, MaxTurn = row.MaxTurn }
+                if IsRelicRefreshEligible(bonusAug, effectiveSelected)
+                    and not (effectiveSelected[row.RelicType] and row.IsRepeatable ~= 1) then
+                    bonusValid = true
                 end
             end
         end
