@@ -4,6 +4,27 @@
 
 ---
 
+## 2027-01-02 10:18 — 新增海克斯数量上限（建房可选、默认 10）、超限舍弃与效果消除及 AI 同步舍弃
+
+- **修改内容**：
+  - **建房配置与双语文本**：
+    - `MP_QoL_Pack/modules/haikesi/Data/Haikesi_Config_FE.sql` 与新增 `Haikesi_Cap_Text.xml`：新增高级选项 `NW_HAIKESI_MAX_RELICS`（`无上限(0) / 3 / 5 / 6 / 8 / 10(默认) / 12 / 15 / 20`），旧存档参数缺失（`nil`）时自动兼容为无上限（`0`）。
+  - **SQL 自动门控层（`Haikesi_Cap_Gate.sql`，`LoadOrder=16810`）**：
+    - 注册首都地块属性门控动态修饰符 `MODIFIER_NW_HAIKESI_CAP_GATE`（`COLLECTION_PLAYER_CAPITAL_CITY` + `EFFECT_ATTACH_MODIFIER` + `REQUIREMENT_PLOT_PROPERTY_MATCHES`），经实机验证可当回合即时开启/消除持续性产出、战力、电力及玩家级文化/商路/影响力/政策槽等效果。
+    - 自动分类全部海克斯（含基础、DLC、AI 与 18 个新增扩展海克斯）、全部可模仿文明/领袖 `TraitModifiers`（`MIMICRUNE`）与全部进贡城邦宗主国效果（`TRIBUTERUNE`）：一次性即时收益（金币/信仰/单位/人口/使者/总督点/科技/市政）不门控、舍弃保留；Player 级伟人点数自动生成负值对冲修饰符（`COUNTER`）；持续效果全部纳入 `CAP_GATE`，其中所有 `IsRepeatable=1` 持续海克斯生成 20 层阈值门控（`S1..S20`）支持精准单层舍弃。
+    - 修复 `SUNDICHORDRUNE`（去掉 `Permanent=1`）、`COMPENSATIONRUNE`（拆分一次性领金与持续 `-3%` 金）、`HASTYSCRIBBLERUNE`/`SINGULARITYAIRUNE`（送伟人标为一次性）；将 7 个事件触发/利息类海克斯（U 型港使者、船坞赠船、卫城赠兵、大科赠科技、伟人赠市政、玛雅布 6 格赠工人、利滚利 4% 利息）移至确定性 Gameplay Lua 监听，杜绝迁都重复刷奖且实现舍弃即停。
+  - **Gameplay 逻辑（`Haikesi_GamePlay_Script.lua`）**：
+    - 升级槽位持久化（压缩重排并显式清尾、每槽位绑定 `PROP_NW_HAIKESI_RELIC_META_<i>`、独立待选计数器 `PROP_NW_HAIKESI_PENDING_MIMIC`/`PENDING_TRIBUTE`）。
+    - 实现单次原子 `HaikesiSelectRelic`（同时校验并处理旧卡舍弃与刚拿新卡舍弃；舍弃刚拿的新卡不触发效果；舍弃旧卡立即消除持续效果并严格按 `IsRepeatable=0` 写入 `PROP_NW_HAIKESI_LOCKED_*` 禁止再刷；舍弃「手快全拿」恢复刷新并保留全队永久锁；服务端 `NW_Haikesi_Teleport` 补全持卡校验）。
+    - 实现首都地块属性全生命周期同步（监听 `CityAddedToMap` / `CityConquered` / `CapitalCityChanged` / `CityProjectCompleted` / `PlayerTurnStarted`，解决 Turn 1 坐城前无首都及迁都/被占防串玩家污染）。
+    - 实现 AI 确定性超限舍弃（严格按 `aiID=0..63` 升序：优先舍弃纯一次性已兑现卡 → 早期赠建筑卡 → 混合卡 → 最早核心卡，并写入 `LOCKED` 防循环刷金刷兵）。
+  - **UI 交互（新增 `Haikesi_Discard_Panel.xml/.lua`，更新 `Haikesi_Panel`、`Haikesi_Tracker_Panel`、`Haikesi_Tracker_EntryButton`、`Haikesi_Teleport`）**：
+    - 选牌面板顶部展示当前槽位进度（`X / Y`）与满槽提示；超限时先弹出舍弃面板，支持勾选旧卡（含具体模仿能力/城邦名）或本轮新卡凑满舍弃数后原子提交，支持返回重选新卡与 ESC 挂起恢复，提交后仅对最终保留的 `MIMICRUNE`/`TRIBUTERUNE` 弹出后续能力/城邦窗；追踪面板显示全员（含 AI）`X / Y` 进度与按槽位绑定的能力/城邦提示。
+  - 更新 `MP_QoL_Pack/MP_QoL_Pack.modinfo` 注册全部新增文件。
+- **修改原因**：满足建房可选海克斯数量上限（默认 10）、超限舍弃并消除持续效果保留既有影响、以及 AI 同步舍弃的玩法需求。
+- **联机影响**：有（涉及建房参数、Gameplay 数据库门控与服务端脚本；严格遵循联机锁步红线，零 `Game.GetLocalPlayer()`、零 UI 随机流污染、AI 按 `0..63` 升序确定性执行、选牌与舍弃单次原子 `EXECUTE_SCRIPT` 提交；联机需全员更新）。
+- **分支 / 提交**：`feat/haikesi-cap-and-discard`
+
 ## 2027-01-02 10:02 — 新增 18 个海克斯补全区域相邻与产出系列
 
 - **修改内容**：

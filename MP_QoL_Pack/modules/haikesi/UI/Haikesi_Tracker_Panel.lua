@@ -31,6 +31,15 @@ local RelicTypeToRelic = {}
 local HAIKESI_RELICS_PROP_KEY = 'PROP_NW_HAIKESI_RELICS'
 local HAIKESI_RELIC_COUNT_KEY = 'PROP_NW_HAIKESI_RELIC_COUNT'
 local HAIKESI_RELIC_SLOT_PREFIX = 'PROP_NW_HAIKESI_RELIC_'
+local HAIKESI_RELIC_META_PREFIX = 'PROP_NW_HAIKESI_RELIC_META_'
+
+local function GetMaxRelicsCap()
+    local raw = GameConfiguration.GetValue('NW_HAIKESI_MAX_RELICS')
+    if raw == nil then return 0 end
+    local n = tonumber(raw)
+    if n == nil or n <= 0 then return 0 end
+    return math.floor(n)
+end
 
 local function BuildIndexMap()
     IndexToRelic = {}
@@ -49,7 +58,8 @@ local function GetRelicCardsForPlayer(pPlayer)
             local relicType = pPlayer:GetProperty(HAIKESI_RELIC_SLOT_PREFIX .. i)
             local relicRow = RelicTypeToRelic[relicType]
             if relicRow ~= nil then
-                table.insert(relicCards, relicRow)
+                local meta = pPlayer:GetProperty(HAIKESI_RELIC_META_PREFIX .. i)
+                table.insert(relicCards, { Row = relicRow, Meta = (meta ~= nil and tostring(meta)) or '' })
             end
         end
     end
@@ -63,7 +73,7 @@ local function GetRelicCardsForPlayer(pPlayer)
             local idx = tonumber(idxStr)
             local relicRow = IndexToRelic[idx]
             if relicRow then
-                table.insert(relicCards, relicRow)
+                table.insert(relicCards, { Row = relicRow, Meta = '' })
             end
         end
     end
@@ -247,7 +257,12 @@ function Refresh()
             local rowInstance = m_PlayerRowIM:GetInstance()
 
             local pConfig = PlayerConfigurations[playerID]
-            rowInstance.PlayerName:SetText(Locale.Lookup(pConfig:GetPlayerName()))
+            local playerNameText = Locale.Lookup(pConfig:GetPlayerName())
+            local cap = GetMaxRelicsCap()
+            if cap > 0 then
+                playerNameText = string.format("%s (%d/%d)", playerNameText, #relicCards, cap)
+            end
+            rowInstance.PlayerName:SetText(playerNameText)
 
             local leaderType = pConfig:GetLeaderTypeName()
             rowInstance.CivIcon:SetIcon("ICON_" .. leaderType)
@@ -257,7 +272,9 @@ function Refresh()
 
             local rowIM = InstanceManager:new("HaikesiRelicRow", "Content", relicGrid)
             local cardIM = nil
-            for i, relicRow in ipairs(relicCards) do
+            for i, cardEntry in ipairs(relicCards) do
+                local relicRow = cardEntry.Row
+                local slotMeta = cardEntry.Meta or ''
                 if (i - 1) % 6 == 0 then
                     local rowInst = rowIM:GetInstance()
                     cardIM = InstanceManager:new("HaikesiRelicCard", "Content", rowInst.Content)
@@ -265,37 +282,63 @@ function Refresh()
                 local card = cardIM:GetInstance()
                 card.CardIcon:SetIcon(relicRow.Icon)
                 local tooltip = Locale.Lookup(relicRow.Description) or ""
-                -- MIMICRUNE 卡片：海克斯描述 + 换行 + 能力标题 + 换行 + 能力描述
+                local cardLabel = Locale.Lookup(relicRow.Name)
+                -- MIMICRUNE 卡片：优先显示该槽位绑定的具体能力；旧档回退读 PROP_NW_HAIKESI_MIMIC_TRAIT
                 if relicRow.RelicType == 'MIMICRUNE' then
-                    -- Cosplay 模式可重复选择多个能力：遍历 "|" 拼接的能力列表，逐一追加 tooltip
-                    local traitProp = pPlayer:GetProperty('PROP_NW_HAIKESI_MIMIC_TRAIT')
-                    if traitProp ~= nil and traitProp ~= "" then
-                        for traitType in string.gmatch(traitProp, "[^|]+") do
-                            local tInfo = GameInfo.Traits[traitType]
-                            if tInfo and tInfo.Name and tInfo.Description then
-                                tooltip = tooltip
-                                    .. "[NEWLINE][NEWLINE]"
-                                    .. "[COLOR:ResScienceLabelCS]" .. Locale.Lookup(tInfo.Name) .. "[ENDCOLOR]"
-                                    .. "[NEWLINE]"
-                                    .. Locale.Lookup(tInfo.Description)
+                    if slotMeta ~= '' then
+                        local tInfo = GameInfo.Traits[slotMeta]
+                        if tInfo and tInfo.Name and tInfo.Description then
+                            cardLabel = Locale.Lookup(tInfo.Name)
+                            tooltip = tooltip
+                                .. "[NEWLINE][NEWLINE]"
+                                .. "[COLOR:ResScienceLabelCS]" .. Locale.Lookup(tInfo.Name) .. "[ENDCOLOR]"
+                                .. "[NEWLINE]"
+                                .. Locale.Lookup(tInfo.Description)
+                        end
+                    else
+                        local traitProp = pPlayer:GetProperty('PROP_NW_HAIKESI_MIMIC_TRAIT')
+                        if traitProp ~= nil and traitProp ~= "" then
+                            for traitType in string.gmatch(traitProp, "[^|]+") do
+                                local tInfo = GameInfo.Traits[traitType]
+                                if tInfo and tInfo.Name and tInfo.Description then
+                                    tooltip = tooltip
+                                        .. "[NEWLINE][NEWLINE]"
+                                        .. "[COLOR:ResScienceLabelCS]" .. Locale.Lookup(tInfo.Name) .. "[ENDCOLOR]"
+                                        .. "[NEWLINE]"
+                                        .. Locale.Lookup(tInfo.Description)
+                                end
                             end
                         end
                     end
                 end
-                -- TRIBUTERUNE 卡片：海克斯描述 + 换行 + 城邦名 + 换行 + 宗主国效果
+                -- TRIBUTERUNE 卡片：优先显示该槽位绑定的城邦；旧档回退遍历已进贡城邦
                 if relicRow.RelicType == 'TRIBUTERUNE' then
-                    for _, civ in ipairs(GetTributedCityStates(pPlayer)) do
-                        tooltip = tooltip
-                            .. "[NEWLINE][NEWLINE]"
-                            .. "[COLOR:ResScienceLabelCS]" .. Locale.Lookup(civ.Name) .. "[ENDCOLOR]"
-                        local effect = GetSuzerainEffectText(civ.CivilizationType)
-                        if effect ~= "" then
-                            tooltip = tooltip .. "[NEWLINE]" .. effect
+                    if slotMeta ~= '' then
+                        local civ = GameInfo.Civilizations[slotMeta]
+                        if civ and civ.Name then
+                            cardLabel = Locale.Lookup(civ.Name)
+                            tooltip = tooltip
+                                .. "[NEWLINE][NEWLINE]"
+                                .. "[COLOR:ResScienceLabelCS]" .. Locale.Lookup(civ.Name) .. "[ENDCOLOR]"
+                            local effect = GetSuzerainEffectText(civ.CivilizationType)
+                            if effect ~= "" then
+                                tooltip = tooltip .. "[NEWLINE]" .. effect
+                            end
+                        end
+                    else
+                        for _, civ in ipairs(GetTributedCityStates(pPlayer)) do
+                            tooltip = tooltip
+                                .. "[NEWLINE][NEWLINE]"
+                                .. "[COLOR:ResScienceLabelCS]" .. Locale.Lookup(civ.Name) .. "[ENDCOLOR]"
+                            local effect = GetSuzerainEffectText(civ.CivilizationType)
+                            if effect ~= "" then
+                                tooltip = tooltip .. "[NEWLINE]" .. effect
+                            end
                         end
                     end
                 end
                 card.CardIcon:SetToolTipString(tooltip)
-                card.CardName:SetText(Locale.Lookup(relicRow.Name))
+                card.CardName:SetText(cardLabel)
             end
 
             relicGrid:CalculateSize()

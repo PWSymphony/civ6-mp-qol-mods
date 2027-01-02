@@ -4,11 +4,14 @@ local m_LaunchButtonInstance = {}
 local m_LaunchPinInstance = {}
 local m_IsLaunchButtonInjected = false
 local m_HasPendingSelection = false
+local m_HasPendingDiscard = false
 
 -- 与 GP 侧一致的海克斯 / 进贡记录键
 local RELIC_COUNT_KEY     = 'PROP_NW_HAIKESI_RELIC_COUNT'
 local RELIC_SLOT_PREFIX   = 'PROP_NW_HAIKESI_RELIC_'
 local TRIBUTE_PROP_PREFIX = 'PROP_NW_HAIKESI_TRIBUTE_'
+local PENDING_MIMIC_KEY   = 'PROP_NW_HAIKESI_PENDING_MIMIC'
+local PENDING_TRIBUTE_KEY = 'PROP_NW_HAIKESI_PENDING_TRIBUTE'
 
 -- 统计玩家已选海克斯中某类型出现次数（GP 侧 ApplyRelicToPlayer 每次选都占一个槽位）
 local function CountSelectedRelic(pPlayer, relicType)
@@ -33,6 +36,12 @@ local function HasPendingMimicChoice()
     if localPlayerID == nil or localPlayerID == PlayerTypes.NONE then return false end
     local pPlayer = Players[localPlayerID]
     if pPlayer == nil then return false end
+
+    -- 优先读独立待选计数器（舍弃 MIMICRUNE 后依然准确）
+    local rawPending = pPlayer:GetProperty(PENDING_MIMIC_KEY)
+    if rawPending ~= nil then
+        return (tonumber(rawPending) or 0) > 0
+    end
 
     local mimicCount = CountSelectedRelic(pPlayer, 'MIMICRUNE')
     if mimicCount <= 0 then return false end
@@ -76,17 +85,21 @@ local function HasPendingTributeChoice()
     local pPlayer = Players[localPlayerID]
     if pPlayer == nil then return false end
 
-    local tributeCount = CountSelectedRelic(pPlayer, 'TRIBUTERUNE')
-    if tributeCount <= 0 then return false end
-    -- 兜底：无可进贡城邦时放行入口（Tribute 面板会以空态说明收尾，不再反复弹）
     if IsCityStatePoolEmpty() then
-        print("[Haikesi Tracker] 城邦池为空，进贡门控放行")
         return false
     end
 
+    -- 优先读独立待选计数器（舍弃 TRIBUTERUNE 后依然准确）
+    local rawPending = pPlayer:GetProperty(PENDING_TRIBUTE_KEY)
+    if rawPending ~= nil then
+        return (tonumber(rawPending) or 0) > 0
+    end
+
+    local tributeCount = CountSelectedRelic(pPlayer, 'TRIBUTERUNE')
+    if tributeCount <= 0 then return false end
+
     local chosenCount = 0
     for civ in GameInfo.Civilizations() do
-        -- 先取 local：行字段意外为 nil 时 concat 会直接报错（见 Haikesi_Tribute_Panel.lua 顶部口径说明）
         local civType = civ.CivilizationType
         local levelType = civ.StartingCivilizationLevelType
         if levelType == 'CIVILIZATION_LEVEL_CITY_STATE' and civType ~= nil and civType ~= '' then
@@ -99,7 +112,12 @@ local function HasPendingTributeChoice()
 end
 
 function Toggle_HaikesiTracker_Popup()
-    -- 门控优先级：MIMIC 待选能力 > 进贡待选城邦 > 海克斯待选 > 追踪/图鉴
+    -- 门控优先级：超限舍弃待选 > MIMIC 待选能力 > 进贡待选城邦 > 海克斯待选 > 追踪/图鉴
+    if m_HasPendingDiscard then
+        m_HasPendingDiscard = false
+        LuaEvents.Haikesi_OpenDiscardPanel(nil)
+        return
+    end
     if HasPendingMimicChoice() then
         LuaEvents.Haikesi_OpenAbilityPanel()
         return
@@ -123,6 +141,19 @@ end
 
 local function OnClearPendingSelection()
     m_HasPendingSelection = false
+end
+
+local function OnPendingDiscard()
+    m_HasPendingDiscard = true
+end
+
+local function OnClearPendingDiscard()
+    m_HasPendingDiscard = false
+end
+
+local function OnLocalPlayerChanged()
+    m_HasPendingSelection = false
+    m_HasPendingDiscard = false
 end
 
 -- 向 LaunchBar 注入入口按钮。返回 true 表示成功。
@@ -186,11 +217,17 @@ function Initialize()
     -- 智能路由：监听待选标记
     LuaEvents.Haikesi_PendingSelection.Add(OnPendingSelection)
     LuaEvents.Haikesi_ClearPendingSelection.Add(OnClearPendingSelection)
+    LuaEvents.Haikesi_PendingDiscard.Add(OnPendingDiscard)
+    LuaEvents.Haikesi_ClearPendingDiscard.Add(OnClearPendingDiscard)
+    Events.LocalPlayerChanged.Add(OnLocalPlayerChanged)
 end
 
 function OnShutdown()
     LuaEvents.Haikesi_PendingSelection.Remove(OnPendingSelection)
     LuaEvents.Haikesi_ClearPendingSelection.Remove(OnClearPendingSelection)
+    LuaEvents.Haikesi_PendingDiscard.Remove(OnPendingDiscard)
+    LuaEvents.Haikesi_ClearPendingDiscard.Remove(OnClearPendingDiscard)
+    Events.LocalPlayerChanged.Remove(OnLocalPlayerChanged)
     Events.LoadScreenClose.Remove(OnLoadScreenClose)
     CleanupLaunchButton()
 end

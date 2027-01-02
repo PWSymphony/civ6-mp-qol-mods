@@ -10,6 +10,8 @@ include("InstanceManager")
 
 -- 运行时缓存
 local m_AugmentPool = nil
+local m_CachedDiceBonusType = nil
+local m_IsDiscardActive = false
 
 local function BuildAugmentPool()
     if m_AugmentPool then return m_AugmentPool end
@@ -74,6 +76,36 @@ local function GetAIRelicDispatcherPlayerID()
     return -1
 end
 
+local function GetMaxRelicsCap()
+    local raw = GameConfiguration.GetValue('NW_HAIKESI_MAX_RELICS')
+    if raw == nil then return 0 end -- 旧存档兼容：默认无上限
+    local n = tonumber(raw)
+    if n == nil or n <= 0 then return 0 end
+    return math.floor(n)
+end
+
+local function GetActiveRelicCountForPlayer(pPlayer)
+    if pPlayer == nil then return 0 end
+    local count = tonumber(pPlayer:GetProperty(HAIKESI_RELIC_COUNT_KEY) or 0) or 0
+    if count > 0 then
+        local valid = 0
+        for i = 1, count do
+            local rt = pPlayer:GetProperty(HAIKESI_RELIC_SLOT_PREFIX .. i)
+            if rt ~= nil and GameInfo.Haikesi_Relics[rt] ~= nil then
+                valid = valid + 1
+            end
+        end
+        if valid > 0 then return valid end
+    end
+    local prop = pPlayer:GetProperty(HAIKESI_RELICS_PROP_KEY) or ""
+    if prop ~= "" then
+        local valid = 0
+        for _ in string.gmatch(prop, "[^|]+") do valid = valid + 1 end
+        return valid
+    end
+    return 0
+end
+
 local function PickAIRandomRelic(pAI)
     local selected = {}
     local count = tonumber(pAI:GetProperty(HAIKESI_RELIC_COUNT_KEY) or 0) or 0
@@ -87,7 +119,8 @@ local function PickAIRandomRelic(pAI)
     end
     local candidates = {}
     for _, relicType in ipairs(AI_RELIC_TYPES) do
-        if not selected[relicType] then
+        local isLocked = (pAI:GetProperty('PROP_NW_HAIKESI_LOCKED_' .. relicType) == 1)
+        if not selected[relicType] and not isLocked then
             table.insert(candidates, relicType)
         end
     end
@@ -586,7 +619,28 @@ local function OnConfirm()
         end
     end
     if hasDiceManiac then
-        local bonusType = PickBonusRelicType(roundPicked)
+        local bonusType = m_CachedDiceBonusType
+        local bonusValid = false
+        if bonusType ~= nil and not roundPicked[bonusType] then
+            local selectedTypes = GetSelectedRelicTypes()
+            local effectiveSelected = {}
+            for k, v in pairs(selectedTypes) do effectiveSelected[k] = v end
+            for k, v in pairs(roundPicked) do
+                if v then effectiveSelected[k] = true end
+            end
+            local row = GameInfo.Haikesi_Relics[bonusType]
+            if row ~= nil and row.IsActive == 1 and row.SelectionOnly ~= 1 then
+                local bonusAug = { Type = row.RelicType, MinTurn = row.MinTurn, MaxTurn = row.MaxTurn }
+                if IsRelicRefreshEligible(bonusAug, effectiveSelected)
+                    and not (effectiveSelected[row.RelicType] and row.IsRepeatable ~= 1) then
+                    bonusValid = true
+                end
+            end
+        end
+        if not bonusValid then
+            bonusType = PickBonusRelicType(roundPicked)
+            m_CachedDiceBonusType = bonusType
+        end
         if bonusType then
             param['ExtraRelicTypes'] = { bonusType }
             print("[Haikesi] 掷骰狂人 — 赠送海克斯: " .. bonusType)
@@ -616,9 +670,43 @@ local function OnConfirm()
         end
     end
 
+    -- 若设置了海克斯上限且本次选完后会超过上限：先弹出舍弃选择窗（不立即发包，保留本轮牌面以便返回重选）
+    local pLocal = Players[localPlayerIDForAI]
+    local cap = GetMaxRelicsCap()
+    local curCount = GetActiveRelicCountForPlayer(pLocal)
+
+    local orderedNewCards = { { relicType = aug.Type, isSelection = true } }
+    if param['ExtraSelectedRelicTypes'] ~= nil then
+        for _, extraType in ipairs(param['ExtraSelectedRelicTypes']) do
+            table.insert(orderedNewCards, { relicType = extraType, isSelection = true })
+        end
+    end
+    if param['ExtraRelicTypes'] ~= nil then
+        for _, extraType in ipairs(param['ExtraRelicTypes']) do
+            table.insert(orderedNewCards, { relicType = extraType, isSelection = false })
+        end
+    end
+
+    if cap > 0 and (curCount + #orderedNewCards) > cap then
+        local needDiscard = (curCount + #orderedNewCards) - cap
+        Close()
+        m_PendingResume = true
+        m_SuppressReopen = false
+        m_IsDiscardActive = true
+        LuaEvents.Haikesi_OpenDiscardPanel({
+            param = param,
+            newCards = orderedNewCards,
+            needDiscard = needDiscard,
+            cap = cap,
+        })
+        return
+    end
+
     UI.RequestPlayerOperation(localPlayerIDForAI, PlayerOperations.EXECUTE_SCRIPT, param)
 
     LuaEvents.Haikesi_ClearPendingSelection()
+    LuaEvents.Haikesi_ClearPendingDiscard()
+    m_CachedDiceBonusType = nil
     UI.PlaySound("Confirm_Dedication")
     Close()
 
@@ -867,9 +955,13 @@ Open = function()
 
     ContextPtr:SetHide(false)
     LuaEvents.Haikesi_ClearPendingSelection()
+    LuaEvents.Haikesi_ClearPendingDiscard()
     UI.PlaySound("Tech_Tray_Slide_Open")
 
     local isResume = m_PendingResume
+    if not isResume then
+        m_CachedDiceBonusType = nil
+    end
 
     if isResume then
         -- 待选重进：恢复本轮牌面与刷新配额，禁止重新抽牌（防洗牌 exploit）
@@ -899,6 +991,22 @@ Open = function()
     end
 
     UpdateConfirmButton()  -- 根据 m_SelectedIndex 自动显隐
+
+    -- 更新顶部海克斯上限状态提示
+    if Controls.SlotStatusLabel ~= nil then
+        local cap = GetMaxRelicsCap()
+        if cap > 0 then
+            local curCount = GetActiveRelicCountForPlayer(Players[localPlayerID])
+            if curCount >= cap then
+                Controls.SlotStatusLabel:SetText(Locale.Lookup("LOC_HAIKESI_SLOT_STATUS_FULL", curCount, cap))
+            else
+                Controls.SlotStatusLabel:SetText(Locale.Lookup("LOC_HAIKESI_SLOT_STATUS", curCount, cap))
+            end
+            Controls.SlotStatusLabel:SetHide(false)
+        else
+            Controls.SlotStatusLabel:SetHide(true)
+        end
+    end
 
     LuaEvents.HaikesiPanel_Opened()
 
@@ -1010,6 +1118,11 @@ function OnPlayerTurnActivated(playerID, isFirst)
     if not regularTrigger and not quantumTrigger then return end
 
     if ContextPtr:IsHidden() then
+        -- 玩家当前正在操作或已挂起舍弃弹窗时，切回合不强行覆写打开选牌面板，防双窗叠加与重复提交
+        if m_IsDiscardActive then
+            print("[Haikesi] 回合触发跳过 — 存在进行中或已挂起的舍弃弹窗")
+            return
+        end
         -- 仅在开启新一轮（非恢复 ESC 挂起牌面）时标记本轮是否属于量子计算额外机会；
         -- 不在此处提前扣减 PROP_NW_HAIKESI_QUANTUM，改为确认选牌时由服务端原子扣减，防重载丢失机会。
         if not m_PendingResume then
@@ -1035,11 +1148,33 @@ local function OnLocalPlayerChanged()
     m_CurrentPickIsQuantum = false
     m_SuppressReopen = false
     m_IsOpening = false
+    m_CachedDiceBonusType = nil
+    m_IsDiscardActive = false
     DestroyCAIDialog()
+end
+
+local function OnResumeFromDiscard()
+    m_IsDiscardActive = false
+    m_PendingResume = true
+    m_SuppressReopen = false
+    Open()
+end
+
+local function OnDiscardConfirmed()
+    m_IsDiscardActive = false
+    m_SelectedIndex = -1
+    m_CurrentAugments = {}
+    m_RerollCount = {0, 0, 0}
+    m_SkippedTypes = {}
+    m_PendingResume = false
+    m_CurrentPickIsQuantum = false
+    m_CachedDiceBonusType = nil
 end
 
 local function OnShutdown()
     LuaEvents.Haikesi_TogglePanel.Remove(OnTogglePanel)
+    LuaEvents.Haikesi_ResumeFromDiscard.Remove(OnResumeFromDiscard)
+    LuaEvents.Haikesi_DiscardConfirmed.Remove(OnDiscardConfirmed)
     Events.PlayerTurnActivated.Remove(OnPlayerTurnActivated)
     Events.LocalPlayerChanged.Remove(OnLocalPlayerChanged)
     DestroyCAIDialog()
@@ -1073,6 +1208,8 @@ local function Initialize()
 
     -- 对外暴露面板开关
     LuaEvents.Haikesi_TogglePanel.Add(OnTogglePanel)
+    LuaEvents.Haikesi_ResumeFromDiscard.Add(OnResumeFromDiscard)
+    LuaEvents.Haikesi_DiscardConfirmed.Add(OnDiscardConfirmed)
 
     -- 回合与玩家切换监听
     Events.PlayerTurnActivated.Add(OnPlayerTurnActivated)

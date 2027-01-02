@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Haikesi_Discard_Panel - 海克斯超限舍弃选择弹窗 -->
+<Context Name="HaikesiDiscardPanel" Hidden="1">
+    <Container Style="FullScreenVignetteConsumer"/>
+
+    <Container ID="PopupContainer" Anchor="C,C" Size="820,780">
+        <Container ID="ModalFrame" Style="ModalScreenWide"/>
+
+        <Container ID="DiscardArea" Size="parent,parent">
+            <!-- 动态标题：还需舍弃数量 -->
+            <Label ID="DiscardTitle" Anchor="C,T" Offset="0,16" Style="FontNormal18"
+                   ColorSet="ResGoldLabelCS" String="LOC_HAIKESI_DISCARD_TITLE"/>
+
+            <!-- 说明副标题 -->
+            <Label ID="DiscardSubtitle" Anchor="C,T" Offset="0,44" Style="FontNormal14"
+                   Color="210,220,235,255" Alignment="Center" WrapWidth="760"
+                   String="LOC_HAIKESI_DISCARD_SUBTITLE"/>
+
+            <!-- 可滚动列表（新卡 + 已持有卡） -->
+            <ScrollPanel ID="DiscardScroll" Anchor="C,T" Offset="0,92" Size="parent-24,parent-166" Vertical="1" AutoScrollBar="1">
+                <Stack ID="DiscardItemStack" Anchor="C,T" Offset="0,0" StackGrowth="Down" Padding="8"/>
+                <ScrollBar Anchor="R,T" Offset="-6,0" Size="8,parent-20" Style="ScrollVerticalBackingAlt">
+                    <Thumb Style="ScrollThumbHAlt"/>
+                </ScrollBar>
+            </ScrollPanel>
+
+            <!-- 底部操作按钮行 -->
+            <Stack Anchor="C,B" Offset="0,16" StackGrowth="Right" Padding="18">
+                <GridButton ID="BackButton" Size="220,41" Style="MainButton" String="LOC_HAIKESI_DISCARD_BACK"/>
+                <GridButton ID="ConfirmButton" Size="240,41" Style="MainButton" String="LOC_HAIKESI_DISCARD_CONFIRM" Disabled="1"/>
+            </Stack>
+        </Container>
+    </Container>
+
+    <!-- ===== Instance：单条可选舍弃海克斯 ===== -->
+    <Instance Name="HaikesiDiscardEntry">
+        <Container ID="Top" Size="760,auto" Anchor="C,T">
+            <GridButton ID="Button" Size="760,auto" AutoSizePadding="0,8" Anchor="C,T">
+                <GridData Texture="Controls_ItemContainer" SliceCorner="8,8" SliceSize="1,1" SliceTextureSize="16,16"/>
+
+                <Grid ID="SelectorBrace" Size="parent,auto" AutoSizePadding="0,6" Anchor="C,C"
+                      Texture="Controls_SelectorBrace" SliceCorner="29,29" SliceSize="2,2" SliceTextureSize="64,64">
+                    <Stack Anchor="L,C" Offset="14,6" StackGrowth="Right" Padding="12">
+                        <Image ID="RelicIcon" Size="56,56" Anchor="L,C" IconSize="56"/>
+                        <Stack Anchor="L,C" StackGrowth="Down" Padding="3">
+                            <Stack Anchor="L,T" StackGrowth="Right" Padding="8">
+                                <Label ID="RelicName" Style="FontFlair16" FontStyle="Stroke" EffectColor="0,0,0,25" ColorSet="ResScienceLabelCS"/>
+                                <Label ID="RelicTag" Style="FontNormal12" Anchor="L,C"/>
+                            </Stack>
+                            <Label ID="RelicDesc" Style="FontNormal14" Color="230,235,242,255" WrapWidth="640"/>
+                        </Stack>
+                    </Stack>
+                </Grid>
+            </GridButton>
+        </Container>
+    </Instance>
+</Context>

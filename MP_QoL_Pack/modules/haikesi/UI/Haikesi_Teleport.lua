@@ -178,6 +178,15 @@ local function CancelTeleportMode()
     end
 end
 
+-- 舍弃海克斯确认回调：若刚刚舍弃了传送阵则立即隐藏按钮并退出传送模式（不等待异步 PROP 回写）
+local function OnDiscardConfirmed(discardedRelicTypes)
+    if discardedRelicTypes ~= nil and discardedRelicTypes[TELEPORT_RELIC] then
+        CancelTeleportMode()
+    else
+        Refresh()
+    end
+end
+
 local m_Initialized = false
 
 local function Initialize()
@@ -191,6 +200,7 @@ local function Initialize()
     end
 
     LuaEvents.WorldInput_WBSelectPlot.Add(OnSelectPlot)
+    LuaEvents.Haikesi_DiscardConfirmed.Add(OnDiscardConfirmed)
     Events.InterfaceModeChanged.Add(OnUIModeChange)
     Events.UnitSelectionChanged.Add(Refresh)
     Events.UnitMoveComplete.Add(Refresh)
@@ -202,6 +212,7 @@ local function OnShutdown()
     m_Initialized = false
     CancelTeleportMode()
     LuaEvents.WorldInput_WBSelectPlot.Remove(OnSelectPlot)
+    LuaEvents.Haikesi_DiscardConfirmed.Remove(OnDiscardConfirmed)
     Events.InterfaceModeChanged.Remove(OnUIModeChange)
     Events.UnitSelectionChanged.Remove(Refresh)
     Events.UnitMoveComplete.Remove(Refresh)
