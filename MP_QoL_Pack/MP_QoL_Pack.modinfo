@@ -276,6 +276,21 @@
       <File>modules/vampire_qol/MPPack_Vampire_Charges_GP.lua</File>
     </AddGameplayScripts>
 
+    <!-- Safe Civilian Capture (Always ON: escort/stacked capture relocates Builder/Settler to adjacent hex) -->
+    <UpdateDatabase id="MPPack_SafeCivilianCapture_DB">
+      <Properties>
+        <LoadOrder>17010</LoadOrder>
+      </Properties>
+      <File>modules/safe_capture/MPPack_SafeCivilianCapture.sql</File>
+    </UpdateDatabase>
+
+    <AddGameplayScripts id="MPPack_SafeCivilianCapture_GP">
+      <Properties>
+        <LoadOrder>17010</LoadOrder>
+      </Properties>
+      <File>modules/safe_capture/MPPack_SafeCivilianCapture_GP.lua</File>
+    </AddGameplayScripts>
+
     <UpdateArt id="MPPack_Haikesi_Art">
       <Properties>
         <LoadOrder>16796</LoadOrder>
@@ -1125,5 +1140,8 @@
     <File>modules/range_display/RangeDisplay_Common.lua</File>
     <File>modules/range_display/Text/AWASE0728_RANGE_DISPLAY2_InputConfig_Text.xml</File>
     <File>modules/range_display/Textures/AWASE0728_ICON_22.dds</File>
+    <!-- Safe Civilian Capture -->
+    <File>modules/safe_capture/MPPack_SafeCivilianCapture.sql</File>
+    <File>modules/safe_capture/MPPack_SafeCivilianCapture_GP.lua</File>
   </Files>
 </Mod>
