@@ -1,0 +1,392 @@
+<?xml version="1.0" encoding="utf-8"?>
+<GameData>
+    <LocalizedText>
+        <!-- ================================================================ -->
+        <!-- Adjacency Tooltip Strings                                        -->
+        <!-- ================================================================ -->
+        <Replace Tag="LOC_HAIKESI_EXT_COMM_TERRAIN_ADJ" Language="zh_Hans_CN">
+            <Text>+{1_num} [ICON_Gold] 金币来自相邻单元格（万商云集）。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_EXT_COMM_TERRAIN_ADJ" Language="en_US">
+            <Text>+{1_num} [ICON_Gold] Gold from adjacent tiles (Merchant Confluence).</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_EXT_HARBOR_TERRAIN_ADJ" Language="zh_Hans_CN">
+            <Text>+{1_num} [ICON_Gold] 金币来自相邻单元格（四海通衢）。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_EXT_HARBOR_TERRAIN_ADJ" Language="en_US">
+            <Text>+{1_num} [ICON_Gold] Gold from adjacent tiles (Crossroads of the Seas).</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_EXT_IZ_TERRAIN_ADJ" Language="zh_Hans_CN">
+            <Text>+{1_num} [ICON_Production] 生产力来自相邻单元格（蒸汽之心）。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_EXT_IZ_TERRAIN_ADJ" Language="en_US">
+            <Text>+{1_num} [ICON_Production] Production from adjacent tiles (Heart of Steam).</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_EXT_THEATER_TERRAIN_ADJ" Language="zh_Hans_CN">
+            <Text>+{1_num} [ICON_Culture] 文化值来自相邻单元格（缪斯的低语）。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_EXT_THEATER_TERRAIN_ADJ" Language="en_US">
+            <Text>+{1_num} [ICON_Culture] Culture from adjacent tiles (Whisper of the Muses).</Text>
+        </Replace>
+
+        <!-- ================================================================ -->
+        <!-- A1. 全地形相邻加成系列（4）                                      -->
+        <!-- ================================================================ -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_TERRAIN_ADJ_NAME" Language="zh_Hans_CN">
+            <Text>万商云集</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_TERRAIN_ADJ_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的商业中心从相邻的所有地形单元格获得 +1 [ICON_Gold] 金币相邻加成。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_TERRAIN_ADJ_FLAVOR" Language="zh_Hans_CN">
+            <Text>条条大路通市集，寸土皆能生黄金。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_TERRAIN_ADJ_NAME" Language="en_US">
+            <Text>Merchant Confluence</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_TERRAIN_ADJ_DESCRIPTION" Language="en_US">
+            <Text>Your Commercial Hubs gain +1 [ICON_Gold] Gold adjacency bonus from every adjacent terrain tile.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_TERRAIN_ADJ_FLAVOR" Language="en_US">
+            <Text>Every road leads to the market, and every plot turns to gold.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_TERRAIN_ADJ_NAME" Language="zh_Hans_CN">
+            <Text>四海通衢</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_TERRAIN_ADJ_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的港口从相邻的所有地形单元格获得 +1 [ICON_Gold] 金币相邻加成。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_TERRAIN_ADJ_FLAVOR" Language="zh_Hans_CN">
+            <Text>百川归海，千帆竞渡。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_TERRAIN_ADJ_NAME" Language="en_US">
+            <Text>Crossroads of the Seas</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_TERRAIN_ADJ_DESCRIPTION" Language="en_US">
+            <Text>Your Harbors gain +1 [ICON_Gold] Gold adjacency bonus from every adjacent terrain tile.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_TERRAIN_ADJ_FLAVOR" Language="en_US">
+            <Text>All tides bring trade to a well-charted anchorage.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_IZ_TERRAIN_ADJ_NAME" Language="zh_Hans_CN">
+            <Text>蒸汽之心</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_IZ_TERRAIN_ADJ_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的工业区每相邻 2 个同种地形单元格获得 +1 [ICON_Production] 生产力相邻加成（次级 +0.5/格）。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_IZ_TERRAIN_ADJ_FLAVOR" Language="zh_Hans_CN">
+            <Text>齿轮轰鸣不息，山川平陆皆为炉火所驱。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_IZ_TERRAIN_ADJ_NAME" Language="en_US">
+            <Text>Heart of Steam</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_IZ_TERRAIN_ADJ_DESCRIPTION" Language="en_US">
+            <Text>Your Industrial Zones gain a Minor (+0.5) [ICON_Production] Production adjacency bonus from adjacent terrain tiles (+1 per 2 matching terrain tiles).</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_IZ_TERRAIN_ADJ_FLAVOR" Language="en_US">
+            <Text>Pistons hammer day and night, turning raw earth into steel.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_TERRAIN_ADJ_NAME" Language="zh_Hans_CN">
+            <Text>缪斯的低语</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_TERRAIN_ADJ_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的剧院广场从相邻的所有地形单元格获得 +1 [ICON_Culture] 文化值相邻加成。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_TERRAIN_ADJ_FLAVOR" Language="zh_Hans_CN">
+            <Text>一草一木皆入诗篇，山海风物尽成乐章。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_TERRAIN_ADJ_NAME" Language="en_US">
+            <Text>Whisper of the Muses</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_TERRAIN_ADJ_DESCRIPTION" Language="en_US">
+            <Text>Your Theater Squares gain +1 [ICON_Culture] Culture adjacency bonus from every adjacent terrain tile.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_TERRAIN_ADJ_FLAVOR" Language="en_US">
+            <Text>Every hill and shoreline inspires a verse.</Text>
+        </Replace>
+
+        <!-- ================================================================ -->
+        <!-- A2. 相邻加成翻倍系列（4）                                        -->
+        <!-- ================================================================ -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_DOUBLE_ADJ_NAME" Language="zh_Hans_CN">
+            <Text>点金圣手</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_DOUBLE_ADJ_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的商业中心金币相邻加成提供两遍 [ICON_Gold] 金币。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_DOUBLE_ADJ_FLAVOR" Language="zh_Hans_CN">
+            <Text>指尖所触，皆化纯金。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_DOUBLE_ADJ_NAME" Language="en_US">
+            <Text>Midas Touch</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_DOUBLE_ADJ_DESCRIPTION" Language="en_US">
+            <Text>Your Commercial Hub [ICON_Gold] Gold adjacency bonus is granted a second time as [ICON_Gold] Gold.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_DOUBLE_ADJ_FLAVOR" Language="en_US">
+            <Text>Wealth compounds wherever ledgers gather.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_DOUBLE_ADJ_NAME" Language="zh_Hans_CN">
+            <Text>海权霸主</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_DOUBLE_ADJ_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的港口金币相邻加成提供两遍 [ICON_Gold] 金币。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_DOUBLE_ADJ_FLAVOR" Language="zh_Hans_CN">
+            <Text>谁掌控了航道，谁便掌控了世界的金库。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_DOUBLE_ADJ_NAME" Language="en_US">
+            <Text>Maritime Hegemony</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_DOUBLE_ADJ_DESCRIPTION" Language="en_US">
+            <Text>Your Harbor [ICON_Gold] Gold adjacency bonus is granted a second time as [ICON_Gold] Gold.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_DOUBLE_ADJ_FLAVOR" Language="en_US">
+            <Text>Rule the sea lanes, and double the tribute of the tides.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_IZ_DOUBLE_ADJ_NAME" Language="zh_Hans_CN">
+            <Text>双倍涡轮</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_IZ_DOUBLE_ADJ_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的工业区生产力相邻加成提供两遍 [ICON_Production] 生产力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_IZ_DOUBLE_ADJ_FLAVOR" Language="zh_Hans_CN">
+            <Text>全速运转，永不停机。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_IZ_DOUBLE_ADJ_NAME" Language="en_US">
+            <Text>Twin Turbines</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_IZ_DOUBLE_ADJ_DESCRIPTION" Language="en_US">
+            <Text>Your Industrial Zone [ICON_Production] Production adjacency bonus is granted a second time as [ICON_Production] Production.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_IZ_DOUBLE_ADJ_FLAVOR" Language="en_US">
+            <Text>Double the pressure, double the output.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_DOUBLE_ADJ_NAME" Language="zh_Hans_CN">
+            <Text>文艺复兴</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_DOUBLE_ADJ_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的剧院广场文化值相邻加成提供两遍 [ICON_Culture] 文化值。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_DOUBLE_ADJ_FLAVOR" Language="zh_Hans_CN">
+            <Text>群星璀璨的时代，艺术之光倍增。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_DOUBLE_ADJ_NAME" Language="en_US">
+            <Text>Grand Renaissance</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_DOUBLE_ADJ_DESCRIPTION" Language="en_US">
+            <Text>Your Theater Square [ICON_Culture] Culture adjacency bonus is granted a second time as [ICON_Culture] Culture.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_DOUBLE_ADJ_FLAVOR" Language="en_US">
+            <Text>A golden age where every stage echoes twice as far.</Text>
+        </Replace>
+
+        <!-- ================================================================ -->
+        <!-- A3. 相邻加成跨产出镜像系列（4）                                  -->
+        <!-- ================================================================ -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_ADJ_PROD_NAME" Language="zh_Hans_CN">
+            <Text>资本驱动</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_ADJ_PROD_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的商业中心金币相邻加成，额外提供等额 [ICON_Production] 生产力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_ADJ_PROD_FLAVOR" Language="zh_Hans_CN">
+            <Text>金钱不仅能买来砖瓦，更能催生整座工厂。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_ADJ_PROD_NAME" Language="en_US">
+            <Text>Capital Engine</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_ADJ_PROD_DESCRIPTION" Language="en_US">
+            <Text>Your Commercial Hub [ICON_Gold] Gold adjacency bonus also provides equal [ICON_Production] Production.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_COMM_ADJ_PROD_FLAVOR" Language="en_US">
+            <Text>Liquidity fuels industry faster than coal.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_ADJ_PROD_NAME" Language="zh_Hans_CN">
+            <Text>造船工业</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_ADJ_PROD_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的港口金币相邻加成，额外提供等额 [ICON_Production] 生产力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_ADJ_PROD_FLAVOR" Language="zh_Hans_CN">
+            <Text>船坞昼夜不息，海贸反哺重工。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_ADJ_PROD_NAME" Language="en_US">
+            <Text>Maritime Industry</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_ADJ_PROD_DESCRIPTION" Language="en_US">
+            <Text>Your Harbor [ICON_Gold] Gold adjacency bonus also provides equal [ICON_Production] Production.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HARBOR_ADJ_PROD_FLAVOR" Language="en_US">
+            <Text>Every busy pier doubles as a heavy shipyard.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_ADJ_GOLD_NAME" Language="zh_Hans_CN">
+            <Text>文化输出</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_ADJ_GOLD_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的剧院广场文化值相邻加成，额外提供等额 [ICON_Gold] 金币。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_ADJ_GOLD_FLAVOR" Language="zh_Hans_CN">
+            <Text>票房座无虚席，经典亦能生财。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_ADJ_GOLD_NAME" Language="en_US">
+            <Text>Cultural Export</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_ADJ_GOLD_DESCRIPTION" Language="en_US">
+            <Text>Your Theater Square [ICON_Culture] Culture adjacency bonus also provides equal [ICON_Gold] Gold.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_ADJ_GOLD_FLAVOR" Language="en_US">
+            <Text>Sold-out shows fill both hearts and treasuries.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_CAMPUS_ADJ_PROD_NAME" Language="zh_Hans_CN">
+            <Text>产学研一体</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_CAMPUS_ADJ_PROD_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>你的学院科技值相邻加成，额外提供等额 [ICON_Production] 生产力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_CAMPUS_ADJ_PROD_FLAVOR" Language="zh_Hans_CN">
+            <Text>科学技术是第一生产力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_CAMPUS_ADJ_PROD_NAME" Language="en_US">
+            <Text>Applied Research</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_CAMPUS_ADJ_PROD_DESCRIPTION" Language="en_US">
+            <Text>Your Campus [ICON_Science] Science adjacency bonus also provides equal [ICON_Production] Production.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_CAMPUS_ADJ_PROD_FLAVOR" Language="en_US">
+            <Text>From blueprint to assembly line without delay.</Text>
+        </Replace>
+
+        <!-- ================================================================ -->
+        <!-- B1. 区域+建筑固定产出系列（3，可重复）                           -->
+        <!-- ================================================================ -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HOLY_FIXED_YIELD_NAME" Language="zh_Hans_CN">
+            <Text>虔诚圣殿</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HOLY_FIXED_YIELD_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>圣地 +2 [ICON_Faith] 信仰值，神社 +1 [ICON_Faith] 信仰值。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HOLY_FIXED_YIELD_FLAVOR" Language="zh_Hans_CN">
+            <Text>钟声长鸣，香火鼎盛。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HOLY_FIXED_YIELD_NAME" Language="en_US">
+            <Text>Devoted Sanctum</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HOLY_FIXED_YIELD_DESCRIPTION" Language="en_US">
+            <Text>Holy Sites +2 [ICON_Faith] Faith, Shrines +1 [ICON_Faith] Faith.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_HOLY_FIXED_YIELD_FLAVOR" Language="en_US">
+            <Text>Unwavering devotion fills every altar.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_FIXED_YIELD_NAME" Language="zh_Hans_CN">
+            <Text>百老汇</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_FIXED_YIELD_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>剧院广场 +2 [ICON_Culture] 文化值，古罗马剧场 +1 [ICON_Culture] 文化值。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_FIXED_YIELD_FLAVOR" Language="zh_Hans_CN">
+            <Text>幕布升起，掌声雷动。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_FIXED_YIELD_NAME" Language="en_US">
+            <Text>Broadway Stage</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_FIXED_YIELD_DESCRIPTION" Language="en_US">
+            <Text>Theater Squares +2 [ICON_Culture] Culture, Amphitheaters +1 [ICON_Culture] Culture.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_THEATER_FIXED_YIELD_FLAVOR" Language="en_US">
+            <Text>The marquee never dims.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_ENCAMP_FIXED_YIELD_NAME" Language="zh_Hans_CN">
+            <Text>钢铁要塞</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_ENCAMP_FIXED_YIELD_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>军营 +2 [ICON_Production] 生产力，兵营与马厩各 +1 [ICON_Production] 生产力。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_ENCAMP_FIXED_YIELD_FLAVOR" Language="zh_Hans_CN">
+            <Text>寓工于军，铁壁铸剑。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_ENCAMP_FIXED_YIELD_NAME" Language="en_US">
+            <Text>Iron Bastion</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_ENCAMP_FIXED_YIELD_DESCRIPTION" Language="en_US">
+            <Text>Encampments +2 [ICON_Production] Production, Barracks and Stables +1 [ICON_Production] Production.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_ENCAMP_FIXED_YIELD_FLAVOR" Language="en_US">
+            <Text>Every garrison doubles as a foundry of war.</Text>
+        </Replace>
+
+        <!-- ================================================================ -->
+        <!-- B2. 属性叠属性 +5% 系列（2，可重复）                             -->
+        <!-- ================================================================ -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_STATS_GOLD_NAME" Language="zh_Hans_CN">
+            <Text>属性属性叠属性·黄金</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_STATS_GOLD_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>所有城市 [ICON_Gold] 金币产出 +5%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_STATS_GOLD_FLAVOR" Language="zh_Hans_CN">
+            <Text>更多金币，更多可能。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_STATS_GOLD_NAME" Language="en_US">
+            <Text>Stats on Stats: Gold</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_STATS_GOLD_DESCRIPTION" Language="en_US">
+            <Text>+5% [ICON_Gold] Gold in all cities.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_STATS_GOLD_FLAVOR" Language="en_US">
+            <Text>More gold, more options.</Text>
+        </Replace>
+
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_STATS_FAITH_NAME" Language="zh_Hans_CN">
+            <Text>属性属性叠属性·信仰</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_STATS_FAITH_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>所有城市 [ICON_Faith] 信仰值产出 +5%。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_STATS_FAITH_FLAVOR" Language="zh_Hans_CN">
+            <Text>虔诚如潮，生生不息。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_STATS_FAITH_NAME" Language="en_US">
+            <Text>Stats on Stats: Faith</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_STATS_FAITH_DESCRIPTION" Language="en_US">
+            <Text>+5% [ICON_Faith] Faith in all cities.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_STATS_FAITH_FLAVOR" Language="en_US">
+            <Text>Devotion multiplied across every shrine.</Text>
+        </Replace>
+
+        <!-- ================================================================ -->
+        <!-- B3. 击杀转化信仰（1）                                            -->
+        <!-- ================================================================ -->
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_KILL_FAITH_NAME" Language="zh_Hans_CN">
+            <Text>圣战狂热</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_KILL_FAITH_DESCRIPTION" Language="zh_Hans_CN">
+            <Text>击杀敌方单位时，获得等同于其战斗力 100% 的 [ICON_Faith] 信仰值。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_KILL_FAITH_FLAVOR" Language="zh_Hans_CN">
+            <Text>以剑证道，以战扬威。</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_KILL_FAITH_NAME" Language="en_US">
+            <Text>Zealot's Fervor</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_KILL_FAITH_DESCRIPTION" Language="en_US">
+            <Text>Defeating an enemy unit grants [ICON_Faith] Faith equal to 100% of its Combat Strength.</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_RELIC_NW_EXT_KILL_FAITH_FLAVOR" Language="en_US">
+            <Text>Every victory is an offering upon the altar.</Text>
+        </Replace>
+    </LocalizedText>
+</GameData>

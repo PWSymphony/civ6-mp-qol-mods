@@ -175,6 +175,7 @@
     <UpdateText id="MPPack_FrontEnd_Text">
       <File>Text/MPPack_Text.xml</File>
       <File>modules/haikesi/Text/Haikesi_Text.xml</File>
+      <File>modules/haikesi/Text/Haikesi_Extended_Text.xml</File>
       <File>modules/brs/Config/BRS_Config_Text.xml</File>
       <File Priority="1">modules/dmt/config/en_us/dmt_options_text.xml</File>
       <File>modules/dmt/config/dmt_options_translations_text.xml</File>
@@ -383,6 +384,13 @@
       <File>modules/haikesi/Data/DLC_Compat/Haikesi_GranColombia_Maya.sql</File>
     </UpdateDatabase>
 
+    <UpdateDatabase id="MPPack_Haikesi_ExtendedRelics">
+      <Properties>
+        <LoadOrder>16809</LoadOrder>
+      </Properties>
+      <File>modules/haikesi/Data/Haikesi_Extended_Relics.sql</File>
+    </UpdateDatabase>
+
     <AddGameplayScripts id="MPPack_Haikesi_GamePlay">
       <Properties>
         <LoadOrder>16796</LoadOrder>
@@ -414,6 +422,7 @@
     <UpdateText id="MPPack_Haikesi_Text">
       <Properties><LoadOrder>16796</LoadOrder></Properties>
       <File>modules/haikesi/Text/Haikesi_Text.xml</File>
+      <File>modules/haikesi/Text/Haikesi_Extended_Text.xml</File>
     </UpdateText>
 
     <UpdateText id="MPPack_Bugfixes_Text" criteria="EnableVanillaBugfixes_Gameplay">
@@ -954,6 +963,7 @@
     <File>modules/haikesi/Data/Haikesi_AI_Relics.sql</File>
     <File>modules/haikesi/Data/Haikesi_Config_FE.sql</File>
     <File>modules/haikesi/Data/Haikesi_Cosplay_Mode.sql</File>
+    <File>modules/haikesi/Data/Haikesi_Extended_Relics.sql</File>
     <File>modules/haikesi/Data/Haikesi_Icons.xml</File>
     <File>modules/haikesi/Data/Haikesi_Modifier.sql</File>
     <File>modules/haikesi/Data/Haikesi_Relics.sql</File>
@@ -962,6 +972,7 @@
     <File>modules/haikesi/GamePlay/Haikesi_GamePlay_Script.lua</File>
     <File>modules/haikesi/GamePlay/Haikesi_Trigger.lua</File>
     <File>modules/haikesi/Text/Haikesi_Text.xml</File>
+    <File>modules/haikesi/Text/Haikesi_Extended_Text.xml</File>
     <File>modules/haikesi/UI/Haikesi_Ability_Panel.lua</File>
     <File>modules/haikesi/UI/Haikesi_Ability_Panel.xml</File>
     <File>modules/haikesi/UI/Haikesi_Panel.lua</File>
