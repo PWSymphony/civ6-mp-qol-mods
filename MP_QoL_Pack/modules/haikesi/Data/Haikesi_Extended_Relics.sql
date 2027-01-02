@@ -1,0 +1,220 @@
+-- ===========================================================================
+-- Haikesi_Extended_Relics.sql — 海克斯系列补全（18 个新海克斯）
+-- LoadOrder = 16809（位于基础与 DLC 兼容海克斯之后、上限门控之前）
+--
+-- 包含四大补全系列（全部复用 Icons.blp 现有闲置棱彩图标，100% 确定性纯 SQL）：
+--   A1. 全地形相邻加成系列（4）：商业中心+1金 / 港口+1金 / 工业区+0.5锤 / 剧院广场+1文
+--   A2. 相邻加成翻倍系列（4）：商业中心 / 港口 / 工业区 / 剧院广场
+--   A3. 相邻加成跨产出镜像系列（4）：商业金→锤 / 港口金→锤 / 剧院文→金 / 学院科→锤
+--   B1. 区域+建筑固定产出系列（3，可重复）：圣地 / 剧院广场 / 军营
+--   B2. 属性叠属性 +5% 系列（2，可重复）：金币 / 信仰
+--   B3. 击杀转化 100% 战力系列（1）：信仰
+-- ===========================================================================
+
+-- ===========================================================================
+-- 1. 注册 18 个海克斯元数据（Haikesi_Relics）
+-- ===========================================================================
+INSERT OR IGNORE INTO Haikesi_Relics
+    (RelicType, Name, Description, Flavor, Icon, Rarity, IsActive, IsRepeatable, SelectionOnly, Weight)
+VALUES
+    -- A1. 全地形相邻加成（4）
+    ('NW_EXT_COMM_TERRAIN_ADJ',    'LOC_HAIKESI_RELIC_NW_EXT_COMM_TERRAIN_ADJ_NAME',    'LOC_HAIKESI_RELIC_NW_EXT_COMM_TERRAIN_ADJ_DESCRIPTION',    'LOC_HAIKESI_RELIC_NW_EXT_COMM_TERRAIN_ADJ_FLAVOR',    'ICON_HAIKESI_RELIC_HANDOFBARONRUNE',        'PRISMATIC', 1, 0, 0, 500),
+    ('NW_EXT_HARBOR_TERRAIN_ADJ',  'LOC_HAIKESI_RELIC_NW_EXT_HARBOR_TERRAIN_ADJ_NAME',  'LOC_HAIKESI_RELIC_NW_EXT_HARBOR_TERRAIN_ADJ_DESCRIPTION',  'LOC_HAIKESI_RELIC_NW_EXT_HARBOR_TERRAIN_ADJ_FLAVOR',  'ICON_HAIKESI_RELIC_OTTERANDFRIENDSRUNE',    'PRISMATIC', 1, 0, 0, 500),
+    ('NW_EXT_IZ_TERRAIN_ADJ',      'LOC_HAIKESI_RELIC_NW_EXT_IZ_TERRAIN_ADJ_NAME',      'LOC_HAIKESI_RELIC_NW_EXT_IZ_TERRAIN_ADJ_DESCRIPTION',      'LOC_HAIKESI_RELIC_NW_EXT_IZ_TERRAIN_ADJ_FLAVOR',      'ICON_HAIKESI_RELIC_UNMOVABLEMOUNTAINRUNE',  'PRISMATIC', 1, 0, 0, 500),
+    ('NW_EXT_THEATER_TERRAIN_ADJ', 'LOC_HAIKESI_RELIC_NW_EXT_THEATER_TERRAIN_ADJ_NAME', 'LOC_HAIKESI_RELIC_NW_EXT_THEATER_TERRAIN_ADJ_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_EXT_THEATER_TERRAIN_ADJ_FLAVOR', 'ICON_HAIKESI_RELIC_SYMPHONYOFWARRUNE',      'PRISMATIC', 1, 0, 0, 500),
+
+    -- A2. 相邻加成翻倍（4）
+    ('NW_EXT_COMM_DOUBLE_ADJ',     'LOC_HAIKESI_RELIC_NW_EXT_COMM_DOUBLE_ADJ_NAME',     'LOC_HAIKESI_RELIC_NW_EXT_COMM_DOUBLE_ADJ_DESCRIPTION',     'LOC_HAIKESI_RELIC_NW_EXT_COMM_DOUBLE_ADJ_FLAVOR',     'ICON_HAIKESI_RELIC_PANDORASBOXRUNE',        'PRISMATIC', 1, 0, 0, 500),
+    ('NW_EXT_HARBOR_DOUBLE_ADJ',   'LOC_HAIKESI_RELIC_NW_EXT_HARBOR_DOUBLE_ADJ_NAME',   'LOC_HAIKESI_RELIC_NW_EXT_HARBOR_DOUBLE_ADJ_DESCRIPTION',   'LOC_HAIKESI_RELIC_NW_EXT_HARBOR_DOUBLE_ADJ_FLAVOR',   'ICON_HAIKESI_RELIC_TAPDANCERUNE',           'PRISMATIC', 1, 0, 0, 500),
+    ('NW_EXT_IZ_DOUBLE_ADJ',       'LOC_HAIKESI_RELIC_NW_EXT_IZ_DOUBLE_ADJ_NAME',       'LOC_HAIKESI_RELIC_NW_EXT_IZ_DOUBLE_ADJ_DESCRIPTION',       'LOC_HAIKESI_RELIC_NW_EXT_IZ_DOUBLE_ADJ_FLAVOR',       'ICON_HAIKESI_RELIC_ULTIMATEREFRESHRUNE',    'PRISMATIC', 1, 0, 0, 500),
+    ('NW_EXT_THEATER_DOUBLE_ADJ',  'LOC_HAIKESI_RELIC_NW_EXT_THEATER_DOUBLE_ADJ_NAME',  'LOC_HAIKESI_RELIC_NW_EXT_THEATER_DOUBLE_ADJ_DESCRIPTION',  'LOC_HAIKESI_RELIC_NW_EXT_THEATER_DOUBLE_ADJ_FLAVOR',  'ICON_HAIKESI_RELIC_GRANDFINALEUPGRADERUNE', 'PRISMATIC', 1, 0, 0, 500),
+
+    -- A3. 相邻加成跨产出镜像（4）
+    ('NW_EXT_COMM_ADJ_PROD',       'LOC_HAIKESI_RELIC_NW_EXT_COMM_ADJ_PROD_NAME',       'LOC_HAIKESI_RELIC_NW_EXT_COMM_ADJ_PROD_DESCRIPTION',       'LOC_HAIKESI_RELIC_NW_EXT_COMM_ADJ_PROD_FLAVOR',       'ICON_HAIKESI_RELIC_SOLIDTIMERUNE',          'PRISMATIC', 1, 0, 0, 500),
+    ('NW_EXT_HARBOR_ADJ_PROD',     'LOC_HAIKESI_RELIC_NW_EXT_HARBOR_ADJ_PROD_NAME',     'LOC_HAIKESI_RELIC_NW_EXT_HARBOR_ADJ_PROD_DESCRIPTION',     'LOC_HAIKESI_RELIC_NW_EXT_HARBOR_ADJ_PROD_FLAVOR',     'ICON_HAIKESI_RELIC_SHOULDERVAKURUNE',       'PRISMATIC', 1, 0, 0, 500),
+    ('NW_EXT_THEATER_ADJ_GOLD',    'LOC_HAIKESI_RELIC_NW_EXT_THEATER_ADJ_GOLD_NAME',    'LOC_HAIKESI_RELIC_NW_EXT_THEATER_ADJ_GOLD_DESCRIPTION',    'LOC_HAIKESI_RELIC_NW_EXT_THEATER_ADJ_GOLD_FLAVOR',    'ICON_HAIKESI_RELIC_TRIPRISMRUNE',           'PRISMATIC', 1, 0, 0, 500),
+    ('NW_EXT_CAMPUS_ADJ_PROD',     'LOC_HAIKESI_RELIC_NW_EXT_CAMPUS_ADJ_PROD_NAME',     'LOC_HAIKESI_RELIC_NW_EXT_CAMPUS_ADJ_PROD_DESCRIPTION',     'LOC_HAIKESI_RELIC_NW_EXT_CAMPUS_ADJ_PROD_FLAVOR',     'ICON_HAIKESI_RELIC_PRECISIONCOGNITIONRUNE', 'PRISMATIC', 1, 0, 0, 500),
+
+    -- B1. 区域+建筑固定产出（3，可重复）
+    ('NW_EXT_HOLY_FIXED_YIELD',    'LOC_HAIKESI_RELIC_NW_EXT_HOLY_FIXED_YIELD_NAME',    'LOC_HAIKESI_RELIC_NW_EXT_HOLY_FIXED_YIELD_DESCRIPTION',    'LOC_HAIKESI_RELIC_NW_EXT_HOLY_FIXED_YIELD_FLAVOR',    'ICON_HAIKESI_RELIC_VENERATEUPGRADERUNE',    'PRISMATIC', 1, 1, 0, 1500),
+    ('NW_EXT_THEATER_FIXED_YIELD', 'LOC_HAIKESI_RELIC_NW_EXT_THEATER_FIXED_YIELD_NAME', 'LOC_HAIKESI_RELIC_NW_EXT_THEATER_FIXED_YIELD_DESCRIPTION', 'LOC_HAIKESI_RELIC_NW_EXT_THEATER_FIXED_YIELD_FLAVOR', 'ICON_HAIKESI_RELIC_THOUGHTOVERWRITERUNE',   'PRISMATIC', 1, 1, 0, 1500),
+    ('NW_EXT_ENCAMP_FIXED_YIELD',  'LOC_HAIKESI_RELIC_NW_EXT_ENCAMP_FIXED_YIELD_NAME',  'LOC_HAIKESI_RELIC_NW_EXT_ENCAMP_FIXED_YIELD_DESCRIPTION',  'LOC_HAIKESI_RELIC_NW_EXT_ENCAMP_FIXED_YIELD_FLAVOR',  'ICON_HAIKESI_RELIC_REFORGEDHELMETRUNE',     'PRISMATIC', 1, 1, 0, 1500),
+
+    -- B2. 属性叠属性 +5%（2，可重复）
+    ('NW_EXT_STATS_GOLD',          'LOC_HAIKESI_RELIC_NW_EXT_STATS_GOLD_NAME',          'LOC_HAIKESI_RELIC_NW_EXT_STATS_GOLD_DESCRIPTION',          'LOC_HAIKESI_RELIC_NW_EXT_STATS_GOLD_FLAVOR',          'ICON_HAIKESI_RELIC_TRANSMUTECHAOSRUNE',     'PRISMATIC', 1, 1, 0, 1500),
+    ('NW_EXT_STATS_FAITH',         'LOC_HAIKESI_RELIC_NW_EXT_STATS_FAITH_NAME',         'LOC_HAIKESI_RELIC_NW_EXT_STATS_FAITH_DESCRIPTION',         'LOC_HAIKESI_RELIC_NW_EXT_STATS_FAITH_FLAVOR',         'ICON_HAIKESI_RELIC_TEZCATARASMERCYRUNE',    'PRISMATIC', 1, 1, 0, 1500),
+
+    -- B3. 击杀转化信仰（1）
+    ('NW_EXT_KILL_FAITH',          'LOC_HAIKESI_RELIC_NW_EXT_KILL_FAITH_NAME',          'LOC_HAIKESI_RELIC_NW_EXT_KILL_FAITH_DESCRIPTION',          'LOC_HAIKESI_RELIC_NW_EXT_KILL_FAITH_FLAVOR',          'ICON_HAIKESI_RELIC_NINEDRAGONPOWERRUNE',    'PRISMATIC', 1, 0, 0, 1500);
+
+-- ===========================================================================
+-- 2. A1：全地形相邻加成（动态遍历 Terrains 表覆盖全 17 种地形含丘陵/山脉/海岸/海洋）
+--    工业区使用 TilesRequired = 2（每 2 格 +1 = +0.5/格），其余三个区域为 +1/格
+-- ===========================================================================
+CREATE TEMP TABLE MPPack_ExtTerrainAdjSpec (
+    RelicType     TEXT NOT NULL,
+    Prefix        TEXT NOT NULL,
+    DistrictType  TEXT NOT NULL,
+    YieldType     TEXT NOT NULL,
+    Amount        TEXT NOT NULL,
+    TilesRequired TEXT,
+    DescLoc       TEXT NOT NULL
+);
+
+INSERT INTO MPPack_ExtTerrainAdjSpec
+    (RelicType, Prefix, DistrictType, YieldType, Amount, TilesRequired, DescLoc)
+VALUES
+    ('NW_EXT_COMM_TERRAIN_ADJ',    'MODIFIER_NW_EXT_COMM_ADJ_',    'DISTRICT_COMMERCIAL_HUB', 'YIELD_GOLD',       '1', NULL, 'LOC_HAIKESI_EXT_COMM_TERRAIN_ADJ'),
+    ('NW_EXT_HARBOR_TERRAIN_ADJ',  'MODIFIER_NW_EXT_HARBOR_ADJ_',  'DISTRICT_HARBOR',         'YIELD_GOLD',       '1', NULL, 'LOC_HAIKESI_EXT_HARBOR_TERRAIN_ADJ'),
+    ('NW_EXT_IZ_TERRAIN_ADJ',      'MODIFIER_NW_EXT_IZ_ADJ_',      'DISTRICT_INDUSTRIAL_ZONE','YIELD_PRODUCTION', '1', '2',  'LOC_HAIKESI_EXT_IZ_TERRAIN_ADJ'),
+    ('NW_EXT_THEATER_TERRAIN_ADJ', 'MODIFIER_NW_EXT_THEATER_ADJ_', 'DISTRICT_THEATER',        'YIELD_CULTURE',    '1', NULL, 'LOC_HAIKESI_EXT_THEATER_TERRAIN_ADJ');
+
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType)
+SELECT s.Prefix || t.TerrainType, 'MODIFIER_PLAYER_CITIES_TERRAIN_ADJACENCY'
+FROM MPPack_ExtTerrainAdjSpec s
+CROSS JOIN Terrains t;
+
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+SELECT s.Prefix || t.TerrainType, 'DistrictType', s.DistrictType
+FROM MPPack_ExtTerrainAdjSpec s CROSS JOIN Terrains t
+UNION ALL
+SELECT s.Prefix || t.TerrainType, 'TerrainType', t.TerrainType
+FROM MPPack_ExtTerrainAdjSpec s CROSS JOIN Terrains t
+UNION ALL
+SELECT s.Prefix || t.TerrainType, 'YieldType', s.YieldType
+FROM MPPack_ExtTerrainAdjSpec s CROSS JOIN Terrains t
+UNION ALL
+SELECT s.Prefix || t.TerrainType, 'Amount', s.Amount
+FROM MPPack_ExtTerrainAdjSpec s CROSS JOIN Terrains t
+UNION ALL
+SELECT s.Prefix || t.TerrainType, 'Description', s.DescLoc
+FROM MPPack_ExtTerrainAdjSpec s CROSS JOIN Terrains t;
+
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+SELECT s.Prefix || t.TerrainType, 'TilesRequired', s.TilesRequired
+FROM MPPack_ExtTerrainAdjSpec s CROSS JOIN Terrains t
+WHERE s.TilesRequired IS NOT NULL;
+
+INSERT OR IGNORE INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
+SELECT s.RelicType, s.Prefix || t.TerrainType
+FROM MPPack_ExtTerrainAdjSpec s
+CROSS JOIN Terrains t;
+
+DROP TABLE IF EXISTS MPPack_ExtTerrainAdjSpec;
+
+-- ===========================================================================
+-- 3. A2 & A3：相邻加成翻倍（4）+ 跨产出镜像（4）
+--    统一使用 ModCore 提供的本玩家专属动态修饰符与 NW_DISTRICT_IS_*（防跨玩家泄露）
+-- ===========================================================================
+CREATE TEMP TABLE MPPack_ExtMirrorAdjSpec (
+    RelicType    TEXT NOT NULL,
+    ModifierId   TEXT NOT NULL,
+    ReqSetId     TEXT NOT NULL,
+    MirrorYield  TEXT NOT NULL,
+    GrantYield   TEXT NOT NULL
+);
+
+INSERT INTO MPPack_ExtMirrorAdjSpec
+    (RelicType, ModifierId, ReqSetId, MirrorYield, GrantYield)
+VALUES
+    -- A2. 相邻加成翻倍（提供两遍）
+    ('NW_EXT_COMM_DOUBLE_ADJ',    'MODIFIER_NW_EXT_COMM_DOUBLE_GOLD',       'NW_DISTRICT_IS_DISTRICT_COMMERCIAL_HUB',  'YIELD_GOLD',       'YIELD_GOLD'),
+    ('NW_EXT_HARBOR_DOUBLE_ADJ',  'MODIFIER_NW_EXT_HARBOR_DOUBLE_GOLD',     'NW_DISTRICT_IS_DISTRICT_HARBOR',          'YIELD_GOLD',       'YIELD_GOLD'),
+    ('NW_EXT_IZ_DOUBLE_ADJ',      'MODIFIER_NW_EXT_IZ_DOUBLE_PROD',         'NW_DISTRICT_IS_DISTRICT_INDUSTRIAL_ZONE', 'YIELD_PRODUCTION', 'YIELD_PRODUCTION'),
+    ('NW_EXT_THEATER_DOUBLE_ADJ', 'MODIFIER_NW_EXT_THEATER_DOUBLE_CULTURE', 'NW_DISTRICT_IS_DISTRICT_THEATER',         'YIELD_CULTURE',    'YIELD_CULTURE'),
+    -- A3. 跨产出镜像（商业金→锤 / 港口金→锤 / 剧院文→金 / 学院科→锤）
+    ('NW_EXT_COMM_ADJ_PROD',      'MODIFIER_NW_EXT_COMM_GOLD_TO_PROD',      'NW_DISTRICT_IS_DISTRICT_COMMERCIAL_HUB',  'YIELD_GOLD',       'YIELD_PRODUCTION'),
+    ('NW_EXT_HARBOR_ADJ_PROD',    'MODIFIER_NW_EXT_HARBOR_GOLD_TO_PROD',    'NW_DISTRICT_IS_DISTRICT_HARBOR',          'YIELD_GOLD',       'YIELD_PRODUCTION'),
+    ('NW_EXT_THEATER_ADJ_GOLD',   'MODIFIER_NW_EXT_THEATER_CUL_TO_GOLD',    'NW_DISTRICT_IS_DISTRICT_THEATER',         'YIELD_CULTURE',    'YIELD_GOLD'),
+    ('NW_EXT_CAMPUS_ADJ_PROD',    'MODIFIER_NW_EXT_CAMPUS_SCI_TO_PROD',     'NW_DISTRICT_IS_DISTRICT_CAMPUS',          'YIELD_SCIENCE',    'YIELD_PRODUCTION');
+
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId)
+SELECT ModifierId, 'MODIFIER_NW_PLAYER_DISTRICTS_ADJUST_YIELD_BASED_ON_ADJACENCY_BONUS', ReqSetId
+FROM MPPack_ExtMirrorAdjSpec;
+
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+SELECT ModifierId, 'YieldTypeToMirror', MirrorYield FROM MPPack_ExtMirrorAdjSpec
+UNION ALL
+SELECT ModifierId, 'YieldTypeToGrant', GrantYield FROM MPPack_ExtMirrorAdjSpec;
+
+INSERT OR IGNORE INTO Haikesi_Relic_Modifiers (RelicType, ModifierId)
+SELECT RelicType, ModifierId FROM MPPack_ExtMirrorAdjSpec;
+
+DROP TABLE IF EXISTS MPPack_ExtMirrorAdjSpec;
+
+-- ===========================================================================
+-- 4. B1：区域 + 建筑固定产出（可重复：圣地 / 剧院广场 / 军营）
+-- ===========================================================================
+
+-- 虔诚圣殿：圣地 +2 信仰、神社 +1 信仰
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
+    ('MODIFIER_NW_EXT_HOLY_FIXED_DIST',   'MODIFIER_PLAYER_DISTRICTS_ADJUST_YIELD_CHANGE', 'NW_DISTRICT_IS_DISTRICT_HOLY_SITE'),
+    ('MODIFIER_NW_EXT_HOLY_FIXED_SHRINE', 'MODIFIER_PLAYER_CITIES_ADJUST_BUILDING_YIELD_CHANGE', NULL);
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_EXT_HOLY_FIXED_DIST',   'YieldType',    'YIELD_FAITH'),
+    ('MODIFIER_NW_EXT_HOLY_FIXED_DIST',   'Amount',       '2'),
+    ('MODIFIER_NW_EXT_HOLY_FIXED_SHRINE', 'BuildingType', 'BUILDING_SHRINE'),
+    ('MODIFIER_NW_EXT_HOLY_FIXED_SHRINE', 'YieldType',    'YIELD_FAITH'),
+    ('MODIFIER_NW_EXT_HOLY_FIXED_SHRINE', 'Amount',       '1');
+INSERT OR IGNORE INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES
+    ('NW_EXT_HOLY_FIXED_YIELD', 'MODIFIER_NW_EXT_HOLY_FIXED_DIST'),
+    ('NW_EXT_HOLY_FIXED_YIELD', 'MODIFIER_NW_EXT_HOLY_FIXED_SHRINE');
+
+-- 百老汇：剧院广场 +2 文化、古罗马剧场 +1 文化
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
+    ('MODIFIER_NW_EXT_THEATER_FIXED_DIST', 'MODIFIER_PLAYER_DISTRICTS_ADJUST_YIELD_CHANGE', 'NW_DISTRICT_IS_DISTRICT_THEATER'),
+    ('MODIFIER_NW_EXT_THEATER_FIXED_AMPH', 'MODIFIER_PLAYER_CITIES_ADJUST_BUILDING_YIELD_CHANGE', NULL);
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_EXT_THEATER_FIXED_DIST', 'YieldType',    'YIELD_CULTURE'),
+    ('MODIFIER_NW_EXT_THEATER_FIXED_DIST', 'Amount',       '2'),
+    ('MODIFIER_NW_EXT_THEATER_FIXED_AMPH', 'BuildingType', 'BUILDING_AMPHITHEATER'),
+    ('MODIFIER_NW_EXT_THEATER_FIXED_AMPH', 'YieldType',    'YIELD_CULTURE'),
+    ('MODIFIER_NW_EXT_THEATER_FIXED_AMPH', 'Amount',       '1');
+INSERT OR IGNORE INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES
+    ('NW_EXT_THEATER_FIXED_YIELD', 'MODIFIER_NW_EXT_THEATER_FIXED_DIST'),
+    ('NW_EXT_THEATER_FIXED_YIELD', 'MODIFIER_NW_EXT_THEATER_FIXED_AMPH');
+
+-- 钢铁要塞：军营 +2 生产力、兵营 +1 生产力、马厩 +1 生产力
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, SubjectRequirementSetId) VALUES
+    ('MODIFIER_NW_EXT_ENCAMP_FIXED_DIST',     'MODIFIER_PLAYER_DISTRICTS_ADJUST_YIELD_CHANGE', 'NW_DISTRICT_IS_DISTRICT_ENCAMPMENT'),
+    ('MODIFIER_NW_EXT_ENCAMP_FIXED_BARRACKS', 'MODIFIER_PLAYER_CITIES_ADJUST_BUILDING_YIELD_CHANGE', NULL),
+    ('MODIFIER_NW_EXT_ENCAMP_FIXED_STABLE',   'MODIFIER_PLAYER_CITIES_ADJUST_BUILDING_YIELD_CHANGE', NULL);
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_EXT_ENCAMP_FIXED_DIST',     'YieldType',    'YIELD_PRODUCTION'),
+    ('MODIFIER_NW_EXT_ENCAMP_FIXED_DIST',     'Amount',       '2'),
+    ('MODIFIER_NW_EXT_ENCAMP_FIXED_BARRACKS', 'BuildingType', 'BUILDING_BARRACKS'),
+    ('MODIFIER_NW_EXT_ENCAMP_FIXED_BARRACKS', 'YieldType',    'YIELD_PRODUCTION'),
+    ('MODIFIER_NW_EXT_ENCAMP_FIXED_BARRACKS', 'Amount',       '1'),
+    ('MODIFIER_NW_EXT_ENCAMP_FIXED_STABLE',   'BuildingType', 'BUILDING_STABLE'),
+    ('MODIFIER_NW_EXT_ENCAMP_FIXED_STABLE',   'YieldType',    'YIELD_PRODUCTION'),
+    ('MODIFIER_NW_EXT_ENCAMP_FIXED_STABLE',   'Amount',       '1');
+INSERT OR IGNORE INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES
+    ('NW_EXT_ENCAMP_FIXED_YIELD', 'MODIFIER_NW_EXT_ENCAMP_FIXED_DIST'),
+    ('NW_EXT_ENCAMP_FIXED_YIELD', 'MODIFIER_NW_EXT_ENCAMP_FIXED_BARRACKS'),
+    ('NW_EXT_ENCAMP_FIXED_YIELD', 'MODIFIER_NW_EXT_ENCAMP_FIXED_STABLE');
+
+-- ===========================================================================
+-- 5. B2：属性叠属性 +5%（可重复：金币 / 信仰）
+-- ===========================================================================
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES
+    ('MODIFIER_NW_EXT_STATS_GOLD_PCT',  'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER'),
+    ('MODIFIER_NW_EXT_STATS_FAITH_PCT', 'MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_EXT_STATS_GOLD_PCT',  'YieldType', 'YIELD_GOLD'),
+    ('MODIFIER_NW_EXT_STATS_GOLD_PCT',  'Amount',    '5'),
+    ('MODIFIER_NW_EXT_STATS_FAITH_PCT', 'YieldType', 'YIELD_FAITH'),
+    ('MODIFIER_NW_EXT_STATS_FAITH_PCT', 'Amount',    '5');
+INSERT OR IGNORE INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES
+    ('NW_EXT_STATS_GOLD',  'MODIFIER_NW_EXT_STATS_GOLD_PCT'),
+    ('NW_EXT_STATS_FAITH', 'MODIFIER_NW_EXT_STATS_FAITH_PCT');
+
+-- ===========================================================================
+-- 6. B3：击杀敌方单位获其战斗力 100% 信仰值（对齐猎首/猎魂/榨金）
+-- ===========================================================================
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType) VALUES
+    ('MODIFIER_NW_EXT_KILL_FAITH', 'MODIFIER_PLAYER_UNITS_ADJUST_POST_COMBAT_YIELD');
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value) VALUES
+    ('MODIFIER_NW_EXT_KILL_FAITH', 'YieldType',               'YIELD_FAITH'),
+    ('MODIFIER_NW_EXT_KILL_FAITH', 'PercentDefeatedStrength', '100');
+INSERT OR IGNORE INTO Haikesi_Relic_Modifiers (RelicType, ModifierId) VALUES
+    ('NW_EXT_KILL_FAITH', 'MODIFIER_NW_EXT_KILL_FAITH');
