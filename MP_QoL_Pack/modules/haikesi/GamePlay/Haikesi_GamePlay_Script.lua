@@ -1657,7 +1657,7 @@ function NW_Haikesi_Teleport(iPlayerID, params)
 
     -- 服务端完整校验（防止同时回合联机延迟到达的非法传送或 1UPT 堆叠）
     local unitInfo = GameInfo.Units[pUnit:GetType()]
-    if unitInfo == nil or unitInfo.IgnoreMoves == 1 then return end
+    if unitInfo == nil or unitInfo.IgnoreMoves == true or unitInfo.IgnoreMoves == 1 then return end
     if (tonumber(pUnit:GetMovesRemaining()) or 0) <= 0 then return end
 
     local cityCenterInfo = GameInfo.Districts['DISTRICT_CITY_CENTER']

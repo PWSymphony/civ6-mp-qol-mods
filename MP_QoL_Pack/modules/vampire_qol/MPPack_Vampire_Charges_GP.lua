@@ -41,6 +41,7 @@ local CASTLE_IMP_INDEX      = CASTLE_IMP_INFO.Index
 local PROP_CASTLE_UNLOCKED         = "PROP_MPPACK_VAMP_CASTLE_UNLOCKED"
 local PROP_CASTLE_UNLOCKED_LATCHED = "PROP_MPPACK_VAMP_CASTLE_UNLOCKED_LATCHED"
 local PROP_CASTLE_CAP              = "PROP_MPPACK_VAMP_CASTLE_CAP"
+local PROP_CASTLE_CAP_LATCHED      = "PROP_MPPACK_VAMP_CASTLE_CAP_LATCHED"
 local PROP_CASTLE_OWNED            = "PROP_MPPACK_VAMP_CASTLE_OWNED"
 local PROP_CASTLE_TURNS            = "PROP_MPPACK_VAMP_CASTLE_TURNS"
 local PROP_LAST_CASTLE_TURN        = "PROP_MPPACK_VAMP_LAST_CASTLE_TURN"
@@ -172,11 +173,17 @@ end
 local function GetVampireCastleCap(pPlayer, vampires, ownedCastles)
     if pPlayer == nil then return 0 end
     local capProp = math.floor(tonumber(pPlayer:GetProperty(PROP_CASTLE_CAP)) or 0)
+    local latched = math.floor(tonumber(pPlayer:GetProperty(PROP_CASTLE_CAP_LATCHED)) or 0)
     if capProp > 0 then
-        return capProp
+        local best = math.max(capProp, latched)
+        if best > latched then
+            pPlayer:SetProperty(PROP_CASTLE_CAP_LATCHED, best)
+        end
+        return best
     end
     -- Legacy mid-game save fallback if PROP_CASTLE_CAP was not yet attached when Tier 2+ was taken:
-    -- infer from current owned castles + max vanilla charges (minimum 2 once unlocked).
+    -- infer from current owned castles + max vanilla charges (minimum 2 once unlocked) and latch
+    -- monotonically so demolishing a castle at Tier 3/4 while locked never lowers the cap.
     if HasUnlockedVampireCastles(pPlayer, vampires, ownedCastles) then
         local maxCharges = 0
         if vampires ~= nil then
@@ -187,9 +194,14 @@ local function GetVampireCastleCap(pPlayer, vampires, ownedCastles)
                 end
             end
         end
-        return math.max(2, math.min(4, (ownedCastles or 0) + maxCharges))
+        local inferred = math.max(2, math.min(4, (ownedCastles or 0) + maxCharges))
+        local best = math.max(latched, inferred)
+        if best > latched then
+            pPlayer:SetProperty(PROP_CASTLE_CAP_LATCHED, best)
+        end
+        return best
     end
-    return 0
+    return latched
 end
 
 local function SetUnitCastleCapLock(pUnit, locked)

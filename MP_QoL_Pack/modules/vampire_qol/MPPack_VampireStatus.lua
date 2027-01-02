@@ -19,6 +19,7 @@ local VAMPIRE_BARB_STRENGTH_CAP    = 10;
 local PROP_CASTLE_UNLOCKED         = "PROP_MPPACK_VAMP_CASTLE_UNLOCKED";
 local PROP_CASTLE_UNLOCKED_LATCHED = "PROP_MPPACK_VAMP_CASTLE_UNLOCKED_LATCHED";
 local PROP_CASTLE_CAP              = "PROP_MPPACK_VAMP_CASTLE_CAP";
+local PROP_CASTLE_CAP_LATCHED      = "PROP_MPPACK_VAMP_CASTLE_CAP_LATCHED";
 local PROP_CASTLE_OWNED            = "PROP_MPPACK_VAMP_CASTLE_OWNED";
 local PROP_CASTLE_TURNS            = "PROP_MPPACK_VAMP_CASTLE_TURNS";
 local PROP_KILLS                   = "PROP_MPPACK_VAMP_KILLS";
@@ -115,7 +116,9 @@ local function GetRequiredCastleTurns()
 end
 
 local function InspectPlayerVampires(pPlayer)
-    local castleCap = (pPlayer ~= nil) and math.max(0, math.floor(tonumber(pPlayer:GetProperty(PROP_CASTLE_CAP)) or 0)) or 0;
+    local capProp = (pPlayer ~= nil) and math.max(0, math.floor(tonumber(pPlayer:GetProperty(PROP_CASTLE_CAP)) or 0)) or 0;
+    local capLatched = (pPlayer ~= nil) and math.max(0, math.floor(tonumber(pPlayer:GetProperty(PROP_CASTLE_CAP_LATCHED)) or 0)) or 0;
+    local castleCap = math.max(capProp, capLatched);
     local ownedCastles = (pPlayer ~= nil) and math.max(0, math.floor(tonumber(pPlayer:GetProperty(PROP_CASTLE_OWNED)) or 0)) or 0;
     local hasUnlocked = (pPlayer ~= nil and (
         (tonumber(pPlayer:GetProperty(PROP_CASTLE_UNLOCKED)) or 0) > 0

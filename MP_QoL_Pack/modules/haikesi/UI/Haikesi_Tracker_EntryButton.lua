@@ -167,14 +167,6 @@ local function OnClearPendingDiscard()
     m_HasPendingDiscard = false
 end
 
-local function OnLocalPlayerChanged()
-    m_HasPendingSelection = false
-    m_HasPendingDiscard = false
-    if not m_IsLaunchButtonInjected then
-        InjectLaunchButton()
-    end
-end
-
 -- 向 LaunchBar 注入入口按钮。返回 true 表示成功。
 -- ButtonStack 在本 context 初始化时可能尚未就绪，失败时由调用方延迟到 LoadScreenClose 重试。
 local function InjectLaunchButton()
@@ -203,6 +195,14 @@ local function InjectLaunchButton()
     if backingTile then backingTile:SetSizeX(buttonStack:GetSizeX() - 20) end
     LuaEvents.LaunchBar_Resize(buttonStack:GetSizeX())
     return true
+end
+
+local function OnLocalPlayerChanged()
+    m_HasPendingSelection = false
+    m_HasPendingDiscard = false
+    if not m_IsLaunchButtonInjected then
+        InjectLaunchButton()
+    end
 end
 
 local function CleanupLaunchButton()

@@ -101,7 +101,7 @@ local function IsTeleportButtonActive(pUnit)
     if pUnit == nil then return false end
     local unitInfo = GameInfo.Units[pUnit:GetType()]
     if unitInfo == nil then return false end
-    if unitInfo.IgnoreMoves == 1 then return false end
+    if unitInfo.IgnoreMoves == true or unitInfo.IgnoreMoves == 1 then return false end
     if pUnit:GetMovesRemaining() <= 0 then return false end
     if not IsUnitAtCity(pUnit) then return false end
     local plots, _ = GetTeleportTarget(pUnit)

@@ -305,11 +305,11 @@ function OnLocalPlayerChanged()
     Close()
 end
 
-local function OnDiscardConfirmed()
+local function OnDiscardConfirmed(discardedRelicTypes)
     local localPlayerID = Game.GetLocalPlayer()
     local pPlayer = (localPlayerID ~= nil and localPlayerID ~= PlayerTypes.NONE) and Players[localPlayerID] or nil
     local pending = pPlayer and (tonumber(pPlayer:GetProperty('PROP_NW_HAIKESI_PENDING_MIMIC')) or 0) or 0
-    if pending <= 0 then
+    if (discardedRelicTypes ~= nil and discardedRelicTypes['MIMICRUNE']) or pending <= 0 then
         m_PendingChoices = nil
         m_SelectedInst = nil
         if not ContextPtr:IsHidden() then

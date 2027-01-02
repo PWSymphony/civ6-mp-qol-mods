@@ -202,7 +202,7 @@ if BASE_UpdateName ~= nil then
         end
         if self.m_Instance and self.m_Instance.UnitIcon and self.m_Instance.UnitIcon.GetToolTipString then
             local stacks = GetVampireAbsorbedStacks(unit);
-            local charges = (unit.GetBuildCharges ~= nil) and (tonumber(unit:GetBuildCharges()) or 0) or 0;
+            local charges = (unit.GetBuildCharges ~= nil) and math.max(0, math.floor(tonumber(unit:GetBuildCharges()) or 0)) or 0;
             local displayMax = math.max(VAMPIRE_MAX_CHARGES, charges);
             local summary = Locale.Lookup("LOC_MPPACK_VAMP_FLAG_TOOLTIP", stacks, charges, displayMax);
             local currentTT = self.m_Instance.UnitIcon:GetToolTipString() or "";
