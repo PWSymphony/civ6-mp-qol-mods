@@ -26,6 +26,7 @@ MOD_DIR_NAME="MP_QoL_Pack"
 MOD_SOURCE_DIR="${REPO_ROOT}/${MOD_DIR_NAME}"
 MODINFO_PATH="${MOD_SOURCE_DIR}/MP_QoL_Pack.modinfo"
 PUBLISH_ROOT="${REPO_ROOT}/steam_publish"
+WORKSHOP_DESC_PATH="${REPO_ROOT}/WORKSHOP_DESCRIPTION.md"
 DEFAULT_PREVIEW_FILE="${REPO_ROOT}/assets/workshop_preview.jpg"
 STAGING_CONTENT_DIR="${PUBLISH_ROOT}/content"
 VDF_PATH="${PUBLISH_ROOT}/workshop.vdf"
@@ -39,7 +40,7 @@ TITLE=""
 DESCRIPTION=""
 VISIBILITY=""
 STEAMCMD_PATH=""
-SYNC_METADATA=0
+SYNC_METADATA=1
 WITH_PREVIEW=0
 NO_PREVIEW=0
 PACKAGE_ZIP=0
@@ -64,7 +65,8 @@ write_section() {
 }
 
 die() {
-    printf "%s错误: %s%s\n" "${C_RED}" "$1" "${C_RESET}" >&2
+    printf "\n%s=== 发布失败 ===%s\n" "${C_RED}" "${C_RESET}" >&2
+    printf "%s[失败] %s%s\n" "${C_RED}" "$1" "${C_RESET}" >&2
     exit 1
 }
 
@@ -79,9 +81,10 @@ usage() {
   -p, --preview-file <路径>     指定并上传封面图（须为 PNG/JPG/GIF 且 < 1MB）
       --with-preview            使用默认封面图 assets/workshop_preview.jpg 上传（默认不上传图片）
       --no-preview              不上传封面图（默认行为，保留工坊现有封面）
-      --sync-metadata           更新已有条目时，同步用 modinfo 中文标题与简介覆盖工坊文案
+      --sync-metadata           更新已有条目时同步标题与说明（默认已开启，保留参数以兼容）
+      --no-sync-metadata        跳过更新创意工坊标题与说明
       --title <标题>            手动指定创意工坊标题
-      --description <简介>      手动指定创意工坊简介
+      --description <简介>      手动指定创意工坊简介（默认读取 WORKSHOP_DESCRIPTION.md）
       --visibility <0|1|2>      设置可见性（0=公开, 1=仅好友, 2=隐藏）
       --steamcmd <路径>         手动指定 steamcmd 可执行文件路径
       --package-zip             打包离线分发 ZIP 到 steam_publish/
@@ -134,6 +137,8 @@ while [[ $# -gt 0 ]]; do
             STEAMCMD_PATH="$2"; shift 2 ;;
         --sync-metadata)
             SYNC_METADATA=1; shift ;;
+        --no-sync-metadata)
+            SYNC_METADATA=0; shift ;;
         --with-preview)
             WITH_PREVIEW=1; NO_PREVIEW=0; shift ;;
         --no-preview)
@@ -243,10 +248,10 @@ write_section "1. 校验整合包文件与元数据"
 
 [[ -f "${MODINFO_PATH}" ]] || die "未找到 modinfo 文件: ${MODINFO_PATH}"
 
-META_JSON="$(python3 - "${MODINFO_PATH}" "${MOD_SOURCE_DIR}" <<'PY'
+META_JSON="$(python3 - "${MODINFO_PATH}" "${MOD_SOURCE_DIR}" "${WORKSHOP_DESC_PATH}" <<'PY'
 import json, os, re, sys, xml.etree.ElementTree as ET
 
-modinfo_path, mod_dir = sys.argv[1], sys.argv[2]
+modinfo_path, mod_dir, workshop_md_path = sys.argv[1], sys.argv[2], sys.argv[3]
 tree = ET.parse(modinfo_path)
 root = tree.getroot()
 
@@ -271,6 +276,17 @@ for tnode in root.findall("./LocalizedText/Text"):
     elif tid == "LOC_MPPACK_DESCRIPTION":
         loc_desc = val
 
+workshop_desc = ""
+if workshop_md_path and os.path.isfile(workshop_md_path):
+    with open(workshop_md_path, "r", encoding="utf-8") as wf:
+        raw_md = wf.read()
+    m = re.search(r"```bbcode\r?\n(.*?)\r?\n```", raw_md, re.S)
+    if m:
+        workshop_desc = m.group(1).strip()
+
+default_desc = workshop_desc if workshop_desc else loc_desc
+default_desc_source = "WORKSHOP_DESCRIPTION.md" if workshop_desc else "MP_QoL_Pack.modinfo (回退)"
+
 declared = []
 missing = []
 for fnode in root.findall("./Files/File"):
@@ -286,7 +302,8 @@ print(json.dumps({
     "uuid": mod_uuid,
     "version": mod_version,
     "title": loc_title,
-    "desc": loc_desc,
+    "desc": default_desc,
+    "desc_source": default_desc_source,
     "declared_count": len(declared),
     "missing": missing,
 }, ensure_ascii=False))
@@ -297,6 +314,7 @@ MOD_UUID="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["uuid"])'
 MOD_VERSION="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["version"])' "${META_JSON}")"
 LOC_TITLE="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["title"])' "${META_JSON}")"
 LOC_DESC="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["desc"])' "${META_JSON}")"
+DESC_SOURCE="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["desc_source"])' "${META_JSON}")"
 DECLARED_COUNT="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["declared_count"])' "${META_JSON}")"
 MISSING_COUNT="$(python3 -c 'import json,sys; print(len(json.loads(sys.argv[1])["missing"]))' "${META_JSON}")"
 
@@ -348,6 +366,7 @@ fi
 
 if [[ "${SKIP_UPLOAD}" -eq 1 && "${DRY_RUN}" -eq 0 ]]; then
     printf "\n%s已按要求跳过 Steam Workshop 上传（--skip-upload）。%s\n" "${C_YELLOW}" "${C_RESET}"
+    printf "%s[成功] 本地操作已完成。%s\n" "${C_GREEN}" "${C_RESET}"
     exit 0
 fi
 
@@ -461,14 +480,22 @@ else
     echo "发布模式  : 更新已有创意工坊条目 (PublishedFileID = ${EFFECTIVE_PUBLISHED_ID})"
 fi
 if [[ -z "${RESOLVED_PREVIEW}" ]]; then
-    printf "%s封面图    : 未指定（保留创意工坊现有封面，避免 LegacyCloud 报错）%s\n" "${C_GRAY}" "${C_RESET}"
+    printf "%s封面图    : 跳过（默认不上传，保留创意工坊现有封面；如需上传请加 --with-preview 或 -p）%s\n" "${C_GRAY}" "${C_RESET}"
 else
     echo "封面图    : ${RESOLVED_PREVIEW}"
+fi
+if [[ -z "${EFFECTIVE_DESC}" ]]; then
+    printf "%s说明更新  : 跳过（--no-sync-metadata）%s\n" "${C_GRAY}" "${C_RESET}"
+elif [[ -n "${DESCRIPTION}" ]]; then
+    printf "%s说明更新  : 已启用（手动指定 --description，%s 字符）%s\n" "${C_GREEN}" "${#EFFECTIVE_DESC}" "${C_RESET}"
+else
+    printf "%s说明更新  : 已启用（%s，%s 字符）%s\n" "${C_GREEN}" "${DESC_SOURCE}" "${#EFFECTIVE_DESC}" "${C_RESET}"
 fi
 
 if [[ "${DRY_RUN}" -eq 1 ]]; then
     write_section "DryRun 预览（未实际上传）"
     cat "${VDF_PATH}"
+    printf "%s[成功] DryRun 预览完成（未实际上传）。%s\n" "${C_GREEN}" "${C_RESET}"
     exit 0
 fi
 
@@ -496,10 +523,11 @@ EXIT_CODE=$?
 set -e
 
 if [[ "${EXIT_CODE}" -ne 0 ]]; then
-    printf "\n%sSteamCMD 返回非零退出码 (%s)，上传可能失败。常见排查项：%s\n" "${C_RED}" "${EXIT_CODE}" "${C_RESET}"
+    write_section "发布失败"
+    printf "%s[失败] SteamCMD 返回非零退出码 (%s)，发布失败！常见排查项：%s\n" "${C_RED}" "${EXIT_CODE}" "${C_RESET}"
     printf "%s  1. 首次发布或更新需先同意 Steam 创意工坊法律协议：%s\n" "${C_YELLOW}" "${C_RESET}"
     printf "%s     https://steamcommunity.com/sharedfiles/workshoplegalagreement%s\n" "${C_YELLOW}" "${C_RESET}"
-    printf "%s  2. 若报 LegacyCloud / Preview 错误：请加参数 --no-preview 跳过封面上传，再在创意工坊网页端手动上传 assets/workshop_preview.jpg。%s\n" "${C_YELLOW}" "${C_RESET}"
+    printf "%s  2. 若使用了 --with-preview / -p 且报 LegacyCloud / Preview 错误：请去掉封面参数跳过上传，再在创意工坊网页端手动上传 assets/workshop_preview.jpg。%s\n" "${C_YELLOW}" "${C_RESET}"
     printf "%s  3. 若报 Access Denied / Limit Exceeded：请确认当前 Steam 账号拥有《文明 6》且是 PublishedFileID (%s) 的作者。%s\n" "${C_YELLOW}" "${EFFECTIVE_PUBLISHED_ID}" "${C_RESET}"
     printf "%s  4. 若需创建全新条目，请加参数：--published-file-id 0%s\n" "${C_YELLOW}" "${C_RESET}"
     exit "${EXIT_CODE}"
@@ -515,6 +543,7 @@ PY
 )"
 
 write_section "发布完成"
+printf "%s[成功] 发布成功！%s\n" "${C_GREEN}" "${C_RESET}"
 printf "%sPublishedFileID : %s%s\n" "${C_GREEN}" "${FINAL_ID}" "${C_RESET}"
 printf "%s创意工坊页面    : https://steamcommunity.com/sharedfiles/filedetails/?id=%s%s\n" "${C_GREEN}" "${FINAL_ID}" "${C_RESET}"
 if [[ "${IS_NEW_ITEM}" -eq 1 && "${FINAL_ID}" != "0" ]]; then

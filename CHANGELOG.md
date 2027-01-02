@@ -4,6 +4,22 @@
 
 ---
 
+## 2027-01-02 10:48 — 同步更新 Windows 与 macOS Steam 发布脚本（保留窗口反馈、默认更新说明、默认不传图）
+
+- **修改内容**：
+  - `scripts/publish_steam.ps1` 与 `scripts/publish_steam.bat`：
+    - 统一包装 `try/catch/finally` 退出反馈，发布成功打印 `[成功]`、任何异常或 SteamCMD 非零退出均明确打印 `发布失败` 与 `[失败]` 字样及退出码；
+    - 运行结束后默认等待按键（`Read-Host` / `pause`），不再默认自动关闭窗口；从 `.bat` 启动时通过 `PUBLISH_STEAM_FROM_BAT=1` 避免双重暂停，另提供 `-NoPause` 供自动化调用；
+    - 默认不上传封面图，默认开启标题与说明同步（保留 `-SyncMetadata` 兼容，新增 `-NoSyncMetadata` 可跳过）；
+    - 默认读取 `WORKSHOP_DESCRIPTION.md` 的 `bbcode` 代码块作为创意工坊说明（文件缺失时回退至 `modinfo`）。
+  - `scripts/publish_steam.sh`：
+    - 同步改为默认 `SYNC_METADATA=1`（新增 `--no-sync-metadata`）、默认不上传封面图、默认读取 `WORKSHOP_DESCRIPTION.md` 的 `bbcode` 代码块作为说明；
+    - 统一成功/失败反馈格式，所有失败路径明确保留「失败」字样。
+  - `WORKSHOP_DESCRIPTION.md`：更新顶部脚本同步说明。
+- **修改原因**：Windows 发布脚本此前运行结束后自动关窗且失败提示不醒目，同时两个脚本默认均未同步精简后的 `WORKSHOP_DESCRIPTION.md` 说明。
+- **联机影响**：无（仅发布工具脚本与文档更新）。
+- **分支 / 提交**：`main`
+
 ## 2027-01-02 10:42 — 精简 Steam 创意工坊介绍页文案
 
 - **修改内容**：

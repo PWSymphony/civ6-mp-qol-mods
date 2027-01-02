@@ -1,6 +1,7 @@
 @echo off
 setlocal
 chcp 65001 >nul
+set "PUBLISH_STEAM_FROM_BAT=1"
 
 echo ============================================================
 echo   Civ 6 MP_QoL_Pack - Windows Steam Workshop Publisher
@@ -12,10 +13,10 @@ set "EXIT_CODE=%ERRORLEVEL%"
 
 echo.
 if not "%EXIT_CODE%"=="0" (
-    echo [ERROR] Script exited with code %EXIT_CODE%.
+    echo [失败] 发布失败！脚本退出码: %EXIT_CODE%
 ) else (
-    echo [DONE] Finished successfully.
+    echo [成功] 执行完成！
 )
-
-if "%~1"=="" pause
+echo.
+pause
 exit /b %EXIT_CODE%

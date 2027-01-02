@@ -34,12 +34,14 @@ param(
     [string]$Visibility = "",
     [string]$SteamCmdPath = "",
     [switch]$SyncMetadata,
+    [switch]$NoSyncMetadata,
     [switch]$WithPreview,
     [switch]$NoPreview,
     [switch]$PackageZip,
     [switch]$InstallLocal,
     [switch]$SkipUpload,
-    [switch]$DryRun
+    [switch]$DryRun,
+    [switch]$NoPause
 )
 
 Set-StrictMode -Version Latest
@@ -58,6 +60,7 @@ $ModDirName = "MP_QoL_Pack"
 $ModSourceDir = Join-Path $RepoRoot $ModDirName
 $ModInfoPath = Join-Path $ModSourceDir "MP_QoL_Pack.modinfo"
 $PublishRoot = Join-Path $RepoRoot "steam_publish"
+$WorkshopDescPath = Join-Path $RepoRoot "WORKSHOP_DESCRIPTION.md"
 $DefaultPreviewFile = Join-Path $RepoRoot "assets\workshop_preview.jpg"
 $StagingContentDir = Join-Path $PublishRoot "content"
 $VdfPath = Join-Path $PublishRoot "workshop.vdf"
@@ -77,6 +80,32 @@ function Convert-CivTextToPlain([string]$Text) {
     $plain = $plain -replace '\[ENDCOLOR\]', ''
     $plain = $plain -replace '\[NEWLINE\]', "`n"
     return $plain.Trim()
+}
+
+function Get-WorkshopDescription([string]$MarkdownPath) {
+    if (-not (Test-Path -LiteralPath $MarkdownPath)) {
+        return ""
+    }
+    $raw = [System.IO.File]::ReadAllText($MarkdownPath, [System.Text.Encoding]::UTF8)
+    $match = [regex]::Match($raw, '(?s)```bbcode\r?\n(.*?)\r?\n```')
+    if ($match.Success) {
+        return $match.Groups[1].Value.Trim()
+    }
+    return ""
+}
+
+function Wait-BeforeExit {
+    if ($NoPause -or $env:PUBLISH_STEAM_FROM_BAT -eq "1") {
+        return
+    }
+    try {
+        if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
+            Write-Host ""
+            Read-Host "按回车键关闭窗口" | Out-Null
+        }
+    } catch {
+        # Ignore Read-Host errors in non-interactive hosts
+    }
 }
 
 function Escape-VdfValue([string]$Value) {
@@ -185,6 +214,7 @@ function Resolve-SteamCmd([string]$CustomPath, [string]$PublishDir) {
     return $downloadedExe
 }
 
+function Invoke-Publish {
 # 1. Validate mod folder and parse MP_QoL_Pack.modinfo
 Write-Section "1. 校验整合包文件与元数据"
 
@@ -210,6 +240,10 @@ foreach ($textNode in $modXml.Mod.LocalizedText.Text) {
         $locDesc = Convert-CivTextToPlain ([string]$textNode.zh_Hans_CN)
     }
 }
+
+$workshopDesc = Get-WorkshopDescription -MarkdownPath $WorkshopDescPath
+$defaultDesc = if (-not [string]::IsNullOrWhiteSpace($workshopDesc)) { $workshopDesc } else { $locDesc }
+$defaultDescSource = if (-not [string]::IsNullOrWhiteSpace($workshopDesc)) { "WORKSHOP_DESCRIPTION.md" } else { "MP_QoL_Pack.modinfo (回退)" }
 
 $declaredFiles = @()
 if ($null -ne $modXml.Mod.Files -and $null -ne $modXml.Mod.Files.File) {
@@ -282,7 +316,8 @@ if ($InstallLocal) {
 if ($SkipUpload -and -not $DryRun) {
     Write-Host ""
     Write-Host "已按要求跳过 Steam Workshop 上传（-SkipUpload）。" -ForegroundColor Yellow
-    exit 0
+    Write-Host "[成功] 本地操作已完成。" -ForegroundColor Green
+    return 0
 }
 
 # 3. Validate optional PreviewFile and build workshop.vdf
@@ -343,9 +378,11 @@ if (-not [string]::IsNullOrWhiteSpace($effectiveVisibility)) {
     $vdfLines.Add("`t`"visibility`"`t`t`"$(Escape-VdfValue $effectiveVisibility)`"")
 }
 
+$shouldSyncMetadata = ($isNewItem -or (-not $NoSyncMetadata) -or $SyncMetadata)
+
 $effectiveTitle = if (-not [string]::IsNullOrWhiteSpace($Title)) {
     $Title
-} elseif ($isNewItem -or $SyncMetadata) {
+} elseif ($shouldSyncMetadata) {
     $locTitle
 } else {
     ""
@@ -353,8 +390,8 @@ $effectiveTitle = if (-not [string]::IsNullOrWhiteSpace($Title)) {
 
 $effectiveDesc = if (-not [string]::IsNullOrWhiteSpace($Description)) {
     $Description
-} elseif ($isNewItem -or $SyncMetadata) {
-    $locDesc
+} elseif ($shouldSyncMetadata) {
+    $defaultDesc
 } else {
     ""
 }
@@ -384,11 +421,19 @@ if ([string]::IsNullOrWhiteSpace($resolvedPreview)) {
 } else {
     Write-Host "封面图    : $resolvedPreview"
 }
+if ([string]::IsNullOrWhiteSpace($effectiveDesc)) {
+    Write-Host "说明更新  : 跳过（-NoSyncMetadata）" -ForegroundColor DarkGray
+} elseif (-not [string]::IsNullOrWhiteSpace($Description)) {
+    Write-Host "说明更新  : 已启用（手动指定 -Description，$($effectiveDesc.Length) 字符）" -ForegroundColor Green
+} else {
+    Write-Host "说明更新  : 已启用（$defaultDescSource，$($effectiveDesc.Length) 字符）" -ForegroundColor Green
+}
 
 if ($DryRun) {
     Write-Section "DryRun 预览（未实际上传）"
     Write-Host $vdfContent
-    exit 0
+    Write-Host "[成功] DryRun 预览完成（未实际上传）。" -ForegroundColor Green
+    return 0
 }
 
 # 4. Run SteamCMD
@@ -413,14 +458,14 @@ Write-Host ""
 $exitCode = $LASTEXITCODE
 
 if ($exitCode -ne 0) {
-    Write-Host ""
-    Write-Host "SteamCMD 返回非零退出码 ($exitCode)，上传可能失败。常见排查项：" -ForegroundColor Red
+    Write-Section "发布失败"
+    Write-Host "[失败] SteamCMD 返回非零退出码 ($exitCode)，发布失败！常见排查项：" -ForegroundColor Red
     Write-Host "  1. 首次发布或更新需先同意 Steam 创意工坊法律协议：" -ForegroundColor Yellow
     Write-Host "     https://steamcommunity.com/sharedfiles/workshoplegalagreement" -ForegroundColor Yellow
     Write-Host "  2. 若使用了 -WithPreview / -PreviewFile 且报 LegacyCloud / Preview 错误：请去掉封面参数跳过上传，再在创意工坊网页端手动上传 assets\workshop_preview.jpg。" -ForegroundColor Yellow
     Write-Host "  3. 若报 Access Denied / Limit Exceeded：请确认当前 Steam 账号拥有《文明 6》且是 PublishedFileID ($effectivePublishedId) 的作者。" -ForegroundColor Yellow
     Write-Host "  4. 若需创建全新条目，请加参数：-PublishedFileId 0" -ForegroundColor Yellow
-    exit $exitCode
+    return $exitCode
 }
 
 # Read back publishedfileid in case a new item was created
@@ -431,8 +476,23 @@ if ($updatedVdf -match '"publishedfileid"\s+"(\d+)"') {
 }
 
 Write-Section "发布完成"
+Write-Host "[成功] 发布成功！" -ForegroundColor Green
 Write-Host "PublishedFileID : $finalId" -ForegroundColor Green
 Write-Host "创意工坊页面    : https://steamcommunity.com/sharedfiles/filedetails/?id=$finalId" -ForegroundColor Green
 if ($isNewItem -and $finalId -ne "0") {
     Write-Host "提示：这是新创建的条目，请记下 PublishedFileID ($finalId) 并在 scripts\publish_steam.ps1 中更新默认值。" -ForegroundColor Yellow
 }
+return 0
+}
+
+$finalExitCode = 1
+try {
+    $finalExitCode = Invoke-Publish
+} catch {
+    Write-Section "发布失败"
+    Write-Host "[失败] $($_.Exception.Message)" -ForegroundColor Red
+    $finalExitCode = 1
+} finally {
+    Wait-BeforeExit
+}
+exit $finalExitCode

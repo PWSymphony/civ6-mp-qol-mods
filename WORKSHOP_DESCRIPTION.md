@@ -1,7 +1,7 @@
 # Steam 创意工坊介绍页文案（BBCode）
 
 > 本文件提供可直接复制到 Steam 创意工坊网页端「编辑标题与描述」的 BBCode 富文本介绍页文案（`PublishedFileID = 3863402268`）。
-> 若使用发布脚本 `./scripts/publish_steam.sh --sync-metadata`（或 Windows 版 `.\scripts\publish_steam.ps1 -SyncMetadata`）自动同步简介，脚本会自动读取 `MP_QoL_Pack/MP_QoL_Pack.modinfo` 中的 `LOC_MPPACK_DESCRIPTION`（已同步更新）。
+> 若使用发布脚本 `./scripts/publish_steam.sh` 或 Windows 版 `.\scripts\publish_steam.ps1` / `.\scripts\publish_steam.bat`，脚本默认不上传封面图，并会自动读取本文件中的 `bbcode` 代码块更新 Steam 创意工坊说明（如需跳过可用 `--no-sync-metadata` / `-NoSyncMetadata`）。
 
 ---
 
