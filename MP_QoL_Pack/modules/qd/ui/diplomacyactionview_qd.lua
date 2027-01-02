@@ -47,8 +47,18 @@ function OnDealPopupClosed()
     m_QDPopupShowing = false;
 end
 
+function OnLocalPlayerTurnEnd()
+    m_QDPopupShowing = false;
+end
+
+function OnLocalPlayerChanged()
+    m_QDPopupShowing = false;
+end
+
 function OnShutdown()
     Events.DiplomacyStatement.Remove(OnDiplomacyStatement);
+    Events.LocalPlayerTurnEnd.Remove(OnLocalPlayerTurnEnd);
+    Events.LocalPlayerChanged.Remove(OnLocalPlayerChanged);
     LuaEvents.QDDealPopup_Closed.Remove(OnDealPopupClosed);
     LuaEvents.QDDealPopup_Opened.Remove(OnDealPopupOpened);
     if QD_BASE_OnShutdown then
@@ -59,8 +69,12 @@ end
 function LateInitialize()
 	QD_BASE_LateInitialize();
 
+    ContextPtr:SetShutdown(OnShutdown);
+
     Events.DiplomacyStatement.Remove(QD_BASE_OnDiplomacyStatement);
     Events.DiplomacyStatement.Add(OnDiplomacyStatement);
+    Events.LocalPlayerTurnEnd.Add(OnLocalPlayerTurnEnd);
+    Events.LocalPlayerChanged.Add(OnLocalPlayerChanged);
     
     LuaEvents.QDDealPopup_Closed.Add(OnDealPopupClosed);
     LuaEvents.QDDealPopup_Opened.Add(OnDealPopupOpened);

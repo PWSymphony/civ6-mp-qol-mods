@@ -569,7 +569,9 @@ function OnShutdown()
     Events.DistrictAddedToMap.Remove(OnDistrictChanged)
     Events.DistrictRemovedFromMap.Remove(OnDistrictChanged)
     Events.BuildingAddedToMap.Remove(OnBuildingAdded)
-    Events.BuildingRemovedFromMap.Remove(OnBuildingRemoved)
+    if Events.BuildingRemovedFromMap ~= nil then
+        Events.BuildingRemovedFromMap.Remove(OnBuildingRemoved)
+    end
     Events.InfluenceGiven.Remove(OnInfluenceGiven)
     Events.LocalPlayerTurnBegin.Remove(OnLocalPlayerTurnBegin)
     Events.LocalPlayerChanged.Remove(OnLocalPlayerChanged)
@@ -579,7 +581,8 @@ function OnShutdown()
     if parent and Controls.RangeHexContainer then
         parent:DestroyChild(Controls.RangeHexContainer)
     end
-    local optsStack = ContextPtr:LookUpControl("/InGame/MinimapPanel/MiniMap/MinimapContainer/MinimapImage/OptionsStack")
+    local optsStack = ContextPtr:LookUpControl("/InGame/MinimapPanel/OptionsStack")
+        or ContextPtr:LookUpControl("/InGame/MinimapPanel/MiniMap/MinimapContainer/MinimapImage/OptionsStack")
     if optsStack and Controls.RangeDisplayButton then
         optsStack:DestroyChild(Controls.RangeDisplayButton)
     end
@@ -595,9 +598,6 @@ function Initialize()
     RangeCommon_EnsureReplacesMap()
     BuildUniqueDistrictMaps()
 
-    ContextPtr:SetInitHandler(OnInit)
-    ContextPtr:SetShutdown(OnShutdown)
-
     local parent = ContextPtr:LookUpControl("/InGame/WorldViewControls")
     if parent then
         Controls.RangeHexContainer:ChangeParent(parent)
@@ -606,7 +606,8 @@ function Initialize()
     m_RangeHexIM = InstanceManager:new("RangeHexInstance", "Anchor", Controls.RangeHexContainer)
     m_CheckBoxIM = InstanceManager:new("RangeCheckBoxInstance", "ToggleButton", Controls.RangeOptionStack)
 
-    local optsStack = ContextPtr:LookUpControl("/InGame/MinimapPanel/MiniMap/MinimapContainer/MinimapImage/OptionsStack")
+    local optsStack = ContextPtr:LookUpControl("/InGame/MinimapPanel/OptionsStack")
+        or ContextPtr:LookUpControl("/InGame/MinimapPanel/MiniMap/MinimapContainer/MinimapImage/OptionsStack")
     if optsStack then
         Controls.RangeDisplayButton:ChangeParent(optsStack)
         ApplySlotOffsetY()
@@ -635,7 +636,9 @@ function Initialize()
     Events.DistrictAddedToMap.Add(OnDistrictChanged)
     Events.DistrictRemovedFromMap.Add(OnDistrictChanged)
     Events.BuildingAddedToMap.Add(OnBuildingAdded)
-    Events.BuildingRemovedFromMap.Add(OnBuildingRemoved)
+    if Events.BuildingRemovedFromMap ~= nil then
+        Events.BuildingRemovedFromMap.Add(OnBuildingRemoved)
+    end
     Events.InfluenceGiven.Add(OnInfluenceGiven)
     Events.LocalPlayerTurnBegin.Add(OnLocalPlayerTurnBegin)
     Events.LocalPlayerChanged.Add(OnLocalPlayerChanged)
@@ -647,4 +650,6 @@ function Initialize()
     COLOR_RANGE_BONUS = UI.GetColorValue("COLOR_CHARMING_APPEAL")
 end
 
+ContextPtr:SetInitHandler(OnInit)
+ContextPtr:SetShutdown(OnShutdown)
 Events.LoadGameViewStateDone.Add(Initialize)

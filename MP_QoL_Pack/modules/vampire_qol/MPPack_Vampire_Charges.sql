@@ -5,15 +5,19 @@
 --   1) Registers a unit-scoped DynamicModifier (COLLECTION_OWNER +
 --      EFFECT_ADJUST_UNIT_BUILD_CHARGES) so grants affect ONLY the target
 --      Vampire and can NEVER leak across units or onto newly spawned Vampires.
---   2) Defines 32 indexed one-shot permanent UnitAbilities
---      (ABILITY_MPPACK_VAMP_CHARGE_01 .. _32), each backed by its own unique
+--   2) Defines 96 indexed one-shot permanent UnitAbilities
+--      (ABILITY_MPPACK_VAMP_CHARGE_01 .. _96), each backed by its own unique
 --      ModifierId (RunOnce=1, Permanent=1, Amount=1), eliminating both
 --      duplicate-ModifierId deduplication and cross-unit accumulation bugs.
---   3) Dynamically attaches MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED_PROP to
---      whichever GovernorPromotion unlocks IMPROVEMENT_VAMPIRE_CASTLE (Sanguine
---      Pact Tier 2 Ritual), preventing Tier 1 Ancient-Era kills from granting
---      charges before Vampire Castles are unlocked.
---   4) Fully foreign-key safe when Secret Societies / Ethiopia DLC is disabled.
+--   3) Defines a reversible non-permanent UnitAbility
+--      (ABILITY_MPPACK_VAMP_CASTLE_CAP_LOCK, Amount=-100) so once a player
+--      reaches their Sanguine Pact Vampire Castle cap (2/3/4), Vampires are
+--      hard-locked to 0 build charges and cannot exceed the vanilla castle
+--      limit; removing a castle or unlocking a higher tier restores charges.
+--   4) Dynamically tracks Sanguine Pact Vampire Castle unlock and exact tier
+--      castle cap via Player Properties (PROP_MPPACK_VAMP_CASTLE_UNLOCKED &
+--      PROP_MPPACK_VAMP_CASTLE_CAP).
+--   5) Fully foreign-key safe when Secret Societies / Ethiopia DLC is disabled.
 -- ===========================================================================
 
 INSERT OR IGNORE INTO Types (Type, Kind) VALUES
@@ -71,7 +75,32 @@ FROM MPPack_VampChargeSlots;
 
 DROP TABLE IF EXISTS MPPack_VampChargeSlots;
 
--- Track Sanguine Pact Tier 2 (Vampire Castle unlock) via Player Property
+-- Reversible non-permanent UnitAbility to hard-enforce the vanilla Vampire Castle cap (2/3/4)
+INSERT OR IGNORE INTO Types (Type, Kind)
+SELECT 'ABILITY_MPPACK_VAMP_CASTLE_CAP_LOCK', 'KIND_ABILITY'
+WHERE EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
+
+INSERT OR IGNORE INTO TypeTags (Type, Tag)
+SELECT 'ABILITY_MPPACK_VAMP_CASTLE_CAP_LOCK', 'CLASS_MPPACK_VAMPIRE_CHARGE'
+WHERE EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
+
+INSERT OR IGNORE INTO UnitAbilities (UnitAbilityType, Name, Description, Inactive, ShowFloatTextWhenEarned)
+SELECT 'ABILITY_MPPACK_VAMP_CASTLE_CAP_LOCK', NULL, NULL, 1, 0
+WHERE EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
+
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType, RunOnce, Permanent)
+SELECT 'MODIFIER_MPPACK_VAMP_CASTLE_CAP_LOCK', 'MODIFIER_MPPACK_SINGLE_UNIT_ADJUST_BUILD_CHARGES', 0, 0
+WHERE EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
+
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+SELECT 'MODIFIER_MPPACK_VAMP_CASTLE_CAP_LOCK', 'Amount', '-100'
+WHERE EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
+
+INSERT OR IGNORE INTO UnitAbilityModifiers (UnitAbilityType, ModifierId)
+SELECT 'ABILITY_MPPACK_VAMP_CASTLE_CAP_LOCK', 'MODIFIER_MPPACK_VAMP_CASTLE_CAP_LOCK'
+WHERE EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
+
+-- Track Sanguine Pact Tier 2+ (Vampire Castle unlock & exact tier cap) via Player Properties
 INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType)
 SELECT 'MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED_PROP', 'MODIFIER_PLAYER_ADJUST_PROPERTY'
 WHERE EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
@@ -84,6 +113,45 @@ INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
 SELECT 'MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED_PROP', 'Amount', '1'
 WHERE EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
 
+-- Dynamically collect every GovernorPromotion that grants positive build charges to UNIT_VAMPIRE
+CREATE TEMP TABLE MPPack_VampBuildPromos AS
+SELECT
+    gpm.GovernorPromotionType,
+    SUM(CAST(maAmt.Value AS INTEGER)) AS CapDelta
+FROM GovernorPromotionModifiers gpm
+INNER JOIN Modifiers m ON m.ModifierId = gpm.ModifierId
+INNER JOIN ModifierArguments maUnit ON maUnit.ModifierId = m.ModifierId AND maUnit.Name = 'UnitType' AND maUnit.Value = 'UNIT_VAMPIRE'
+INNER JOIN ModifierArguments maAmt ON maAmt.ModifierId = m.ModifierId AND maAmt.Name = 'Amount'
+WHERE m.ModifierType = 'MODIFIER_PLAYER_UNITS_ADJUST_BUILDER_CHARGES'
+  AND CAST(maAmt.Value AS INTEGER) > 0
+  AND EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE')
+GROUP BY gpm.GovernorPromotionType;
+
+-- Attach unlock property to all promotions granting Vampire build charges
+INSERT OR IGNORE INTO GovernorPromotionModifiers (GovernorPromotionType, ModifierId)
+SELECT DISTINCT GovernorPromotionType, 'MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED_PROP'
+FROM MPPack_VampBuildPromos;
+
+-- Attach per-promotion unique ModifierId incrementing PROP_MPPACK_VAMP_CASTLE_CAP by exact CapDelta
+INSERT OR IGNORE INTO Modifiers (ModifierId, ModifierType)
+SELECT 'MODIFIER_MPPACK_VAMP_CAP_' || GovernorPromotionType, 'MODIFIER_PLAYER_ADJUST_PROPERTY'
+FROM MPPack_VampBuildPromos;
+
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+SELECT 'MODIFIER_MPPACK_VAMP_CAP_' || GovernorPromotionType, 'Key', 'PROP_MPPACK_VAMP_CASTLE_CAP'
+FROM MPPack_VampBuildPromos;
+
+INSERT OR IGNORE INTO ModifierArguments (ModifierId, Name, Value)
+SELECT 'MODIFIER_MPPACK_VAMP_CAP_' || GovernorPromotionType, 'Amount', CAST(CapDelta AS TEXT)
+FROM MPPack_VampBuildPromos;
+
+INSERT OR IGNORE INTO GovernorPromotionModifiers (GovernorPromotionType, ModifierId)
+SELECT GovernorPromotionType, 'MODIFIER_MPPACK_VAMP_CAP_' || GovernorPromotionType
+FROM MPPack_VampBuildPromos;
+
+DROP TABLE IF EXISTS MPPack_VampBuildPromos;
+
+-- Also cover any modded promotion directly or 1-hop referencing IMPROVEMENT_VAMPIRE_CASTLE
 INSERT OR IGNORE INTO GovernorPromotionModifiers (GovernorPromotionType, ModifierId)
 SELECT DISTINCT gpm.GovernorPromotionType, 'MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED_PROP'
 FROM GovernorPromotionModifiers gpm
@@ -91,7 +159,6 @@ INNER JOIN ModifierArguments ma ON ma.ModifierId = gpm.ModifierId
 WHERE ma.Value = 'IMPROVEMENT_VAMPIRE_CASTLE'
   AND EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
 
--- Also cover 1-hop nested attachment modifiers unlocking IMPROVEMENT_VAMPIRE_CASTLE
 INSERT OR IGNORE INTO GovernorPromotionModifiers (GovernorPromotionType, ModifierId)
 SELECT DISTINCT gpm.GovernorPromotionType, 'MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED_PROP'
 FROM GovernorPromotionModifiers gpm
@@ -100,7 +167,7 @@ INNER JOIN ModifierArguments m2 ON m2.ModifierId = m1.Value
 WHERE m2.Value = 'IMPROVEMENT_VAMPIRE_CASTLE'
   AND EXISTS (SELECT 1 FROM Units WHERE UnitType = 'UNIT_VAMPIRE');
 
--- Explicit fallback for official Sanguine Pact Tier 2 promotion
+-- Explicit fallbacks for official Sanguine Pact Tier 2/3/4 promotions (in case modified by other mods)
 INSERT OR IGNORE INTO GovernorPromotionModifiers (GovernorPromotionType, ModifierId)
 SELECT 'GOVERNOR_PROMOTION_SANGUINE_PACT_2', 'MODIFIER_MPPACK_VAMP_CASTLE_UNLOCKED_PROP'
 WHERE EXISTS (SELECT 1 FROM GovernorPromotions WHERE GovernorPromotionType = 'GOVERNOR_PROMOTION_SANGUINE_PACT_2')

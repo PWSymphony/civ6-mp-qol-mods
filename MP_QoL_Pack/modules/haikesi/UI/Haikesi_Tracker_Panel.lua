@@ -501,11 +501,17 @@ local function Initialize()
     -- tab 高亮与内容由 OnShow 在 context 显示时统一设置，此处不再预先 SelectTab
 
     LuaEvents.Haikesi_ToggleTracker.Add(OnToggle)
+    Events.LocalPlayerChanged.Add(Close)
     print("[Haikesi Tracker] 面板初始化完成")
 end
 
 local function OnShutdown()
     LuaEvents.Haikesi_ToggleTracker.Remove(OnToggle)
+    Events.LocalPlayerChanged.Remove(Close)
+    m_tabButtonIM:ResetInstances()
+    m_PlayerRowIM:ResetInstances()
+    m_EncyclopediaIM:ResetInstances()
+    g_EncyclopediaLoaded = false
     if UIManager:IsInPopupQueue(ContextPtr) then
         UIManager:DequeuePopup(ContextPtr)
     end

@@ -380,38 +380,36 @@ if GetUnitActionsTable ~= nil and AddActionToTable ~= nil and View ~= nil and Un
 
     -- =======================================================================
     -- Lifecycle Cleanup (MP Red Line #6)
-    -- Only hook ContextPtr:SetShutdown and Events.LocalPlayerChanged when
-    -- BASE_OnShutdown is a visible global so we never clobber a local
-    -- shutdown handler registered by a base/DLC script. When BASE_OnShutdown
-    -- is nil, no extra event listeners are added and Game.GetLocalPlayer()
-    -- + s_viewGen guard all hover callbacks safely.
+    -- Vanilla UnitPanel / UnitPanel_Expansion1 / UnitPanel_Expansion2 do not
+    -- define a global OnShutdown, so register lifecycle hooks unconditionally
+    -- and chain BASE_OnShutdown only if another upstream script provided one.
     -- =======================================================================
-    if BASE_OnShutdown ~= nil then
-        local function OnMPPackLocalPlayerChanged()
-            s_viewGen = s_viewGen + 1;
-            s_inGetUnitActions = false;
-            s_currentUnit = nil;
-            s_lastLazyActionHash = nil;
-            s_lastLazyParams = nil;
-            s_lastLazyRawDisabled = false;
+    local function OnMPPackLocalPlayerChanged()
+        s_viewGen = s_viewGen + 1;
+        s_inGetUnitActions = false;
+        s_currentUnit = nil;
+        s_lastLazyActionHash = nil;
+        s_lastLazyParams = nil;
+        s_lastLazyRawDisabled = false;
+    end
+
+    Events.LocalPlayerChanged.Add(OnMPPackLocalPlayerChanged);
+    LuaEvents.MPPack_AutoRailroad_Ready.Add(RegisterAutoRailroadHook);
+
+    function OnShutdown()
+        Events.LocalPlayerChanged.Remove(OnMPPackLocalPlayerChanged);
+        LuaEvents.MPPack_AutoRailroad_Ready.Remove(RegisterAutoRailroadHook);
+        if ExposedMembers ~= nil
+            and ExposedMembers.MPPack_AutoRailroad ~= nil
+            and ExposedMembers.MPPack_AutoRailroad.UnregisterUnitPanelHook ~= nil
+        then
+            ExposedMembers.MPPack_AutoRailroad.UnregisterUnitPanelHook();
         end
-
-        Events.LocalPlayerChanged.Add(OnMPPackLocalPlayerChanged);
-        LuaEvents.MPPack_AutoRailroad_Ready.Add(RegisterAutoRailroadHook);
-
-        function OnShutdown()
-            Events.LocalPlayerChanged.Remove(OnMPPackLocalPlayerChanged);
-            LuaEvents.MPPack_AutoRailroad_Ready.Remove(RegisterAutoRailroadHook);
-            if ExposedMembers ~= nil
-                and ExposedMembers.MPPack_AutoRailroad ~= nil
-                and ExposedMembers.MPPack_AutoRailroad.UnregisterUnitPanelHook ~= nil
-            then
-                ExposedMembers.MPPack_AutoRailroad.UnregisterUnitPanelHook();
-            end
-            OnMPPackLocalPlayerChanged();
-            UnitManager = RealUnitManager;
+        OnMPPackLocalPlayerChanged();
+        UnitManager = RealUnitManager;
+        if BASE_OnShutdown ~= nil then
             BASE_OnShutdown();
         end
-        ContextPtr:SetShutdown(OnShutdown);
     end
+    ContextPtr:SetShutdown(OnShutdown);
 end

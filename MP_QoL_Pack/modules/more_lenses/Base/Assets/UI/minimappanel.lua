@@ -1373,6 +1373,14 @@ function OnShutdown()
     LuaEvents.MinimapPanel_AddLensEntry.Remove( AddLensEntry );
     LuaEvents.MPPack_CloseMinimapFlyouts.Remove( OnMPPackCloseMinimapFlyouts );
 
+    if g_ModLenses ~= nil then
+        for _, modLens in pairs(g_ModLenses) do
+            if modLens ~= nil and modLens.Shutdown ~= nil then
+                modLens.Shutdown();
+            end
+        end
+    end
+
     m_LensButtonIM:ResetInstances();
     m_MapOptionIM:ResetInstances();
 end

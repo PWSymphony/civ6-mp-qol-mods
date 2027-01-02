@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Haikesi_Ability_Panel - 仿生模仿(MIMICRUNE) 能力选择弹窗 -->
 <!-- 外层用图鉴同款 Modal 结构（ModalScreenWide Style），Instance 复用炎 mod TraitInstance -->
-<Context Name="HaikesiAbilityPanel">
+<Context Name="HaikesiAbilityPanel" Hidden="1">
     <Container Style="FullScreenVignetteConsumer"/>
 
     <Container ID="PopupContainer" Anchor="C,C" Size="768,768">

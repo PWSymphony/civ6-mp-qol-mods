@@ -25,10 +25,12 @@ local BASE_Unsubscribe      = Unsubscribe;
 local BASE_UpdatePromotions = UnitFlag.UpdatePromotions;
 local BASE_UpdateName       = UnitFlag.UpdateName;
 
-local VAMPIRE_UNIT_INFO     = GameInfo and GameInfo.Units and GameInfo.Units["UNIT_VAMPIRE"] or nil;
-local VAMPIRE_UNIT_INDEX    = VAMPIRE_UNIT_INFO and VAMPIRE_UNIT_INFO.Index or nil;
-local VAMPIRE_STRENGTH_PROP = "COMBAT_STRENGTH_FOR_VAMPIRISM";
-local VAMPIRE_MAX_CHARGES   = 3;
+local VAMPIRE_UNIT_INFO          = GameInfo and GameInfo.Units and GameInfo.Units["UNIT_VAMPIRE"] or nil;
+local VAMPIRE_UNIT_INDEX         = VAMPIRE_UNIT_INFO and VAMPIRE_UNIT_INFO.Index or nil;
+local VAMPIRE_STRENGTH_PROP      = "COMBAT_STRENGTH_FOR_VAMPIRISM";
+local VAMPIRE_BARB_STRENGTH_PROP = "COMBAT_STRENGTH_FOR_VAMPIRISM_BARB";
+local VAMPIRE_BARB_STRENGTH_CAP  = 10;
+local VAMPIRE_MAX_CHARGES        = 3;
 
 -- Lightweight registry of active Vampires: m_TrackedVampires[playerID][unitID] = true
 local m_TrackedVampires     = {};
@@ -79,8 +81,9 @@ local function GetVampireAbsorbedStacks(unit)
     if unit == nil or unit.GetProperty == nil then
         return 0;
     end
-    local val = unit:GetProperty(VAMPIRE_STRENGTH_PROP);
-    return math.max(0, math.floor(tonumber(val) or 0));
+    local nonBarb = math.max(0, math.floor(tonumber(unit:GetProperty(VAMPIRE_STRENGTH_PROP)) or 0));
+    local barb = math.min(VAMPIRE_BARB_STRENGTH_CAP, math.max(0, math.floor(tonumber(unit:GetProperty(VAMPIRE_BARB_STRENGTH_PROP)) or 0)));
+    return nonBarb + barb;
 end
 
 local function RefreshTrackedVampireFlags()
@@ -197,17 +200,17 @@ if BASE_UpdateName ~= nil then
         if unit == nil or unit:GetUnitType() ~= VAMPIRE_UNIT_INDEX then
             return;
         end
-        if self.m_Instance and self.m_Instance.FlagButton and self.m_Instance.FlagButton.GetToolTipString then
+        if self.m_Instance and self.m_Instance.UnitIcon and self.m_Instance.UnitIcon.GetToolTipString then
             local stacks = GetVampireAbsorbedStacks(unit);
-            local charges = (unit.GetBuildCharges ~= nil) and (tonumber(unit:GetBuildCharges()) or 0) or 0;
+            local charges = (unit.GetBuildCharges ~= nil) and math.max(0, math.floor(tonumber(unit:GetBuildCharges()) or 0)) or 0;
             local displayMax = math.max(VAMPIRE_MAX_CHARGES, charges);
             local summary = Locale.Lookup("LOC_MPPACK_VAMP_FLAG_TOOLTIP", stacks, charges, displayMax);
-            local currentTT = self.m_Instance.FlagButton:GetToolTipString() or "";
+            local currentTT = self.m_Instance.UnitIcon:GetToolTipString() or "";
             if summary ~= "" and string.find(currentTT, summary, 1, true) == nil then
                 if currentTT ~= "" then
-                    self.m_Instance.FlagButton:SetToolTipString(currentTT .. "[NEWLINE]" .. summary);
+                    self.m_Instance.UnitIcon:SetToolTipString(currentTT .. "[NEWLINE]" .. summary);
                 else
-                    self.m_Instance.FlagButton:SetToolTipString(summary);
+                    self.m_Instance.UnitIcon:SetToolTipString(summary);
                 end
             end
         end

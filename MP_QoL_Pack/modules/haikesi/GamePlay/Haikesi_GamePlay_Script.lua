@@ -680,10 +680,10 @@ local function GrantDistrictTriggerReward(playerID, districtTypeStr, plotX, plot
     if districtTypeStr == 'DISTRICT_COTHON' and HasActiveRelic(pPlayer, 'DUALWIELDRUNE') then
         local markKey = 'PROP_NW_HK_COTH_' .. tostring(playerID)
         if (pPlot:GetProperty(markKey) or 0) == 0 then
-            pPlot:SetProperty(markKey, 1)
             local pInf = pPlayer:GetInfluence()
-            if pInf ~= nil and pInf.GiveFreeTokenToPlayer ~= nil then
-                pInf:GiveFreeTokenToPlayer()
+            if pInf ~= nil and pInf.ChangeTokensToGive ~= nil then
+                pPlot:SetProperty(markKey, 1)
+                pInf:ChangeTokensToGive(1)
             end
         end
     elseif districtTypeStr == 'DISTRICT_ROYAL_NAVY_DOCKYARD' and HasActiveRelic(pPlayer, 'DRAWYOURSWORDRUNE') then
@@ -691,7 +691,7 @@ local function GrantDistrictTriggerReward(playerID, districtTypeStr, plotX, plot
         if (pPlot:GetProperty(markKey) or 0) == 0 then
             pPlot:SetProperty(markKey, 1)
             local unitType = FindStrongestUnlockedUnitForClass(pPlayer, 'PROMOTION_CLASS_NAVAL_RANGED') or 'UNIT_QUADRIREME'
-            local pNewUnit = UnitManager.InitUnitValidAdjacentHex(playerID, unitType, plotX, plotY, 1)
+            local pNewUnit = UnitManager.InitUnitValidAdjacentHex(playerID, unitType, plotX, plotY, 2)
             if pNewUnit ~= nil and pNewUnit.GetAbility ~= nil and GameInfo.UnitAbilities['ABILITY_NW_HK_DOCKYARD_SEA_MOVE'] ~= nil then
                 local pAb = pNewUnit:GetAbility()
                 if pAb ~= nil then
@@ -865,20 +865,27 @@ local function OnCityAddedToMap(playerID, cityID, cityX, cityY)
 
     -- Sync capital plot gates (handles Turn 1 first settle before capital existed!)
     SyncPlayerCapitalGateProperties(playerID)
+end
 
-    -- MAYABUPGRADERUNE: new city within 6 tiles of capital (not capital itself, original owner) gets 1 Builder
+-- MAYABUPGRADERUNE: only newly founded cities (GameEvents.CityBuilt, never on save-reload or capture)
+-- within 6 tiles of capital (excluding capital itself) receive 1 Builder.
+local function OnCityBuilt(playerID, cityID, cityX, cityY)
+    if IsLegacyCaplessSave() then return end
+    local pPlayer = Players[playerID]
+    if pPlayer == nil then return end
+
+    SyncPlayerCapitalGateProperties(playerID)
+
     if HasActiveRelic(pPlayer, 'MAYABUPGRADERUNE') then
         local pCap = pPlayer:GetCities():GetCapitalCity()
-        local pCity = pPlayer:GetCities():FindID(cityID)
         local pPlot = Map.GetPlot(cityX, cityY)
         if pCap ~= nil and pCap:GetID() ~= cityID and pPlot ~= nil then
-            local origOk = (pCity == nil or pCity.GetOriginalOwner == nil or pCity:GetOriginalOwner() == playerID)
             local markKey = 'PROP_NW_HK_MAYAB_' .. tostring(playerID)
-            if origOk and (pPlot:GetProperty(markKey) or 0) == 0 then
+            if (pPlot:GetProperty(markKey) or 0) == 0 then
                 local dist = Map.GetPlotDistance(pCap:GetX(), pCap:GetY(), cityX, cityY)
                 if dist <= 6 then
                     pPlot:SetProperty(markKey, 1)
-                    UnitManager.InitUnitValidAdjacentHex(playerID, 'UNIT_BUILDER', cityX, cityY, 1)
+                    UnitManager.InitUnitValidAdjacentHex(playerID, 'UNIT_BUILDER', cityX, cityY, 2)
                 end
             end
         end
@@ -1187,6 +1194,7 @@ function HaikesiSelectRelic(iPlayer, param)
         end
     end
 
+    local bonusStartIdx = #candidateNew + 1
     if param.ExtraRelicTypes ~= nil then
         local preSelected = GetSelectedRelicTypesForPlayer(pPlayer)
         for _, c in ipairs(candidateNew) do preSelected[c.relicType] = true end
@@ -1197,6 +1205,7 @@ function HaikesiSelectRelic(iPlayer, param)
             end
         end
     end
+    local bonusEndIdx = #candidateNew
 
     -- 2. Parse DiscardNewIndices (Rule 1A: discarded new cards do NOT execute Apply; lock if non-repeatable)
     local discardNewSet = {}
@@ -1213,6 +1222,26 @@ function HaikesiSelectRelic(iPlayer, param)
     if mainType == 'DOUBLEEXISTENCERUNE' and discardNewSet[1] and doubleBundleEndIdx > 1 then
         for i = 2, doubleBundleEndIdx do
             discardNewSet[i] = true
+        end
+    end
+
+    -- 服务端反漏洞：若骰子狂人(DICEMANIACRUNE)携带了附赠新卡(ExtraRelicTypes)，且本轮所有骰子狂人本体都被取消，
+    -- 则连带取消对应附赠新卡，禁止查看附赠卡后舍弃骰子狂人本体白嫖附赠卡
+    if bonusEndIdx >= bonusStartIdx then
+        local hasDiceInSelection = false
+        local allDiceDiscarded = true
+        for i = 1, bonusStartIdx - 1 do
+            if candidateNew[i].relicType == 'DICEMANIACRUNE' then
+                hasDiceInSelection = true
+                if not discardNewSet[i] then
+                    allDiceDiscarded = false
+                end
+            end
+        end
+        if hasDiceInSelection and allDiceDiscarded then
+            for i = bonusStartIdx, bonusEndIdx do
+                discardNewSet[i] = true
+            end
         end
     end
 
@@ -1613,7 +1642,7 @@ function Haikesi_OnPlayerTurnStarted(playerID)
     end
 end
 
---||======================= 海克斯传送阵：单位传送（带服务端持卡校验） ========================||--
+--||======================= 海克斯传送阵：单位传送（带完整服务端校验） ========================||--
 function NW_Haikesi_Teleport(iPlayerID, params)
     if params == nil or Players[iPlayerID] == nil then return end
     local pPlayer = Players[iPlayerID]
@@ -1625,6 +1654,50 @@ function NW_Haikesi_Teleport(iPlayerID, params)
     local pUnit = pUnits ~= nil and pUnits:FindID(params.iUnit) or nil
     local pPlot = params.iPlot ~= nil and Map.GetPlotByIndex(params.iPlot) or nil
     if pUnit == nil or pPlot == nil then return end
+
+    -- 服务端完整校验（防止同时回合联机延迟到达的非法传送或 1UPT 堆叠）
+    local unitInfo = GameInfo.Units[pUnit:GetType()]
+    if unitInfo == nil or unitInfo.IgnoreMoves == true or unitInfo.IgnoreMoves == 1 then return end
+    if (tonumber(pUnit:GetMovesRemaining()) or 0) <= 0 then return end
+
+    local cityCenterInfo = GameInfo.Districts['DISTRICT_CITY_CENTER']
+    local cityCenterIdx = cityCenterInfo and cityCenterInfo.Index or -1
+
+    -- 起点必须是己方市中心
+    local curPlot = Map.GetPlot(pUnit:GetX(), pUnit:GetY())
+    if curPlot == nil or curPlot:GetIndex() == pPlot:GetIndex() then return end
+    local curDist = CityManager.GetDistrictAt(curPlot)
+    if curDist == nil or curDist:GetOwner() ~= iPlayerID or curDist:GetType() ~= cityCenterIdx then
+        return
+    end
+
+    -- 终点必须是己方市中心
+    local destDist = CityManager.GetDistrictAt(pPlot)
+    if destDist == nil or destDist:GetOwner() ~= iPlayerID or destDist:GetType() ~= cityCenterIdx then
+        return
+    end
+
+    -- 域匹配：海军单位需沿海市中心，陆地/空军单位需非水域
+    if unitInfo.Domain == 'DOMAIN_SEA' then
+        if not pPlot:IsCoastalLand() then return end
+    else
+        if pPlot:IsWater() then return end
+    end
+
+    -- 1UPT 校验：目标地块不能存在相同 FormationClass 单位
+    local formationClass = unitInfo.FormationClass
+    local destUnits = Units.GetUnitsInPlot(pPlot)
+    if destUnits ~= nil then
+        for _, u in ipairs(destUnits) do
+            if u ~= nil and u:GetID() ~= pUnit:GetID() then
+                local uInfo = GameInfo.Units[u:GetType()]
+                if uInfo ~= nil and uInfo.FormationClass == formationClass then
+                    return
+                end
+            end
+        end
+    end
+
     UnitManager.PlaceUnit(pUnit, pPlot:GetX(), pPlot:GetY())
     UnitManager.ChangeMovesRemaining(pUnit, -pUnit:GetMovesRemaining())
 end
@@ -1647,6 +1720,9 @@ function Initialize()
 
     -- Capital gate sync & event-triggered Lua relics
     Events.CityAddedToMap.Add(OnCityAddedToMap)
+    if GameEvents.CityBuilt ~= nil then
+        GameEvents.CityBuilt.Add(OnCityBuilt)
+    end
     GameEvents.CityConquered.Add(OnCityConquered)
     if Events.CapitalCityChanged ~= nil then
         Events.CapitalCityChanged.Add(OnCapitalCityChanged)

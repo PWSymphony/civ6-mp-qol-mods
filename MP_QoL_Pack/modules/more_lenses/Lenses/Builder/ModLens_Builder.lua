@@ -214,16 +214,16 @@ local function OnUnitCaptured( currentUnitOwner, unit, owningPlayer, capturingPl
     if not AUTO_APPLY_BUILDER_LENS then
         return
     end
-    if playerID ~= Game.GetLocalPlayer() then
+    local localPlayer = Game.GetLocalPlayer()
+    if currentUnitOwner ~= localPlayer and owningPlayer ~= localPlayer then
         return
     end
 
-    local unitType = GetUnitTypeFromIDs(owningPlayer, unitID);
-    if unitType ~= "UNIT_BUILDER" then
-        return
+    local lens = {}
+    LuaEvents.MinimapPanel_GetActiveModLens(lens)
+    if lens[1] == LENS_NAME then
+        ClearBuilderLens();
     end
-    
-    ClearBuilderLens();
 end
 
 local function OnUnitRemovedFromMap( playerID: number, unitID : number )
@@ -255,10 +255,19 @@ local function OnInitialize()
     LuaEvents.ML_SettingsUpdate.Add( OnLensSettingsUpdate )
 end
 
+local function OnShutdown()
+    Events.UnitSelectionChanged.Remove( OnUnitSelectionChanged );
+    Events.UnitCaptured.Remove( OnUnitCaptured );
+    Events.UnitChargesChanged.Remove( OnUnitChargesChanged );
+    Events.UnitRemovedFromMap.Remove( OnUnitRemovedFromMap );
+    LuaEvents.ML_SettingsUpdate.Remove( OnLensSettingsUpdate )
+end
+
 local BuilderLensEntry = {
     LensButtonText = "LOC_HUD_BUILDER_LENS",
     LensButtonTooltip = "LOC_HUD_BUILDER_LENS_TOOLTIP",
     Initialize = OnInitialize,
+    Shutdown = OnShutdown,
     GetColorPlotTable = OnGetColorPlotTable
 }
 

@@ -123,9 +123,13 @@ function PopulateAIOffer(offer, offerControl)
     -- Set offered gold.
     local ratio = 0;
     if aiItem.Duration == 0 then
-        ratio = aiItem.Amount / offer.MultiTurnGold;
+        if (offer.MultiTurnGold or 0) > 0 then
+            ratio = aiItem.Amount / offer.MultiTurnGold;
+        end
     else
-        ratio = offer.OneTimeGold / aiItem.Amount;
+        if (aiItem.Amount or 0) > 0 then
+            ratio = offer.OneTimeGold / aiItem.Amount;
+        end
     end
     if aiItem.Duration == 0 then
         -- Set AI one time gold.
@@ -259,7 +263,7 @@ function OnUpdateMultiTurnGold(otherPlayerId, delta, controlInstance, isPlayerMT
 end
 
 function OnValueEditButton(otherPlayerId, amount, maxAmount, controlInstance, isPlayerMTG, goldRatio)
-    local newAmount:number = tonumber(Controls.ValueAmountEditBox:GetText() or 0);
+    local newAmount:number = tonumber(Controls.ValueAmountEditBox:GetText()) or 0;
     newAmount = math.min(newAmount, maxAmount);
     newAmount = math.max(newAmount, 1);
     if newAmount ~= amount then
@@ -270,7 +274,7 @@ function OnValueEditButton(otherPlayerId, amount, maxAmount, controlInstance, is
 end
 
 function OnValueAmountEditDelta(maxAmount, delta)
-    local newAmount:number = tonumber(Controls.ValueAmountEditBox:GetText() or 0) + delta;
+    local newAmount:number = (tonumber(Controls.ValueAmountEditBox:GetText()) or 0) + delta;
     newAmount = math.min(newAmount, maxAmount);
     newAmount = math.max(newAmount, 1);
     Controls.ValueAmountEditBox:SetText(newAmount);
@@ -279,8 +283,12 @@ end
 -- ===========================================================================
 --  Event handlers
 -- ===========================================================================
-function OnEndAIOfferAccept(myOfferedItemsInDeal:table)
+function OnEndAIOfferAccept(myOfferedItemsInDeal:table, bSuccess:boolean)
     if not ContextPtr:IsHidden() then
+        if bSuccess == false then
+            UpdateAIDeals();
+            return;
+        end
         if UpdateAIOffersAfterAccept() then
             -- Can skip refetch.
             PopulateAIOfferPanel();
@@ -311,8 +319,18 @@ function OnEndMultiTurnGoldUpdate(offers, controlInstance)
     end
 end
 
+local m_PanelsCreated = false;
+
+function EnsurePanelsCreated()
+    if not m_PanelsCreated then
+        m_PanelsCreated = true;
+        CreatePanels();
+    end
+end
+
 function OnShowTab(tabType)
     if tabType == TAB_TYPE.EXCHANGE then
+        EnsurePanelsCreated();
         ContextPtr:SetHide(false);
         ContextPtr:ChangeParent(ContextPtr:LookUpControl(TAB_CONTENT_CONTAINER_PATH));
 
@@ -330,10 +348,10 @@ function OnShowTab(tabType)
 end
 
 function OnInit(isReload)
+    EnsurePanelsCreated();
     if Game.GetLocalPlayer() == -1 then return; end
     m_LocalPlayer = Players[Game.GetLocalPlayer()];
 
-    CreatePanels();
     if isReload and not ContextPtr:IsHidden() then
         OnShowTab(TAB_TYPE.EXCHANGE);
     end

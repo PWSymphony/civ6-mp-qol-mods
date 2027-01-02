@@ -7,9 +7,9 @@
         <Container ID="ModalFrame" Style="ModalScreenWide"/>
 
         <Container ID="DiscardArea" Size="parent,parent">
-            <!-- 动态标题：还需舍弃数量 -->
+            <!-- 动态标题：还需舍弃数量（由 Lua 动态 Locale.Lookup 填充，避免静态加载时缺参报错） -->
             <Label ID="DiscardTitle" Anchor="C,T" Offset="0,16" Style="FontNormal18"
-                   ColorSet="ResGoldLabelCS" String="LOC_HAIKESI_DISCARD_TITLE"/>
+                   ColorSet="ResGoldLabelCS"/>
 
             <!-- 说明副标题 -->
             <Label ID="DiscardSubtitle" Anchor="C,T" Offset="0,44" Style="FontNormal14"

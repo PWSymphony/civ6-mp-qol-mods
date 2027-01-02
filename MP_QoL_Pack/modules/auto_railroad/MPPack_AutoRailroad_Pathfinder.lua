@@ -309,6 +309,7 @@ end
 -- ===========================================================================
 function PF.EstimatePathStats(plots, totalCost, railroadIndex, baseMoves)
     local buildCount = 0
+    local resourceBuildCount = 0
     local existingCount = 0
     local totalTiles = #plots
     local moveBudget = tonumber(baseMoves) or 2
@@ -359,10 +360,14 @@ function PF.EstimatePathStats(plots, totalCost, railroadIndex, baseMoves)
         end
 
         local hasRail = (pPlot ~= nil and railroadIndex >= 0 and IsPlotRouteActive(pPlot) and pPlot:GetRouteType() == railroadIndex)
+        local isPillagedRail = (pPlot ~= nil and railroadIndex >= 0 and pPlot:GetRouteType() == railroadIndex and not IsPlotRouteActive(pPlot))
         if hasRail then
             existingCount = existingCount + 1
         else
             buildCount = buildCount + 1
+            if not isPillagedRail then
+                resourceBuildCount = resourceBuildCount + 1
+            end
             if remMP <= 0 then
                 turns = turns + 1
                 remMP = moveBudget
@@ -380,6 +385,7 @@ function PF.EstimatePathStats(plots, totalCost, railroadIndex, baseMoves)
         totalCost = totalCost or 0,
         totalTiles = totalTiles,
         buildCount = buildCount,
+        resourceBuildCount = resourceBuildCount,
         existingCount = existingCount,
         estimatedTurns = turns,
     }
@@ -388,6 +394,12 @@ end
 local function GetPlotAreaId(pPlot)
     if pPlot == nil then
         return nil
+    end
+    if pPlot.GetAreaID ~= nil then
+        local id = pPlot:GetAreaID()
+        if type(id) == "number" then
+            return id
+        end
     end
     if pPlot.GetAreaId ~= nil then
         local id = pPlot:GetAreaId()

@@ -655,7 +655,6 @@
       <Items>
         <File>modules/bugfixes/ui/MPPack_CityBannerFix_UI.lua</File>
         <File>modules/bugfixes/ui/ChooseArtifact_MPPack_Fix.lua</File>
-        <File>modules/bugfixes/ui/EspionageChooser_MPPack_Fix.lua</File>
         <File>modules/bugfixes/ui/EspionageOverview_MPPack_Fix.lua</File>
         <File>modules/bugfixes/ui/EspionagePopup_MPPack_Fix.lua</File>
       </Items>
@@ -927,14 +926,6 @@
       </Properties>
     </ReplaceUIScript>
 
-    <ReplaceUIScript id="MPPack_ReplaceUI_EspionageChooser_Fix" criteria="EnableVanillaBugfixes">
-      <Properties>
-        <LoadOrder>50010</LoadOrder>
-        <LuaContext>EspionageChooser</LuaContext>
-        <LuaReplace>modules/bugfixes/ui/EspionageChooser_MPPack_Fix.lua</LuaReplace>
-      </Properties>
-    </ReplaceUIScript>
-
     <ReplaceUIScript id="MPPack_ReplaceUI_EspionageOverview_Fix" criteria="EnableVanillaBugfixes">
       <Properties>
         <LoadOrder>50010</LoadOrder>
@@ -1046,7 +1037,6 @@
     <File>modules/bugfixes/ui/ChooseArtifact_MPPack_Fix.lua</File>
     <File>modules/bugfixes/ui/MPPack_CityBannerFix_UI.lua</File>
     <File>modules/bugfixes/ui/DiplomacyActionView_SecretSocietyRow.lua</File>
-    <File>modules/bugfixes/ui/EspionageChooser_MPPack_Fix.lua</File>
     <File>modules/bugfixes/ui/EspionageOverview_MPPack_Fix.lua</File>
     <File>modules/bugfixes/ui/EspionagePopup_MPPack_Fix.lua</File>
     <!-- District Icons -->

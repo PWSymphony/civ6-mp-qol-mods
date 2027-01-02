@@ -32,12 +32,15 @@ end
 
 -- Get list of requirement types for the given modifier id.
 function GetModifierSubjectRequirements(modifierId:string)
-    local subjectRequirementSetId = GameInfo.Modifiers[modifierId].SubjectRequirementSetId;
+    local modifierRow = GameInfo.Modifiers[modifierId];
+    local subjectRequirementSetId = modifierRow and modifierRow.SubjectRequirementSetId or nil;
     if subjectRequirementSetId then
         local requirementSetRow = GameInfo.RequirementSets[subjectRequirementSetId];
-        local requirementList = m_CachedRequirementMap[requirementSetRow.RequirementSetId] or {};
-        local requirementLogic = requirementSetRow.RequirementSetType:gsub("REQUIREMENTSET_TEST_", "") or "ALL";
-        return requirementList, requirementLogic;
+        if requirementSetRow then
+            local requirementList = m_CachedRequirementMap[requirementSetRow.RequirementSetId] or {};
+            local requirementLogic = (requirementSetRow.RequirementSetType and requirementSetRow.RequirementSetType:gsub("REQUIREMENTSET_TEST_", "")) or "ALL";
+            return requirementList, requirementLogic;
+        end
     end
     return {}, "ALL";
 end
@@ -82,7 +85,7 @@ function DoesPinHasModifierReligionBelief(pinSubject:table, ownerObjID:number)
     local modifierOwnerName = GameEffects.GetObjectName(ownerObjID);
 
     local religionId = city:GetReligion():GetMajorityReligion();
-    if religionId ~= nil and religion ~= -1 then
+    if religionId ~= nil and religionId ~= -1 then
         local allRegions = Game.GetReligion():GetReligions();
         for _, religion in ipairs(allRegions) do
             if religion.Religion == religionId then
@@ -134,9 +137,10 @@ function AreRequirementsMet(playerID:number, modifierSubject:table, pinSubject:t
     for _, requirementId in ipairs(requirementIds) do
         local isMet = false;
 
-        local requirementType = GameInfo.Requirements[requirementId].RequirementType;
+        local reqRow = GameInfo.Requirements[requirementId];
+        local requirementType = reqRow and reqRow.RequirementType or nil;
 
-        local checkFunc = ReqCheck[requirementType];
+        local checkFunc = requirementType and ReqCheck[requirementType] or nil;
         if checkFunc ~= nil then
             isMet = checkFunc(requirementId, playerID, modifierSubject, pinSubject);
         end

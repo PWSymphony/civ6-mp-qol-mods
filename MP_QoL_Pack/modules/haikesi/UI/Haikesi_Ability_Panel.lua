@@ -305,6 +305,19 @@ function OnLocalPlayerChanged()
     Close()
 end
 
+local function OnDiscardConfirmed(discardedRelicTypes)
+    local localPlayerID = Game.GetLocalPlayer()
+    local pPlayer = (localPlayerID ~= nil and localPlayerID ~= PlayerTypes.NONE) and Players[localPlayerID] or nil
+    local pending = pPlayer and (tonumber(pPlayer:GetProperty('PROP_NW_HAIKESI_PENDING_MIMIC')) or 0) or 0
+    if (discardedRelicTypes ~= nil and discardedRelicTypes['MIMICRUNE']) or pending <= 0 then
+        m_PendingChoices = nil
+        m_SelectedInst = nil
+        if not ContextPtr:IsHidden() then
+            Close()
+        end
+    end
+end
+
 local m_Initialized = false
 
 function OnShutdown()
@@ -312,6 +325,7 @@ function OnShutdown()
     Events.LoadScreenClose.Remove(Haikesi_AbilityPanel_Initialize)
     Events.LocalPlayerChanged.Remove(OnLocalPlayerChanged)
     LuaEvents.Haikesi_OpenAbilityPanel.Remove(OnToggle_AbilityPanel)
+    LuaEvents.Haikesi_DiscardConfirmed.Remove(OnDiscardConfirmed)
     DestroyCAIDialog()
     m_AbilityIM:DestroyInstances()
     m_PendingChoices = nil
@@ -340,15 +354,16 @@ function Haikesi_AbilityPanel_Initialize()
     end
     Events.LocalPlayerChanged.Add(OnLocalPlayerChanged)
     LuaEvents.Haikesi_OpenAbilityPanel.Add(OnToggle_AbilityPanel)
+    LuaEvents.Haikesi_DiscardConfirmed.Add(OnDiscardConfirmed)
     print("[Haikesi AbilityPanel] 已注册 LuaEvents.Haikesi_OpenAbilityPanel + SetShowHandler")
 end
 
 function OnInit(isReload)
     -- 严禁在热重载时无条件 Open()，避免未选择评荐的玩家在 UI 重载时越权弹窗；
     -- 但必须重新执行初始化以恢复事件监听，防止 UI 热重载后无法再打开能力窗。
+    ContextPtr:SetHide(true)
     if isReload then
         Haikesi_AbilityPanel_Initialize()
-        ContextPtr:SetHide(true)
     end
 end
 

@@ -63,7 +63,9 @@ function Close(pendingDealPlayerId)
 end
 
 function CloseSilently()
-    UIManager:DequeuePopup(ContextPtr);
+    if UIManager:DequeuePopup(ContextPtr) then
+        LuaEvents.QDDealPopup_Closed();
+    end
 end
 
 function OnSaleTabClick(uiSelectedButton:table)

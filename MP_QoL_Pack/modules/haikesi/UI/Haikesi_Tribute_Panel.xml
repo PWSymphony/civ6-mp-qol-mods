@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Haikesi_Tribute_Panel - 进贡(TRIBUTERUNE) 城邦宗主国效果选择弹窗 -->
 <!-- 仿 Haikesi_Ability_Panel：ModalScreenWide + QueuePopup，实例条目单选后 EXECUTE_SCRIPT 下发 -->
-<Context Name="HaikesiTributePanel">
+<Context Name="HaikesiTributePanel" Hidden="1">
     <Container Style="FullScreenVignetteConsumer"/>
 
     <Container ID="PopupContainer" Anchor="C,C" Size="768,768">

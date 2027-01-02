@@ -276,6 +276,15 @@ local function OnInit(isReload:boolean)
     end
 end
 
+-- minimappanel.lua (declared before OnLoadScreenClose so closure binds the local table, not nil global)
+local CityOverlapLensEntry = {
+    LensButtonText = "LOC_HUD_CITYOVERLAP_LENS",
+    LensButtonTooltip = "LOC_HUD_CITYOVERLAP_LENS_TOOLTIP",
+    Initialize = nil,
+    OnToggle = TogglePanel,
+    GetColorPlotTable = nil  -- Pass nil since we have our own trigger
+}
+
 local function OnLoadScreenClose()
     ChangeContainer()
     LuaEvents.MinimapPanel_AddLensEntry(LENS_NAME, CityOverlapLensEntry)
@@ -297,15 +306,6 @@ end
 --  Init
 -- ===========================================================================
 
--- minimappanel.lua
-local CityOverlapLensEntry = {
-    LensButtonText = "LOC_HUD_CITYOVERLAP_LENS",
-    LensButtonTooltip = "LOC_HUD_CITYOVERLAP_LENS_TOOLTIP",
-    Initialize = nil,
-    OnToggle = TogglePanel,
-    GetColorPlotTable = nil  -- Pass nil since we have our own trigger
-}
-
 -- Don't import this into g_ModLenses, since this for the UI (ie not lens)
 local function Initialize()
     print("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
@@ -316,7 +316,6 @@ local function Initialize()
 
     ContextPtr:SetInitHandler( OnInit )
     ContextPtr:SetShutdown( OnShutdown )
-    ContextPtr:SetInputHandler( OnInputHandler, true )
 
     Events.LoadScreenClose.Add( OnLoadScreenClose )
     Events.LensLayerOn.Add( OnLensLayerOn )

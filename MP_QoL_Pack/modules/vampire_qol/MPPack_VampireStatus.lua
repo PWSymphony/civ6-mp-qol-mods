@@ -14,8 +14,13 @@ local VAMPIRE_UNIT_INFO       = GameInfo and GameInfo.Units and GameInfo.Units["
 local VAMPIRE_UNIT_INDEX      = VAMPIRE_UNIT_INFO and VAMPIRE_UNIT_INFO.Index or nil;
 
 local VAMPIRE_STRENGTH_PROP        = "COMBAT_STRENGTH_FOR_VAMPIRISM";
+local VAMPIRE_BARB_STRENGTH_PROP   = "COMBAT_STRENGTH_FOR_VAMPIRISM_BARB";
+local VAMPIRE_BARB_STRENGTH_CAP    = 10;
 local PROP_CASTLE_UNLOCKED         = "PROP_MPPACK_VAMP_CASTLE_UNLOCKED";
 local PROP_CASTLE_UNLOCKED_LATCHED = "PROP_MPPACK_VAMP_CASTLE_UNLOCKED_LATCHED";
+local PROP_CASTLE_CAP              = "PROP_MPPACK_VAMP_CASTLE_CAP";
+local PROP_CASTLE_CAP_LATCHED      = "PROP_MPPACK_VAMP_CASTLE_CAP_LATCHED";
+local PROP_CASTLE_OWNED            = "PROP_MPPACK_VAMP_CASTLE_OWNED";
 local PROP_CASTLE_TURNS            = "PROP_MPPACK_VAMP_CASTLE_TURNS";
 local PROP_KILLS                   = "PROP_MPPACK_VAMP_KILLS";
 
@@ -111,11 +116,19 @@ local function GetRequiredCastleTurns()
 end
 
 local function InspectPlayerVampires(pPlayer)
+    local capProp = (pPlayer ~= nil) and math.max(0, math.floor(tonumber(pPlayer:GetProperty(PROP_CASTLE_CAP)) or 0)) or 0;
+    local capLatched = (pPlayer ~= nil) and math.max(0, math.floor(tonumber(pPlayer:GetProperty(PROP_CASTLE_CAP_LATCHED)) or 0)) or 0;
+    local castleCap = math.max(capProp, capLatched);
+    local ownedCastles = (pPlayer ~= nil) and math.max(0, math.floor(tonumber(pPlayer:GetProperty(PROP_CASTLE_OWNED)) or 0)) or 0;
     local hasUnlocked = (pPlayer ~= nil and (
         (tonumber(pPlayer:GetProperty(PROP_CASTLE_UNLOCKED)) or 0) > 0
         or (tonumber(pPlayer:GetProperty(PROP_CASTLE_UNLOCKED_LATCHED)) or 0) > 0
+        or castleCap > 0
+        or ownedCastles > 0
         or HasCastleUnlockPromotion(pPlayer)
     ));
+    local atCastleCap = hasUnlocked and castleCap > 0 and ownedCastles >= castleCap;
+    local effectiveChargeCap = (castleCap > 0) and math.min(MAX_VAMPIRE_CHARGES, math.max(0, castleCap - ownedCastles)) or MAX_VAMPIRE_CHARGES;
     local hasEligible = false;
     if pPlayer ~= nil and VAMPIRE_UNIT_INDEX ~= nil then
         local pUnits = pPlayer:GetUnits();
@@ -126,14 +139,14 @@ local function InspectPlayerVampires(pPlayer)
                     if c > 0 then
                         hasUnlocked = true;
                     end
-                    if c < MAX_VAMPIRE_CHARGES then
+                    if not atCastleCap and c < effectiveChargeCap then
                         hasEligible = true;
                     end
                 end
             end
         end
     end
-    return hasUnlocked, hasEligible;
+    return hasUnlocked, hasEligible, atCastleCap, ownedCastles, castleCap;
 end
 
 local function HidePanel()
@@ -222,19 +235,23 @@ local function Refresh()
         return;
     end
 
-    local stacks = math.max(0, math.floor(tonumber(pUnit:GetProperty(VAMPIRE_STRENGTH_PROP)) or 0));
+    local nonBarb = math.max(0, math.floor(tonumber(pUnit:GetProperty(VAMPIRE_STRENGTH_PROP)) or 0));
+    local barb = math.min(VAMPIRE_BARB_STRENGTH_CAP, math.max(0, math.floor(tonumber(pUnit:GetProperty(VAMPIRE_BARB_STRENGTH_PROP)) or 0)));
+    local stacks = nonBarb + barb;
     local charges = math.max(0, math.floor(tonumber(pUnit:GetBuildCharges()) or 0));
     local displayMax = math.max(MAX_VAMPIRE_CHARGES, charges);
     local castleTurns = math.max(0, math.floor(tonumber(pPlayer:GetProperty(PROP_CASTLE_TURNS)) or 0));
     local kills = math.max(0, math.floor(tonumber(pPlayer:GetProperty(PROP_KILLS)) or 0));
     local reqTurns = GetRequiredCastleTurns();
-    local hasUnlocked, hasEligible = InspectPlayerVampires(pPlayer);
+    local hasUnlocked, hasEligible, atCastleCap, ownedCastles, castleCap = InspectPlayerVampires(pPlayer);
 
     Controls.VampireStrengthLabel:SetText(Locale.Lookup("LOC_MPPACK_VAMP_PANEL_STRENGTH", stacks));
     Controls.VampireChargesLabel:SetText(Locale.Lookup("LOC_MPPACK_VAMP_PANEL_CHARGES", charges, displayMax));
 
     if not hasUnlocked then
         Controls.VampireProgressLabel:SetText(Locale.Lookup("LOC_MPPACK_VAMP_PANEL_PROGRESS_LOCKED"));
+    elseif atCastleCap then
+        Controls.VampireProgressLabel:SetText(Locale.Lookup("LOC_MPPACK_VAMP_PANEL_PROGRESS_CAP", ownedCastles, castleCap));
     elseif not hasEligible then
         Controls.VampireProgressLabel:SetText(Locale.Lookup("LOC_MPPACK_VAMP_PANEL_PROGRESS_FULL", castleTurns, reqTurns, kills, REQUIRED_KILLS));
     else
@@ -281,6 +298,12 @@ local function Initialize()
     if Events.GovernorPromoted ~= nil then
         Events.GovernorPromoted.Add(Refresh);
     end
+    if Events.ImprovementAddedToMap ~= nil then
+        Events.ImprovementAddedToMap.Add(Refresh);
+    end
+    if Events.ImprovementRemovedFromMap ~= nil then
+        Events.ImprovementRemovedFromMap.Add(Refresh);
+    end
 
     Refresh();
 end
@@ -301,6 +324,12 @@ local function OnShutdown()
         Events.LocalPlayerChanged.Remove(Refresh);
         if Events.GovernorPromoted ~= nil then
             Events.GovernorPromoted.Remove(Refresh);
+        end
+        if Events.ImprovementAddedToMap ~= nil then
+            Events.ImprovementAddedToMap.Remove(Refresh);
+        end
+        if Events.ImprovementRemovedFromMap ~= nil then
+            Events.ImprovementRemovedFromMap.Remove(Refresh);
         end
     end
     Events.LoadGameViewStateDone.Remove(Initialize);

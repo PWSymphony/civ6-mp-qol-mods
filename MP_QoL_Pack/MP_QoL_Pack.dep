@@ -251,12 +251,6 @@
 			<LoadsLibraries>false</LoadsLibraries>
 		</Element>
 		<Element>
-			<ConsumerName text="Improvements"/>
-			<ArtDefDependencyPaths/>
-			<LibraryDependencies/>
-			<LoadsLibraries>false</LoadsLibraries>
-		</Element>
-		<Element>
 			<ConsumerName text="WorldView_Translate"/>
 			<ArtDefDependencyPaths>
 				<Element text="Buildings.artdef"/>
@@ -335,12 +329,6 @@
 			<LoadsLibraries>false</LoadsLibraries>
 		</Element>
 		<Element>
-			<ConsumerName text="IndirectGrid"/>
-			<ArtDefDependencyPaths/>
-			<LibraryDependencies/>
-			<LoadsLibraries>false</LoadsLibraries>
-		</Element>
-		<Element>
 			<ConsumerName text="AOSystem"/>
 			<ArtDefDependencyPaths/>
 			<LibraryDependencies/>
@@ -408,51 +396,21 @@
 	</SystemDependencies>
 	<ArtDefDependencies>
 		<Element>
-			<ArtDefPath text="Cultures.artdef"/>
-			<ArtDefDependencyPaths/>
-		</Element>
-		<Element>
 			<ArtDefPath text="Units.artdef"/>
 			<ArtDefDependencyPaths>
 				<Element text="Units.artdef"/>
 			</ArtDefDependencyPaths>
 		</Element>
 		<Element>
-			<ArtDefPath text="Clutter.artdef"/>
-			<ArtDefDependencyPaths/>
-		</Element>
-		<Element>
-			<ArtDefPath text="Civilizations.artdef"/>
-			<ArtDefDependencyPaths/>
-		</Element>
-		<Element>
 			<ArtDefPath text="Improvements.artdef"/>
 			<ArtDefDependencyPaths/>
-		</Element>
-		<Element>
-			<ArtDefPath text="StrategicView.artdef"/>
-			<ArtDefDependencyPaths>
-				<Element text="Buildings.artdef"/>
-			</ArtDefDependencyPaths>
 		</Element>
 		<Element>
 			<ArtDefPath text="Districts.artdef"/>
 			<ArtDefDependencyPaths/>
 		</Element>
 		<Element>
-			<ArtDefPath text="Overlay.artdef"/>
-			<ArtDefDependencyPaths/>
-		</Element>
-		<Element>
 			<ArtDefPath text="Buildings.artdef"/>
-			<ArtDefDependencyPaths/>
-		</Element>
-		<Element>
-			<ArtDefPath text="Leaders.artdef"/>
-			<ArtDefDependencyPaths/>
-		</Element>
-		<Element>
-			<ArtDefPath text="FallbackLeaders.artdef"/>
 			<ArtDefDependencyPaths/>
 		</Element>
 	</ArtDefDependencies>
@@ -487,21 +445,15 @@
 		</Element>
 		<Element>
 			<LibraryName text="Leader"/>
-			<PackageDependencies>
-				<Element text="/leaders/leader_NwLeizi.blp"/>
-			</PackageDependencies>
+			<PackageDependencies/>
 		</Element>
 		<Element>
 			<LibraryName text="LeaderFallback"/>
-			<PackageDependencies>
-				<Element text="LeaderFallbacks.blp"/>
-			</PackageDependencies>
+			<PackageDependencies/>
 		</Element>
 		<Element>
 			<LibraryName text="LeaderLighting"/>
-			<PackageDependencies>
-				<Element text="leaders/light_rigs.blp"/>
-			</PackageDependencies>
+			<PackageDependencies/>
 		</Element>
 		<Element>
 			<LibraryName text="Light"/>
@@ -533,9 +485,7 @@
 		</Element>
 		<Element>
 			<LibraryName text="StrategicView_Sprite"/>
-			<PackageDependencies>
-				<Element text="strategicview/strategicview_uilenses.blp"/>
-			</PackageDependencies>
+			<PackageDependencies/>
 		</Element>
 		<Element>
 			<LibraryName text="StrategicView_TerrainBlend"/>
@@ -567,18 +517,12 @@
 		</Element>
 		<Element>
 			<LibraryName text="UILensAsset"/>
-			<PackageDependencies>
-				<Element text="UILensAssets.blp"/>
-			</PackageDependencies>
+			<PackageDependencies/>
 		</Element>
 		<Element>
 			<LibraryName text="UITexture"/>
 			<PackageDependencies>
 				<Element text="UI/Icons.blp"/>
-				<Element text="UI/Shell_Loading.blp"/>
-				<Element text="UI_LeaderScenes.blp"/>
-				<Element text="UILeaders.blp"/>
-				<Element text="UI/PrideMoments.blp"/>
 			</PackageDependencies>
 		</Element>
 		<Element>

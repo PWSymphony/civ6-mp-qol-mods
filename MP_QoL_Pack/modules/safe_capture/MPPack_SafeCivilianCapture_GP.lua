@@ -258,10 +258,13 @@ local function CanEnterOwnerTerritory(plotOwnerID, playerID)
     if pPlayer.GetTeam ~= nil and pOwner.GetTeam ~= nil and pPlayer:GetTeam() == pOwner:GetTeam() then
         return true
     end
-    -- At war or Open Borders
+    -- At war, Allied (always grants Open Borders), or Open Borders (note: HasOpenBordersFrom is UI-only in Civ 6)
     local pDiplo = pPlayer.GetDiplomacy and pPlayer:GetDiplomacy() or nil
     if pDiplo ~= nil then
         if pDiplo.IsAtWarWith ~= nil and pDiplo:IsAtWarWith(plotOwnerID) then
+            return true
+        end
+        if pDiplo.HasAllied ~= nil and pDiplo:HasAllied(plotOwnerID) then
             return true
         end
         if pDiplo.HasOpenBordersFrom ~= nil and pDiplo:HasOpenBordersFrom(plotOwnerID) then

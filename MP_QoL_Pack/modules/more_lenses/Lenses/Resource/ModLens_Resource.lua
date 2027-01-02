@@ -539,15 +539,46 @@ local function OnInit(isReload:boolean)
     end
 end
 
+-- minimappanel.lua & modallenspanel.lua (declared before OnLoadScreenClose so closure binds locals, not nil globals)
+local ResourceLensEntry = {
+    LensButtonText = "LOC_HUD_RESOURCE_LENS",
+    LensButtonTooltip = "LOC_HUD_RESOURCE_LENS_TOOLTIP",
+    Initialize = nil,
+    OnToggle = TogglePanel,
+    GetColorPlotTable = nil  -- Don't pass a function here since we will have our own trigger
+}
+
+local ResourceLensModalPanelEntry = {}
+ResourceLensModalPanelEntry.LensTextKey = "LOC_HUD_RESOURCE_LENS"
+ResourceLensModalPanelEntry.Legend = {
+    {"LOC_TOOLTIP_RESOURCE_LENS_LUXURY",        ML_GetColor("COLOR_LUXCONNECTED_RES_LENS")},
+    {"LOC_TOOLTIP_RESOURCE_LENS_NLUXURY",       ML_GetColor("COLOR_LUXNCONNECTED_RES_LENS")},
+    {"LOC_TOOLTIP_RESOURCE_LENS_BONUS",         ML_GetColor("COLOR_BONUSCONNECTED_RES_LENS")},
+    {"LOC_TOOLTIP_RESOURCE_LENS_NBONUS",        ML_GetColor("COLOR_BONUSNCONNECTED_RES_LENS")},
+    {"LOC_TOOLTIP_RESOURCE_LENS_STRATEGIC",     ML_GetColor("COLOR_STRATCONNECTED_RES_LENS")},
+    {"LOC_TOOLTIP_RESOURCE_LENS_NSTRATEGIC",    ML_GetColor("COLOR_STRATNCONNECTED_RES_LENS")}
+}
+
 local function OnLoadScreenClose()
     ChangeContainer()
     LuaEvents.MinimapPanel_AddLensEntry(LENS_NAME, ResourceLensEntry)
     LuaEvents.ModalLensPanel_AddLensEntry(LENS_NAME, ResourceLensModalPanelEntry)
 end
 
+local function OnLocalPlayerChanged()
+    Close()
+    m_bonusResourcesToShow = {}
+    m_luxuryResourcesToShow = {}
+    m_strategicResourcesToShow = {}
+    m_resetBonusResourceList = true
+    m_resetLuxuryResourceList = true
+    m_resetStrategicResourceList = true
+end
+
 local function OnShutdown()
     Events.LoadScreenClose.Remove( OnLoadScreenClose )
     Events.LensLayerOn.Remove( OnLensLayerOn )
+    Events.LocalPlayerChanged.Remove( OnLocalPlayerChanged )
     LuaEvents.ML_ReoffsetPanels.Remove( OnReoffsetPanel )
     LuaEvents.ML_CloseLensPanels.Remove( Close )
     local hudContainer = ContextPtr:LookUpControl("/InGame/HUD")
@@ -560,27 +591,6 @@ end
 --  Init
 -- ===========================================================================
 
--- minimappanel.lua
-local ResourceLensEntry = {
-    LensButtonText = "LOC_HUD_RESOURCE_LENS",
-    LensButtonTooltip = "LOC_HUD_RESOURCE_LENS_TOOLTIP",
-    Initialize = nil,
-    OnToggle = TogglePanel,
-    GetColorPlotTable = nil  -- Don't pass a function here since we will have our own trigger
-}
-
--- modallenspanel.lua
-local ResourceLensModalPanelEntry = {}
-ResourceLensModalPanelEntry.LensTextKey = "LOC_HUD_RESOURCE_LENS"
-ResourceLensModalPanelEntry.Legend = {
-    {"LOC_TOOLTIP_RESOURCE_LENS_LUXURY",        ML_GetColor("COLOR_LUXCONNECTED_RES_LENS")},
-    {"LOC_TOOLTIP_RESOURCE_LENS_NLUXURY",       ML_GetColor("COLOR_LUXNCONNECTED_RES_LENS")},
-    {"LOC_TOOLTIP_RESOURCE_LENS_BONUS",         ML_GetColor("COLOR_BONUSCONNECTED_RES_LENS")},
-    {"LOC_TOOLTIP_RESOURCE_LENS_NBONUS",        ML_GetColor("COLOR_BONUSNCONNECTED_RES_LENS")},
-    {"LOC_TOOLTIP_RESOURCE_LENS_STRATEGIC",     ML_GetColor("COLOR_STRATCONNECTED_RES_LENS")},
-    {"LOC_TOOLTIP_RESOURCE_LENS_NSTRATEGIC",    ML_GetColor("COLOR_STRATNCONNECTED_RES_LENS")}
-}
-
 -- Don't import this into g_ModLenses, since this for the UI (ie not lens)
 local function Initialize()
     print("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
@@ -591,10 +601,10 @@ local function Initialize()
 
     ContextPtr:SetInitHandler( OnInit )
     ContextPtr:SetShutdown( OnShutdown )
-    ContextPtr:SetInputHandler( OnInputHandler, true )
 
     Events.LoadScreenClose.Add( OnLoadScreenClose )
     Events.LensLayerOn.Add( OnLensLayerOn )
+    Events.LocalPlayerChanged.Add( OnLocalPlayerChanged )
 
     -- Resource Lens Setting
     Controls.ShowBonusResource:RegisterCallback( Mouse.eLClick, ToggleResourceLens_Bonus )
