@@ -76,6 +76,11 @@ local AI_DISCARD_PRIORITY = {
     -- 第 4 优先：核心持续战力/速度/属性/产兵回响（默认 4）
 }
 
+local function IsLegacyCaplessSave()
+    -- 仅升级前旧存档缺少 NW_HAIKESI_MAX_RELICS 配置（nil）；新局必有默认值 10 或显式值（含 0）
+    return GameConfiguration.GetValue('NW_HAIKESI_MAX_RELICS') == nil
+end
+
 local function GetMaxRelicsCap()
     local raw = GameConfiguration.GetValue('NW_HAIKESI_MAX_RELICS')
     if raw == nil then return 0 end -- 旧存档默认兼容无上限
@@ -370,6 +375,7 @@ local function AttachNextCounterModifier(pPlayer, prefix, maxLayers)
 end
 
 local function SyncPlayerCapitalGateProperties(playerID)
+    if IsLegacyCaplessSave() then return end
     if playerID == nil or playerID < 0 or playerID > 63 then return end
     local pPlayer = Players[playerID]
     if pPlayer == nil then return end
@@ -730,21 +736,73 @@ local function ScanExistingCompletedDistrictsForRelic(playerID, targetDistrictTy
 end
 
 local function OnDistrictBuildProgressChanged(playerID, districtID, cityID, x, y, districtType, era, civ, percentComplete)
+    if IsLegacyCaplessSave() then return end
     if percentComplete ~= 100 then return end
     local dInfo = GameInfo.Districts[districtType]
     if dInfo == nil or dInfo.DistrictType == nil then return end
     GrantDistrictTriggerReward(playerID, dInfo.DistrictType, x, y)
 end
 
+local g_TechPrereqMap = nil
+local function GetTechPrereqMap()
+    if g_TechPrereqMap ~= nil then return g_TechPrereqMap end
+    g_TechPrereqMap = {}
+    if GameInfo.TechnologyPrereqs ~= nil then
+        for row in GameInfo.TechnologyPrereqs() do
+            local tInfo = GameInfo.Technologies[row.Technology]
+            local pInfo = GameInfo.Technologies[row.PrereqTech]
+            if tInfo ~= nil and pInfo ~= nil then
+                if g_TechPrereqMap[tInfo.Index] == nil then g_TechPrereqMap[tInfo.Index] = {} end
+                table.insert(g_TechPrereqMap[tInfo.Index], pInfo.Index)
+            end
+        end
+    end
+    return g_TechPrereqMap
+end
+
+local g_CivicPrereqMap = nil
+local function GetCivicPrereqMap()
+    if g_CivicPrereqMap ~= nil then return g_CivicPrereqMap end
+    g_CivicPrereqMap = {}
+    if GameInfo.CivicPrereqs ~= nil then
+        for row in GameInfo.CivicPrereqs() do
+            local cInfo = GameInfo.Civics[row.Civic]
+            local pInfo = GameInfo.Civics[row.PrereqCivic]
+            if cInfo ~= nil and pInfo ~= nil then
+                if g_CivicPrereqMap[cInfo.Index] == nil then g_CivicPrereqMap[cInfo.Index] = {} end
+                table.insert(g_CivicPrereqMap[cInfo.Index], pInfo.Index)
+            end
+        end
+    end
+    return g_CivicPrereqMap
+end
+
 local function GrantRandomUnresearchedTech(pPlayer)
     local pTechs = pPlayer:GetTechs()
     if pTechs == nil then return end
-    local candidates = {}
+    local prereqMap = GetTechPrereqMap()
+    local researchable = {}
+    local fallback = {}
     for row in GameInfo.Technologies() do
         if row.Index ~= nil and not pTechs:HasTech(row.Index) and row.Repeatable ~= true and tonumber(row.Repeatable) ~= 1 then
-            table.insert(candidates, row.Index)
+            local prereqs = prereqMap[row.Index]
+            local prereqsMet = true
+            if prereqs ~= nil then
+                for _, reqIdx in ipairs(prereqs) do
+                    if not pTechs:HasTech(reqIdx) then
+                        prereqsMet = false
+                        break
+                    end
+                end
+            end
+            if prereqsMet then
+                table.insert(researchable, row.Index)
+            else
+                table.insert(fallback, row.Index)
+            end
         end
     end
+    local candidates = (#researchable > 0) and researchable or fallback
     table.sort(candidates)
     if #candidates == 0 then return end
     local pick = candidates[Game.GetRandNum(#candidates, 'HaikesiMadScientistTech') + 1]
@@ -755,12 +813,29 @@ end
 local function GrantRandomUnresearchedCivic(pPlayer)
     local pCulture = pPlayer:GetCulture()
     if pCulture == nil then return end
-    local candidates = {}
+    local prereqMap = GetCivicPrereqMap()
+    local researchable = {}
+    local fallback = {}
     for row in GameInfo.Civics() do
         if row.Index ~= nil and not pCulture:HasCivic(row.Index) and row.Repeatable ~= true and tonumber(row.Repeatable) ~= 1 then
-            table.insert(candidates, row.Index)
+            local prereqs = prereqMap[row.Index]
+            local prereqsMet = true
+            if prereqs ~= nil then
+                for _, reqIdx in ipairs(prereqs) do
+                    if not pCulture:HasCivic(reqIdx) then
+                        prereqsMet = false
+                        break
+                    end
+                end
+            end
+            if prereqsMet then
+                table.insert(researchable, row.Index)
+            else
+                table.insert(fallback, row.Index)
+            end
         end
     end
+    local candidates = (#researchable > 0) and researchable or fallback
     table.sort(candidates)
     if #candidates == 0 then return end
     local pick = candidates[Game.GetRandNum(#candidates, 'HaikesiStarlightCivic') + 1]
@@ -769,6 +844,7 @@ local function GrantRandomUnresearchedCivic(pPlayer)
 end
 
 local function OnUnitGreatPersonCreated(playerID, unitID, greatPersonClassID, greatPersonIndividualID)
+    if IsLegacyCaplessSave() then return end
     local pPlayer = Players[playerID]
     if pPlayer == nil then return end
     local gpClass = GameInfo.GreatPersonClasses[greatPersonClassID]
@@ -783,6 +859,7 @@ local function OnUnitGreatPersonCreated(playerID, unitID, greatPersonClassID, gr
 end
 
 local function OnCityAddedToMap(playerID, cityID, cityX, cityY)
+    if IsLegacyCaplessSave() then return end
     local pPlayer = Players[playerID]
     if pPlayer == nil then return end
 
@@ -862,8 +939,8 @@ function ApplyRelicToPlayer(iPlayer, relicType, isSelection)
     table.insert(entries, { relicType = relicType, meta = '' })
     SaveActiveSlotEntries(pPlayer, entries, prevCount)
 
-    -- Apply modifiers according to Haikesi_Cap_Modifier_Registry classification
-    local regs = g_RelicRegMap[relicType]
+    -- Apply modifiers according to Haikesi_Cap_Modifier_Registry classification (legacy saves keep direct raw-attach)
+    local regs = (not IsLegacyCaplessSave()) and g_RelicRegMap[relicType] or nil
     if regs ~= nil then
         for _, reg in ipairs(regs) do
             if reg.Mode == 'ONE_SHOT' or reg.Mode == 'COUNTER' then
@@ -877,7 +954,7 @@ function ApplyRelicToPlayer(iPlayer, relicType, isSelection)
             end
         end
     else
-        -- Fallback if registry missing
+        -- Legacy save or missing registry fallback: raw-attach original modifiers
         local relicModifierMap = EnsureRelicModifierMap()
         local modifierIds = relicModifierMap[relicType]
         if modifierIds then
@@ -896,13 +973,15 @@ function ApplyRelicToPlayer(iPlayer, relicType, isSelection)
         pPlayer:SetProperty(PendingTributeKey, pt + 1)
     end
 
-    -- Immediate district scans for event-triggered relics (marks plots once so no duplicate on capital move)
-    if relicType == 'DUALWIELDRUNE' then
-        ScanExistingCompletedDistrictsForRelic(iPlayer, 'DISTRICT_COTHON')
-    elseif relicType == 'DRAWYOURSWORDRUNE' then
-        ScanExistingCompletedDistrictsForRelic(iPlayer, 'DISTRICT_ROYAL_NAVY_DOCKYARD')
-    elseif relicType == 'FEYMAGICRUNE' then
-        ScanExistingCompletedDistrictsForRelic(iPlayer, 'DISTRICT_ACROPOLIS')
+    -- Immediate district scans for event-triggered relics (non-legacy only; legacy already attached raw SQL)
+    if not IsLegacyCaplessSave() then
+        if relicType == 'DUALWIELDRUNE' then
+            ScanExistingCompletedDistrictsForRelic(iPlayer, 'DISTRICT_COTHON')
+        elseif relicType == 'DRAWYOURSWORDRUNE' then
+            ScanExistingCompletedDistrictsForRelic(iPlayer, 'DISTRICT_ROYAL_NAVY_DOCKYARD')
+        elseif relicType == 'FEYMAGICRUNE' then
+            ScanExistingCompletedDistrictsForRelic(iPlayer, 'DISTRICT_ACROPOLIS')
+        end
     end
 
     Haikesi_ApplyLuaEffect(iPlayer, relicType)
@@ -1005,6 +1084,10 @@ local function RemoveRelicSlotFromPlayer(iPlayer, slotIndex)
         end
     elseif relicType == 'TRIBUTERUNE' then
         if meta ~= '' then
+            local stillHas = false
+            for _, e in ipairs(entries) do
+                if e.relicType == 'TRIBUTERUNE' and e.meta == meta then stillHas = true; break end
+            end
             local traitType = ResolveCityStateTrait(meta)
             if traitType ~= nil then
                 local tRegs = g_TributeRegMap[traitType]
@@ -1015,15 +1098,13 @@ local function RemoveRelicSlotFromPlayer(iPlayer, slotIndex)
                         end
                     end
                 end
-                local stillHas = false
-                for _, e in ipairs(entries) do
-                    if e.relicType == 'TRIBUTERUNE' and e.meta == meta then stillHas = true; break end
-                end
                 if not stillHas and not PlayerNativelyHasTrait(iPlayer, traitType) then
                     pPlayer:SetProperty('PROPERTY_' .. traitType, 0)
                 end
             end
-            pPlayer:SetProperty(TRIBUTE_PROP_PREFIX .. meta, nil)
+            if not stillHas then
+                pPlayer:SetProperty(TRIBUTE_PROP_PREFIX .. meta, nil)
+            end
         else
             local pt = tonumber(pPlayer:GetProperty(PendingTributeKey) or 0) or 0
             if pt > 0 then
@@ -1096,10 +1177,12 @@ function HaikesiSelectRelic(iPlayer, param)
     end
     table.insert(candidateNew, { relicType = mainType, isSelection = true })
 
+    local doubleBundleEndIdx = 1
     if param.ExtraSelectedRelicTypes ~= nil then
         for _, extraType in ipairs(param.ExtraSelectedRelicTypes) do
             if GameInfo.Haikesi_Relics[extraType] ~= nil then
                 table.insert(candidateNew, { relicType = extraType, isSelection = true })
+                doubleBundleEndIdx = #candidateNew
             end
         end
     end
@@ -1123,6 +1206,13 @@ function HaikesiSelectRelic(iPlayer, param)
             if n ~= nil and n >= 1 and n <= #candidateNew then
                 discardNewSet[n] = true
             end
+        end
+    end
+
+    -- 服务端反漏洞：若主选为手快全拿(DOUBLEEXISTENCERUNE)且客户端试图单独取消其本体，则连带取消其附带新卡，禁止零代价白嫖双卡
+    if mainType == 'DOUBLEEXISTENCERUNE' and discardNewSet[1] and doubleBundleEndIdx > 1 then
+        for i = 2, doubleBundleEndIdx do
+            discardNewSet[i] = true
         end
     end
 
@@ -1250,15 +1340,21 @@ function HaikesiSelectAbility(iPlayer, param)
         end
     end
 
+    -- 服务端权威校验：非旧档且无待绑定 MIMICRUNE 槽位（例如已舍弃待选槽后滞后发包）直接拒绝
+    if not bound and not IsLegacyCaplessSave() then
+        print("[Haikesi GamePlay] MIMIC 拒绝：玩家" .. iPlayer .. " 无待绑定 MIMICRUNE 槽位")
+        return
+    end
+
     -- Decrement independent pending counter
     local pm = tonumber(pPlayer:GetProperty(PendingMimicKey) or 0) or 0
     if pm > 0 then
         pPlayer:SetProperty(PendingMimicKey, pm - 1)
     end
 
-    -- Apply Trait modifiers via Haikesi_Cap_Mimic_Registry (CAP_GATE / COUNTER / ONE_SHOT / PROP_MARKER)
+    -- Apply Trait modifiers via Haikesi_Cap_Mimic_Registry (legacy saves keep raw-attach)
     local attached = 0
-    local mRegs = g_MimicRegMap[traitType]
+    local mRegs = (not IsLegacyCaplessSave()) and g_MimicRegMap[traitType] or nil
     if mRegs ~= nil and #mRegs > 0 then
         for _, reg in ipairs(mRegs) do
             if reg.Mode == 'ONE_SHOT' or reg.Mode == 'COUNTER' then
@@ -1428,12 +1524,20 @@ function Haikesi_SelectTribute(iPlayer, param)
 
     -- Bind civType to the first unassigned TRIBUTERUNE slot
     local entries = GetActiveSlotEntries(pPlayer)
+    local bound = false
     for i, e in ipairs(entries) do
         if e.relicType == 'TRIBUTERUNE' and (e.meta == nil or e.meta == '') then
             e.meta = civType
             pPlayer:SetProperty(RelicsMetaPropertyPrefix .. i, civType)
+            bound = true
             break
         end
+    end
+
+    -- 服务端权威校验：非旧档且无待绑定 TRIBUTERUNE 槽位（例如已舍弃待选槽后滞后发包）直接拒绝
+    if not bound and not IsLegacyCaplessSave() then
+        print("[Haikesi GamePlay] TRIBUTE 拒绝：玩家" .. iPlayer .. " 无待绑定 TRIBUTERUNE 槽位")
+        return
     end
 
     local pt = tonumber(pPlayer:GetProperty(PendingTributeKey) or 0) or 0
@@ -1442,7 +1546,7 @@ function Haikesi_SelectTribute(iPlayer, param)
     end
 
     local attached = 0
-    local tRegs = g_TributeRegMap[traitType]
+    local tRegs = (not IsLegacyCaplessSave()) and g_TributeRegMap[traitType] or nil
     if tRegs ~= nil and #tRegs > 0 then
         for _, reg in ipairs(tRegs) do
             if reg.Mode == 'ONE_SHOT' or reg.Mode == 'COUNTER' then
@@ -1486,8 +1590,8 @@ function Haikesi_OnPlayerTurnStarted(playerID)
     local selected = GetSelectedRelicTypesForPlayer(pPlayer)
     if selected == nil then return end
 
-    -- 利滚利(COMPOUNDINTERESTRUNE)：持卡期间每回合获得国库 4% 金币利息，舍弃即停
-    if selected['COMPOUNDINTERESTRUNE'] then
+    -- 利滚利(COMPOUNDINTERESTRUNE)：持卡期间每回合获得国库 4% 金币利息，舍弃即停（旧档沿用原 SQL 不重复结算）
+    if (not IsLegacyCaplessSave()) and selected['COMPOUNDINTERESTRUNE'] then
         local pTreasury = pPlayer:GetTreasury()
         if pTreasury ~= nil then
             local bal = pTreasury:GetGoldBalance() or 0

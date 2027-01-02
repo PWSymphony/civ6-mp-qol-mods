@@ -58,6 +58,15 @@ local function IsRelicPureOneShot(relicType)
     return g_RelicIsPureOneShot[relicType] == true
 end
 
+local GENERIC_MINOR_TRAITS = {
+    MINOR_CIV_SCIENTIFIC_TRAIT   = true,
+    MINOR_CIV_RELIGIOUS_TRAIT    = true,
+    MINOR_CIV_TRADE_TRAIT        = true,
+    MINOR_CIV_CULTURAL_TRAIT     = true,
+    MINOR_CIV_MILITARISTIC_TRAIT = true,
+    MINOR_CIV_INDUSTRIAL_TRAIT   = true,
+}
+
 local g_CivTraitIndex = nil
 local function GetCityStateTrait(civType)
     if civType == nil or civType == '' then return nil end
@@ -72,7 +81,7 @@ local function GetCityStateTrait(civType)
         for row in GameInfo.LeaderTraits() do
             local lt, tt = row.LeaderType, row.TraitType
             local ct = lt ~= nil and leaderToCiv[lt] or nil
-            if ct ~= nil and g_CivTraitIndex[ct] == nil then
+            if ct ~= nil and tt ~= nil and not GENERIC_MINOR_TRAITS[tt] and g_CivTraitIndex[ct] == nil then
                 g_CivTraitIndex[ct] = tt
             end
         end
@@ -132,7 +141,7 @@ local function UpdateHeaderAndConfirm()
     Controls.ConfirmButton:SetDisabled(m_IsSubmitting or m_SelectedCount ~= need)
 end
 
-local function ToggleEntrySelection(itemKey, kind, index)
+local function ToggleEntrySelection(itemKey, kind, index, relicType)
     if m_PendingPayload == nil or m_IsSubmitting then return end
     local inst = m_EntryInstances[itemKey]
     if inst == nil then return end
@@ -160,7 +169,7 @@ local function ToggleEntrySelection(itemKey, kind, index)
                 return
             end
         end
-        m_SelectedKeys[itemKey] = { kind = kind, index = index }
+        m_SelectedKeys[itemKey] = { kind = kind, index = index, relicType = relicType }
         m_SelectedCount = m_SelectedCount + 1
         inst.Button:SetSelected(true)
         inst.SelectorBrace:SetColor(UI.GetColorValue(1, 0.35, 0.25, 1))
@@ -169,7 +178,7 @@ local function ToggleEntrySelection(itemKey, kind, index)
     UpdateHeaderAndConfirm()
 end
 
-local function AddDiscardRow(itemKey, kind, index, relicType, meta)
+local function AddDiscardRow(itemKey, kind, index, relicType, meta, isLockedBody)
     local relicDef = GameInfo.Haikesi_Relics[relicType]
     if relicDef == nil then return end
 
@@ -212,7 +221,9 @@ local function AddDiscardRow(itemKey, kind, index, relicType, meta)
     end
 
     local tagText = ""
-    if kind == "NEW" then
+    if isLockedBody then
+        tagText = Locale.Lookup("LOC_HAIKESI_DISCARD_TAG_DOUBLE_LOCKED")
+    elseif kind == "NEW" then
         tagText = Locale.Lookup("LOC_HAIKESI_DISCARD_TAG_NEW")
     elseif IsRelicPureOneShot(relicType) then
         tagText = Locale.Lookup("LOC_HAIKESI_DISCARD_TAG_OLD_ONESHOT")
@@ -228,10 +239,15 @@ local function AddDiscardRow(itemKey, kind, index, relicType, meta)
     inst.RelicDesc:SetText(descText)
 
     inst.Button:SetSelected(false)
+    inst.Button:SetDisabled(isLockedBody == true)
     inst.SelectorBrace:SetColor(UI.GetColorValue(1, 1, 1, 0))
-    inst.Button:RegisterCallback(Mouse.eLClick, function()
-        ToggleEntrySelection(itemKey, kind, index)
-    end)
+    if not isLockedBody then
+        inst.Button:RegisterCallback(Mouse.eLClick, function()
+            ToggleEntrySelection(itemKey, kind, index, relicType)
+        end)
+    else
+        inst.Button:ClearCallback(Mouse.eLClick)
+    end
 
     m_EntryInstances[itemKey] = inst
 end
@@ -246,16 +262,19 @@ local function PopulateList()
     if m_PendingPayload == nil then return end
 
     -- 1. Newly selected candidate cards first (player may discard newly picked cards!)
+    -- 若主选为手快全拿(DOUBLEEXISTENCERUNE)并附带了其他新卡，禁止本轮单独舍弃其本体来规避禁刷副作用
     if m_PendingPayload.newCards ~= nil then
+        local hasDoubleBundle = (#m_PendingPayload.newCards > 1 and m_PendingPayload.newCards[1].relicType == 'DOUBLEEXISTENCERUNE')
         for i, card in ipairs(m_PendingPayload.newCards) do
-            AddDiscardRow("NEW_" .. i, "NEW", i, card.relicType, '')
+            local lockBody = (hasDoubleBundle and i == 1)
+            AddDiscardRow("NEW_" .. i, "NEW", i, card.relicType, '', lockBody)
         end
     end
 
     -- 2. Existing active relic slots
     local existing = GetActiveSlotEntriesForLocal()
     for _, e in ipairs(existing) do
-        AddDiscardRow("OLD_" .. e.slotIndex, "OLD", e.slotIndex, e.relicType, e.meta)
+        AddDiscardRow("OLD_" .. e.slotIndex, "OLD", e.slotIndex, e.relicType, e.meta, false)
     end
 
     Controls.DiscardItemStack:CalculateSize()
@@ -269,6 +288,7 @@ local function ClosePopup()
         UIManager:DequeuePopup(ContextPtr)
         UI.PlaySound("UI_Screen_Close")
     end
+    ContextPtr:SetHide(true)
 end
 
 local function OnConfirmDiscard()
@@ -282,10 +302,14 @@ local function OnConfirmDiscard()
     local discardOldSlots = {}
     local discardNewIndices = {}
     local discardNewSet = {}
+    local discardedRelicTypes = {}
 
     for _, sel in pairs(m_SelectedKeys) do
         if sel.kind == "OLD" then
             table.insert(discardOldSlots, sel.index)
+            if sel.relicType ~= nil then
+                discardedRelicTypes[sel.relicType] = true
+            end
         elseif sel.kind == "NEW" then
             table.insert(discardNewIndices, sel.index)
             discardNewSet[sel.index] = true
@@ -323,7 +347,7 @@ local function OnConfirmDiscard()
 
     LuaEvents.Haikesi_ClearPendingDiscard()
     LuaEvents.Haikesi_ClearPendingSelection()
-    LuaEvents.Haikesi_DiscardConfirmed()
+    LuaEvents.Haikesi_DiscardConfirmed(discardedRelicTypes)
 
     UI.PlaySound("Confirm_Dedication")
     ClosePopup()
@@ -377,13 +401,26 @@ local function OnShow()
 end
 
 local function OnInputHandler(pInputStruct)
+    if ContextPtr:IsHidden() then return false end
     if pInputStruct:GetMessageType() == KeyEvents.KeyUp then
         if pInputStruct:GetKey() == Keys.VK_ESCAPE then
             CloseToPending()
             return true
         end
     end
-    return true
+    return false
+end
+
+local function OnHaikesiPanelOpened()
+    -- 若主选牌面板被重新打开，立即清理滞留的舍弃弹窗与载荷，彻底杜绝联机切回合双窗重复提交
+    if m_PendingPayload ~= nil or not ContextPtr:IsHidden() or UIManager:IsInPopupQueue(ContextPtr) then
+        ClosePopup()
+        m_PendingPayload = nil
+        m_SelectedKeys = {}
+        m_SelectedCount = 0
+        m_IsSubmitting = false
+        LuaEvents.Haikesi_ClearPendingDiscard()
+    end
 end
 
 local function OnLocalPlayerChanged()
@@ -398,6 +435,7 @@ end
 local function OnShutdown()
     ClosePopup()
     LuaEvents.Haikesi_OpenDiscardPanel.Remove(OnOpenDiscardPanel)
+    LuaEvents.HaikesiPanel_Opened.Remove(OnHaikesiPanelOpened)
     Events.LocalPlayerChanged.Remove(OnLocalPlayerChanged)
     m_EntryIM:ResetInstances()
     m_PendingPayload = nil
@@ -406,14 +444,20 @@ local function OnShutdown()
 end
 
 local function Initialize()
+    ContextPtr:SetHide(true)
     ContextPtr:SetShowHandler(OnShow)
     ContextPtr:SetInputHandler(OnInputHandler, true)
     ContextPtr:SetShutdown(OnShutdown)
 
     Controls.ConfirmButton:RegisterCallback(Mouse.eLClick, OnConfirmDiscard)
     Controls.BackButton:RegisterCallback(Mouse.eLClick, OnBackToSelection)
+    if Controls.ModalScreenClose ~= nil then
+        Controls.ModalScreenClose:RegisterCallback(Mouse.eLClick, CloseToPending)
+        Controls.ModalScreenClose:SetHide(false)
+    end
 
     LuaEvents.Haikesi_OpenDiscardPanel.Add(OnOpenDiscardPanel)
+    LuaEvents.HaikesiPanel_Opened.Add(OnHaikesiPanelOpened)
     Events.LocalPlayerChanged.Add(OnLocalPlayerChanged)
 end
 

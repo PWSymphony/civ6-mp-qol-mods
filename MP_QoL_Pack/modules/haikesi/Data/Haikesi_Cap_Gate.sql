@@ -45,12 +45,14 @@ UPDATE Modifiers
 SET RunOnce = 0, Permanent = 0
 WHERE ModifierId = 'MODIFIER_NW_COMPENSATION_GOLD_PENALTY';
 
--- 急就章(HASTYSCRIBBLERUNE) & 鬼斧(SINGULARITYAIRUNE): 一次性送伟人标记 RunOnce=1, Permanent=1
+-- 急就章(HASTYSCRIBBLERUNE) & 鬼斧(SINGULARITYAIRUNE): 一次性送伟人（内外层均标 RunOnce=1, Permanent=1，防迁都新首都重发）
 UPDATE Modifiers
 SET RunOnce = 1, Permanent = 1
 WHERE ModifierId IN (
     'MODIFIER_NW_HASTYSCRIBBLE_GRANT_GENERAL_IN_CITY',
-    'MODIFIER_NW_SINGULARITY_GRANT_ENGINEER_IN_CITY'
+    'MODIFIER_NW_HASTYSCRIBBLE_GRANT_GENERAL',
+    'MODIFIER_NW_SINGULARITY_GRANT_ENGINEER_IN_CITY',
+    'MODIFIER_NW_SINGULARITY_GRANT_ENGINEER'
 );
 
 -- ===========================================================================
@@ -257,12 +259,14 @@ SELECT te.TraitType, te.ModifierId, 'PROP_MARKER', NULL, NULL
 FROM NW_HAIKESI_TRIBUTE_EFFECTS te
 WHERE te.ModifierId LIKE 'MODIFIER_NW_HAIKESI_TRIBUTE_MODFEAT_TRAIT_PROPERTY_%';
 
--- 6a. 一次性城邦效果（保留不回退）
+-- 6a. 一次性城邦效果（含外层 Cities Attach 一次性子修饰符，保留不回退）
 INSERT OR IGNORE INTO Haikesi_Cap_Tribute_Registry
     (TraitType, ModifierId, Mode, GateModifier, PropName)
 SELECT te.TraitType, te.ModifierId, 'ONE_SHOT', NULL, NULL
 FROM NW_HAIKESI_TRIBUTE_EFFECTS te
 JOIN Modifiers m ON m.ModifierId = te.ModifierId
+LEFT JOIN ModifierArguments ma ON ma.ModifierId = m.ModifierId AND ma.Name = 'ModifierId'
+LEFT JOIN Modifiers cm ON cm.ModifierId = ma.Value
 WHERE m.RunOnce = 1
    OR m.ModifierType IN (
         'MODIFIER_PLAYER_GRANT_YIELD',
@@ -272,24 +276,35 @@ WHERE m.RunOnce = 1
         'MODIFIER_PLAYER_CITIES_GRANT_UNIT_IN_CITY',
         'MODIFIER_PLAYER_GRANT_RANDOM_TECHNOLOGY',
         'MODIFIER_PLAYER_GRANT_RANDOM_CIVIC'
-      );
+      )
+   OR (m.ModifierType = 'MODIFIER_PLAYER_CITIES_ATTACH_MODIFIER'
+       AND cm.ModifierType IN (
+            'MODIFIER_SINGLE_CITY_GRANT_UNIT_IN_CITY',
+            'MODIFIER_SINGLE_CITY_GRANT_GREAT_PERSON_CLASS_IN_CITY',
+            'MODIFIER_PLAYER_GRANT_YIELD'
+          ));
 
--- 6b. 城邦伟人点数（Player 级对冲）
+-- 6b. 城邦伟人点数及带数值 Amount 的 Player 级属性（Player 级对冲，含 TraitType 防跨城邦 ID 覆盖）
 INSERT OR IGNORE INTO Haikesi_Cap_Tribute_Registry
     (TraitType, ModifierId, Mode, GateModifier, PropName)
-SELECT te.TraitType, te.ModifierId, 'COUNTER', 'MOD_NW_HK_TCNTR_' || te.ModifierId, NULL
+SELECT te.TraitType, te.ModifierId, 'COUNTER', 'MOD_NW_HK_TCNTR_' || te.TraitType || '_' || te.ModifierId, NULL
 FROM NW_HAIKESI_TRIBUTE_EFFECTS te
 JOIN Modifiers m ON m.ModifierId = te.ModifierId
-WHERE m.ModifierType = 'MODIFIER_PLAYER_ADJUST_GREAT_PERSON_POINTS';
+WHERE m.ModifierType = 'MODIFIER_PLAYER_ADJUST_GREAT_PERSON_POINTS'
+   OR (m.ModifierType = 'MODIFIER_PLAYER_ADJUST_PROPERTY'
+       AND EXISTS (
+            SELECT 1 FROM ModifierArguments ma
+            WHERE ma.ModifierId = m.ModifierId AND ma.Name = 'Amount'
+       ));
 
--- 6c. 其余持续城邦效果 → 首都地块属性门控
+-- 6c. 其余持续城邦效果 → 首都地块属性门控（含 TraitType 防跨城邦 ID 覆盖）
 INSERT OR IGNORE INTO Haikesi_Cap_Tribute_Registry
     (TraitType, ModifierId, Mode, GateModifier, PropName)
 SELECT
     te.TraitType,
     te.ModifierId,
     'CAP_GATE',
-    'MOD_NW_HK_TGATE_' || te.ModifierId,
+    'MOD_NW_HK_TGATE_' || te.TraitType || '_' || te.ModifierId,
     'NW_HK_T_' || te.TraitType
 FROM NW_HAIKESI_TRIBUTE_EFFECTS te
 JOIN Modifiers m ON m.ModifierId = te.ModifierId;
@@ -382,13 +397,15 @@ FROM TraitModifiers tm
 JOIN MPPack_MimickableTraits mt ON mt.TraitType = tm.TraitType
 WHERE tm.ModifierId = 'MODFEAT_TRAIT_PROPERTY_' || tm.TraitType;
 
--- 7b. 一次性即时 TraitModifier（如开局送单位/送科技/送总督点）→ 保留不回退
+-- 7b. 一次性即时 TraitModifier（含外层 Cities Attach 一次性子修饰符，保留不回退）
 INSERT OR IGNORE INTO Haikesi_Cap_Mimic_Registry
     (TraitType, ModifierId, Mode, GateModifier, PropName)
 SELECT tm.TraitType, tm.ModifierId, 'ONE_SHOT', NULL, NULL
 FROM TraitModifiers tm
 JOIN MPPack_MimickableTraits mt ON mt.TraitType = tm.TraitType
 JOIN Modifiers m ON m.ModifierId = tm.ModifierId
+LEFT JOIN ModifierArguments ma ON ma.ModifierId = m.ModifierId AND ma.Name = 'ModifierId'
+LEFT JOIN Modifiers cm ON cm.ModifierId = ma.Value
 WHERE m.RunOnce = 1
    OR m.ModifierType IN (
         'MODIFIER_PLAYER_GRANT_YIELD',
@@ -400,16 +417,27 @@ WHERE m.RunOnce = 1
         'MODIFIER_PLAYER_GRANT_RANDOM_CIVIC',
         'MODIFIER_PLAYER_GRANT_SPECIFIC_TECHNOLOGY',
         'MODIFIER_PLAYER_GRANT_SPECIFIC_CIVIC'
-      );
+      )
+   OR (m.ModifierType = 'MODIFIER_PLAYER_CITIES_ATTACH_MODIFIER'
+       AND cm.ModifierType IN (
+            'MODIFIER_SINGLE_CITY_GRANT_UNIT_IN_CITY',
+            'MODIFIER_SINGLE_CITY_GRANT_GREAT_PERSON_CLASS_IN_CITY',
+            'MODIFIER_PLAYER_GRANT_YIELD'
+          ));
 
--- 7c. Player 级伟人点数 → 对称负值对冲
+-- 7c. Player 级伟人点数及带数值 Amount 的 Player 级属性 → 对称负值对冲
 INSERT OR IGNORE INTO Haikesi_Cap_Mimic_Registry
     (TraitType, ModifierId, Mode, GateModifier, PropName)
 SELECT tm.TraitType, tm.ModifierId, 'COUNTER', 'MOD_NW_HK_MCNTR_' || tm.TraitType || '_' || tm.ModifierId, NULL
 FROM TraitModifiers tm
 JOIN MPPack_MimickableTraits mt ON mt.TraitType = tm.TraitType
 JOIN Modifiers m ON m.ModifierId = tm.ModifierId
-WHERE m.ModifierType = 'MODIFIER_PLAYER_ADJUST_GREAT_PERSON_POINTS';
+WHERE m.ModifierType = 'MODIFIER_PLAYER_ADJUST_GREAT_PERSON_POINTS'
+   OR (m.ModifierType = 'MODIFIER_PLAYER_ADJUST_PROPERTY'
+       AND EXISTS (
+            SELECT 1 FROM ModifierArguments ma
+            WHERE ma.ModifierId = m.ModifierId AND ma.Name = 'Amount'
+       ));
 
 -- 7d. 其余全部持续文明/领袖 TraitModifier（含政策槽、产出、战力、相邻、折扣、尤里卡等）→ 首都地块属性门控
 INSERT OR IGNORE INTO Haikesi_Cap_Mimic_Registry

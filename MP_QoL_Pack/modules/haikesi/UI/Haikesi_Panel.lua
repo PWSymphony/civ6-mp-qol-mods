@@ -11,6 +11,7 @@ include("InstanceManager")
 -- 运行时缓存
 local m_AugmentPool = nil
 local m_CachedDiceBonusType = nil
+local m_IsDiscardActive = false
 
 local function BuildAugmentPool()
     if m_AugmentPool then return m_AugmentPool end
@@ -619,7 +620,22 @@ local function OnConfirm()
     end
     if hasDiceManiac then
         local bonusType = m_CachedDiceBonusType
-        if bonusType == nil or roundPicked[bonusType] then
+        local bonusValid = false
+        if bonusType ~= nil and not roundPicked[bonusType] then
+            local pLocalCheck = Players[Game.GetLocalPlayer()]
+            local ownedSet = GetSelectedRelicTypesForLocal()
+            local pool = BuildAugmentPool()
+            for _, a in ipairs(pool) do
+                if a.Type == bonusType then
+                    local okRepeat = (not ownedSet[a.Type]) or (a.IsRepeatable == 1)
+                    if okRepeat and IsRelicRefreshEligible(a, ownedSet) and GameInfo.Haikesi_Relics[a.Type].SelectionOnly ~= 1 then
+                        bonusValid = true
+                    end
+                    break
+                end
+            end
+        end
+        if not bonusValid then
             bonusType = PickBonusRelicType(roundPicked)
             m_CachedDiceBonusType = bonusType
         end
@@ -674,6 +690,7 @@ local function OnConfirm()
         Close()
         m_PendingResume = true
         m_SuppressReopen = false
+        m_IsDiscardActive = true
         LuaEvents.Haikesi_OpenDiscardPanel({
             param = param,
             newCards = orderedNewCards,
@@ -1099,6 +1116,11 @@ function OnPlayerTurnActivated(playerID, isFirst)
     if not regularTrigger and not quantumTrigger then return end
 
     if ContextPtr:IsHidden() then
+        -- 玩家当前正在操作或已挂起舍弃弹窗时，切回合不强行覆写打开选牌面板，防双窗叠加与重复提交
+        if m_IsDiscardActive then
+            print("[Haikesi] 回合触发跳过 — 存在进行中或已挂起的舍弃弹窗")
+            return
+        end
         -- 仅在开启新一轮（非恢复 ESC 挂起牌面）时标记本轮是否属于量子计算额外机会；
         -- 不在此处提前扣减 PROP_NW_HAIKESI_QUANTUM，改为确认选牌时由服务端原子扣减，防重载丢失机会。
         if not m_PendingResume then
@@ -1125,16 +1147,19 @@ local function OnLocalPlayerChanged()
     m_SuppressReopen = false
     m_IsOpening = false
     m_CachedDiceBonusType = nil
+    m_IsDiscardActive = false
     DestroyCAIDialog()
 end
 
 local function OnResumeFromDiscard()
+    m_IsDiscardActive = false
     m_PendingResume = true
     m_SuppressReopen = false
     Open()
 end
 
 local function OnDiscardConfirmed()
+    m_IsDiscardActive = false
     m_SelectedIndex = -1
     m_CurrentAugments = {}
     m_RerollCount = {0, 0, 0}

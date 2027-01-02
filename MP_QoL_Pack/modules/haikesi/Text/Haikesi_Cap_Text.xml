@@ -128,6 +128,13 @@
             <Text>(Pending Choice)</Text>
         </Replace>
 
+        <Replace Tag="LOC_HAIKESI_DISCARD_TAG_DOUBLE_LOCKED" Language="zh_Hans_CN">
+            <Text>[COLOR_RED][手快全拿本体 · 本轮不可单独舍弃，改选请返回][ENDCOLOR]</Text>
+        </Replace>
+        <Replace Tag="LOC_HAIKESI_DISCARD_TAG_DOUBLE_LOCKED" Language="en_US">
+            <Text>[COLOR_RED][Cannot discard body alone this round; click Back to re-pick][ENDCOLOR]</Text>
+        </Replace>
+
         <Replace Tag="LOC_HAIKESI_DISCARD_CONFIRM" Language="zh_Hans_CN">
             <Text>确认舍弃并应用</Text>
         </Replace>

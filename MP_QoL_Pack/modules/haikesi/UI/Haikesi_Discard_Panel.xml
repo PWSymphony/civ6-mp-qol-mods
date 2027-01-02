@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Haikesi_Discard_Panel - 海克斯超限舍弃选择弹窗 -->
-<Context Name="HaikesiDiscardPanel">
+<Context Name="HaikesiDiscardPanel" Hidden="1">
     <Container Style="FullScreenVignetteConsumer"/>
 
     <Container ID="PopupContainer" Anchor="C,C" Size="820,780">
