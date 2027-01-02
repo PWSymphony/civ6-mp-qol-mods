@@ -7,22 +7,12 @@
 -- until the next turn.
 -- ===========================================================================
 
-local MPPack_CityBannerFiles = {};
-if (GameConfiguration ~= nil and GameConfiguration.GetValue("GAMEMODE_BARBARIAN_CLANS"))
-	or (GameCapabilities ~= nil and GameCapabilities.HasCapability("CAPABILITY_BARBARIAN_CLANS"))
-then
-	table.insert(MPPack_CityBannerFiles, "CityBannerManager_BarbarianClansMode.lua");
-end
-table.insert(MPPack_CityBannerFiles, "CityBannerManager_Expansion2.lua");
-table.insert(MPPack_CityBannerFiles, "CityBannerManager_Expansion1.lua");
-table.insert(MPPack_CityBannerFiles, "CityBannerManager.lua");
-
-for _, file in ipairs(MPPack_CityBannerFiles) do
-	include(file);
-	if Initialize ~= nil or GetCityBanner ~= nil or UpdateStats ~= nil then
-		break;
-	end
-end
+-- Load the active top-level CityBannerManager (Base / XP1 / XP2 resolved by the VFS).
+-- Its tail runs include("CityBannerManager_", true), which loads every mode/DLC add-on
+-- (Barbarian Clans, Pirates, ...) AFTER the base functions exist and BEFORE Initialize().
+-- Do NOT include those add-on files manually: they cache base functions / CityBanner
+-- at load time and crash (CityBanner == nil) or get applied in the wrong order.
+include("CityBannerManager");
 
 local MPPack_BaseCityBannerShutdown = OnShutdown;
 

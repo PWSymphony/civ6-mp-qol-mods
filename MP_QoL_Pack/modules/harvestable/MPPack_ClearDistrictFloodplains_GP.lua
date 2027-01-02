@@ -177,7 +177,16 @@ local function OnClearDistrictFloodplains(playerID, params)
 
     local pUnits = pPlayer:GetUnits()
     local pUnit = (pUnits ~= nil) and pUnits:FindID(unitID) or nil
-    if pUnit == nil or not BUILDER_UNIT_INDICES[pUnit:GetUnitType()] then return end
+    -- Gameplay-context Unit exposes GetType(); GetUnitType() is nil here (UI-only).
+    local unitTypeIndex = nil
+    if pUnit ~= nil then
+        if pUnit.GetType ~= nil then
+            unitTypeIndex = pUnit:GetType()
+        elseif pUnit.GetUnitType ~= nil then
+            unitTypeIndex = pUnit:GetUnitType()
+        end
+    end
+    if unitTypeIndex == nil or not BUILDER_UNIT_INDICES[unitTypeIndex] then return end
 
     local chargesBefore = tonumber(pUnit:GetBuildCharges()) or 0
     local movesRemaining = tonumber(pUnit:GetMovesRemaining()) or 0

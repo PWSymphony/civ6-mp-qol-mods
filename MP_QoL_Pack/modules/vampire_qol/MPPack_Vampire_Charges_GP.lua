@@ -131,13 +131,21 @@ local function GetRequiredCastleTurns()
     return math.max(1, math.floor(BASE_CASTLE_TURNS * mult / 100 + 0.5))
 end
 
+-- Gameplay-context Unit exposes GetType(); GetUnitType() is nil here (UI-only).
+local function GetUnitTypeIndex(pUnit)
+    if pUnit == nil then return nil end
+    if pUnit.GetType ~= nil then return pUnit:GetType() end
+    if pUnit.GetUnitType ~= nil then return pUnit:GetUnitType() end
+    return nil
+end
+
 local function GetSortedVampires(pPlayer)
     local result = {}
     if pPlayer == nil then return result end
     local pUnits = pPlayer:GetUnits()
     if pUnits == nil then return result end
     for _, pUnit in pUnits:Members() do
-        if pUnit ~= nil and pUnit:GetUnitType() == VAMPIRE_UNIT_INDEX then
+        if pUnit ~= nil and GetUnitTypeIndex(pUnit) == VAMPIRE_UNIT_INDEX then
             result[#result + 1] = pUnit
         end
     end
@@ -294,7 +302,7 @@ local function OnUnitKilledInCombat(killedPlayerID, killedUnitID, killerPlayerID
 
     local pUnits = pKillerPlayer:GetUnits()
     local pKillerUnit = (pUnits ~= nil) and pUnits:FindID(killerUnitID) or nil
-    if pKillerUnit == nil or pKillerUnit:GetUnitType() ~= VAMPIRE_UNIT_INDEX then
+    if pKillerUnit == nil or GetUnitTypeIndex(pKillerUnit) ~= VAMPIRE_UNIT_INDEX then
         return
     end
 

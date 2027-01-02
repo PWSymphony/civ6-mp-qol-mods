@@ -653,7 +653,7 @@
     <ImportFiles id="MPPack_Bugfixes_UI_Import" criteria="EnableVanillaBugfixes">
       <Properties><LoadOrder>12550</LoadOrder></Properties>
       <Items>
-        <File>modules/bugfixes/ui/CityBannerManager_MPPack_Fix.lua</File>
+        <File>modules/bugfixes/ui/MPPack_CityBannerFix_UI.lua</File>
         <File>modules/bugfixes/ui/ChooseArtifact_MPPack_Fix.lua</File>
         <File>modules/bugfixes/ui/EspionageChooser_MPPack_Fix.lua</File>
         <File>modules/bugfixes/ui/EspionageOverview_MPPack_Fix.lua</File>
@@ -915,7 +915,7 @@
       <Properties>
         <LoadOrder>50010</LoadOrder>
         <LuaContext>CityBannerManager</LuaContext>
-        <LuaReplace>modules/bugfixes/ui/CityBannerManager_MPPack_Fix.lua</LuaReplace>
+        <LuaReplace>modules/bugfixes/ui/MPPack_CityBannerFix_UI.lua</LuaReplace>
       </Properties>
     </ReplaceUIScript>
 
@@ -1044,7 +1044,7 @@
     <File>modules/bugfixes/sql/MPPack_Bugfixes_XP2.sql</File>
     <File>modules/bugfixes/text/MPPack_Bugfixes_Text.xml</File>
     <File>modules/bugfixes/ui/ChooseArtifact_MPPack_Fix.lua</File>
-    <File>modules/bugfixes/ui/CityBannerManager_MPPack_Fix.lua</File>
+    <File>modules/bugfixes/ui/MPPack_CityBannerFix_UI.lua</File>
     <File>modules/bugfixes/ui/DiplomacyActionView_SecretSocietyRow.lua</File>
     <File>modules/bugfixes/ui/EspionageChooser_MPPack_Fix.lua</File>
     <File>modules/bugfixes/ui/EspionageOverview_MPPack_Fix.lua</File>
